@@ -66,3 +66,7 @@ Latest preview: https://keyframe-mlkpapo3l-nomojo6s-projects.vercel.app/. Vercel
 The 250-item audit still contains pending and provider-dependent entries. Keep subsequent fixes in separate commits and continue verifying each public behavior in a preview.
 
 The most recent code preview is https://keyframe-6ffz5q2y4-nomojo6s-projects.vercel.app/. It includes the verified batches above plus the Studios section and remaining-time labels. Vercel built successfully and the browser showed Fight Club's studios and 2h 18m left from real saved playback. Open audit items include provider-level unavailable-episode signals, embedded-player errors, and AniList-specific franchise and voice-cast data.
+
+## Homepage synopsis
+
+Vercel preview: https://keyframe-lw589faqu-nomojo6s-projects.vercel.app/. The Home hero uses complete sentences instead of CSS ellipsis. It measures against the previous three-line allowance, with a complete first sentence as the fallback if that sentence is longer. Browser checks on Blade Runner 2099 showed two complete sentences at 590px of text width and one at 358px.

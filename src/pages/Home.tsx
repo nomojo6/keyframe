@@ -7,6 +7,7 @@ import { prefersQuietPreviews, usePageVisible } from "../lib/usePageVisible";
 import { useFetch } from "../lib/useFetch";
 import { GenreLinks } from "../components/CatalogueLinks";
 import Row, { Rail } from "../components/Row";
+import FeaturedSynopsis from "../components/FeaturedSynopsis";
 import HeroHeading from "../components/HeroHeading";
 import ShareTitle from "../components/ShareTitle";
 import HeroTrailer from "../components/HeroTrailer";
@@ -69,7 +70,7 @@ function Hero({ items }: { items: Item[] }) {
       <div className="featured-copy" key={titlePath}>
         <span className="featured-kind">Featured {kindOf(it) === "tv" ? "series" : "movie"}</span>
         <HeroHeading kind={kindOf(it)} id={it.id} title={titleOf(it)} />
-        <p className="ov">{it.overview}</p>
+        {it.overview && <FeaturedSynopsis text={it.overview} />}
         <p className="featured-meta"><RatingLink kind={kindOf(it)} id={it.id} title={titleOf(it)} rating={it.vote_average} /> {yearOf(it)}</p>
         <div className="featured-actions">
           <Link className="btn play" to={`${titlePath}?play=1`}><span className="play-symbol" aria-hidden="true" />Watch</Link>

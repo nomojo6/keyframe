@@ -95,13 +95,9 @@ h1, h2, h3, .logo, .meta b {
   letter-spacing: .08em;
 }
 .featured h1 { font-size: clamp(38px, 6vw, 76px); line-height: 1.02; letter-spacing: -.045em; }
-.featured .ov {
-  color: #c6ccdc;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+.featured .ov { color: #c6ccdc; }
+.featured-synopsis { position: relative; }
+.featured-synopsis-measure { position: absolute; inset: 0 0 auto; margin: 0; visibility: hidden; pointer-events: none; }
 .featured-meta { color: #c6ccdc; display: flex; gap: 15px; }
 .featured-meta span { color: #ff3b4e; font-weight: 650; }
 .featured-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
