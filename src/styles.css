@@ -1023,3 +1023,11 @@ html { scrollbar-width: thin; scrollbar-color: #4a1a14 #08080b; }
 @media (max-width: 700px) {
   .catalogue-page .filters select, .anime-catalogue .filters select { flex: 1 1 calc(50% - 6px); min-width: 0; }
 }
+
+.filters > button { display: inline-flex; align-items: center; gap: 8px; }
+.filters .chip-icon { flex: none; opacity: .8; }
+
+.live-dot { position: relative; flex: none; width: 8px; height: 8px; margin: 0 4px; border-radius: 50%; background: var(--acc); }
+.live-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--acc); animation: live-pulse 1.6s ease-out infinite; }
+@keyframes live-pulse { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(3.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .live-dot::after { animation: none; opacity: .35; transform: scale(2); } }

@@ -1,3 +1,4 @@
+import { ChipIcon } from "./Browse";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import Card from "../components/Card";
@@ -54,8 +55,8 @@ export default function Anime() {
       <h1>Anime</h1>
       <p className="sub">Browse Japanese animated films and series.</p>
       <div className="filters" role="group" aria-label="Anime format">
-        <button className={kind === "tv" ? "on" : ""} aria-pressed={kind === "tv"} onClick={() => set("type", "")}>Series</button>
-        <button className={kind === "movie" ? "on" : ""} aria-pressed={kind === "movie"} onClick={() => set("type", "movie")}>Movies</button>
+        <button className={kind === "tv" ? "on" : ""} aria-pressed={kind === "tv"} onClick={() => set("type", "")}><ChipIcon name="series" />Series</button>
+        <button className={kind === "movie" ? "on" : ""} aria-pressed={kind === "movie"} onClick={() => set("type", "movie")}><ChipIcon name="now_playing" />Movies</button>
       </div>
     </div>
     {!filtered && rails.map(([railSort, name]) => (
