@@ -1,0 +1,22 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: API smoke test
+        run: |
+          TMDB_API_KEY=ci-placeholder PORT=3001 node server/index.js &
+          sleep 2
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3001/api/config)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"kind":"ci"}' localhost:3001/api/report)" = 204

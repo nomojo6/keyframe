@@ -1064,3 +1064,11 @@ html { scrollbar-width: thin; scrollbar-color: #4a1a14 #08080b; }
 .nav { transition: opacity .6s var(--ease-glass); }
 html[data-nav-hidden="true"] .nav { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .nav { transition: none; } }
+
+.footer-legal { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; margin: 6px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--mut); }
+.footer-legal a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #ffffff40; }
+.legal { max-width: 720px; }
+.legal h2 { margin-top: 28px; font-size: 18px; }
+.legal p { color: var(--mut); line-height: 1.65; }
+.legal a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 700px) { .site-footer { padding-bottom: calc(var(--dock-h, 76px) + 36px); } }

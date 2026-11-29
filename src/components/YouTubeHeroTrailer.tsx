@@ -1,4 +1,5 @@
 import { keepCaptionsOff, silenceCaptions, youtubeEmbed } from "../lib/youtube";
+import { report } from "../lib/report";
 import { useEffect, useRef, useState } from "react";
 
 export interface TitleVideos {
@@ -29,7 +30,7 @@ interface YouTubeAPI {
   Player: new (iframe: HTMLIFrameElement, options: { events: {
     onReady: (event: { target: Player }) => void;
     onStateChange: (event: { data: number; target: Player }) => void;
-    onError: () => void;
+    onError: (event: { data?: number }) => void;
     onAutoplayBlocked: () => void;
     onApiChange?: (event: { target: Player }) => void;
   } }) => Player;
@@ -133,10 +134,10 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, onP
       if (ended) onComplete?.();
       else failCallback.current?.();
     }
-    const failed = () => finish(false);
+    const failed = (reason = "unknown") => { report("trailer-failed", { videoId, reason }); finish(false); };
 
     const delay = window.setTimeout(() => {
-      watchdog = window.setTimeout(failed, 10000);
+      watchdog = window.setTimeout(() => failed("no-start"), 10000);
       loadPlayer().then((api) => {
         if (!active) return;
         const iframe = document.createElement("iframe");
@@ -182,19 +183,19 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, onP
                 if (!muteSetting.current) target.unMute();
                 setVisible(true);
               }, 200);
-              watchdog = window.setTimeout(failed, 15000);
+              watchdog = window.setTimeout(() => failed("stalled"), 15000);
             }
             if (data === 2 || data === 3) {
               hide();
               clearTimeout(watchdog);
-              watchdog = window.setTimeout(failed, 15000);
+              watchdog = window.setTimeout(() => failed("stalled"), 15000);
             }
             if (data === 0) finish(true);
           },
-          onError: failed,
-          onAutoplayBlocked: failed,
+          onError: (event: { data?: number }) => failed(`player-error-${event?.data ?? "?"}`),
+          onAutoplayBlocked: () => failed("autoplay-blocked"),
         } });
-      }).catch(failed);
+      }).catch(() => failed("api-load"));
     }, startDelay);
 
     return () => {

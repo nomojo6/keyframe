@@ -1,6 +1,30 @@
 import express from "express";
 
 const app = express();
+app.set("trust proxy", 1);
+
+// Best-effort per-IP rate limiting (per server instance; on serverless each warm instance counts separately).
+function limit(max, windowMs = 60_000) {
+  const hits = new Map();
+  return (req, res, next) => {
+    const now = Date.now();
+    const key = req.ip || "unknown";
+    const entry = hits.get(key);
+    if (!entry || now - entry.start > windowMs) hits.set(key, { start: now, n: 1 });
+    else if (++entry.n > max) {
+      res.set("Retry-After", String(Math.ceil((entry.start + windowMs - now) / 1000)));
+      return res.status(429).json({ error: "Too many requests" });
+    }
+    if (hits.size > 5000) for (const [k, v] of hits) if (now - v.start > windowMs) hits.delete(k);
+    next();
+  };
+}
+app.use("/api", limit(240));
+app.post("/api/report", limit(20), express.json({ type: () => true, limit: "4kb" }), (req, res) => {
+  const { kind, detail, page, w } = req.body || {};
+  console.error("[client-report]", JSON.stringify({ kind: String(kind).slice(0, 40), detail, page: String(page).slice(0, 120), w, ua: String(req.get("user-agent") || "").slice(0, 160) }).slice(0, 900));
+  res.status(204).end();
+});
 const KEY = process.env.TMDB_API_KEY || "";
 const PLAYER = process.env.LICENSED_PLAYER_URL_TEMPLATE || "";
 const heroTrailers = new Map();
