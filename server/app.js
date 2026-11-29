@@ -1,4 +1,5 @@
 import express from "express";
+import sharp from "sharp";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -197,6 +198,33 @@ app.get("/api/play/:type/:id/:season?/:episode?", (q, res) => {
 });
 
 // Title pages: serve the app shell with this title's own link-preview tags (title, blurb, backdrop).
+// 1200x630 link-preview image: darkened backdrop with the title logo over it (plain backdrop if no logo).
+const TMDB_IMG = "https://image.tmdb.org/t/p";
+async function fetchImage(path, size) {
+  const r = await fetch(`${TMDB_IMG}/${size}${path}`);
+  if (!r.ok) throw new Error(`image ${r.status}`);
+  return Buffer.from(await r.arrayBuffer());
+}
+app.get("/api/share-image/:kind/:id", async (req, res) => {
+  try {
+    if (!/^[1-9]\d*$/.test(req.params.id)) throw Object.assign(new Error("bad id"), { status: 400 });
+    const kind = type(req.params.kind);
+    const d = await tmdb(`/${kind}/${req.params.id}`);
+    const base = d.backdrop_path || d.poster_path;
+    if (!base) throw Object.assign(new Error("no artwork"), { status: 404 });
+    const logo = await logoPath(kind, req.params.id);
+    const layers = [{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#08080b" stop-opacity="0"/><stop offset="1" stop-color="#08080b" stop-opacity=".92"/></linearGradient></defs><rect width="1200" height="630" fill="url(#g)"/></svg>`) }];
+    if (logo) {
+      const mark = await sharp(await fetchImage(logo, "w500")).resize({ width: 520, height: 190, fit: "inside" }).png().toBuffer();
+      const { height } = await sharp(mark).metadata();
+      layers.push({ input: mark, left: 56, top: 630 - 56 - (height || 190) });
+    }
+    const out = await sharp(await fetchImage(base, "w1280")).resize(1200, 630, { fit: "cover", position: "attention" }).composite(layers).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+    res.set("Cache-Control", "public, s-maxage=86400, stale-while-revalidate=604800").type("jpeg").send(out);
+  } catch (error) {
+    res.status(error.status || 502).type("text/plain").send("Preview image unavailable");
+  }
+});
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 app.get(["/api/share/:kind/:id", "/title/:kind/:id"], async (req, res) => {
   const origin = process.env.INDEX_ORIGIN || `${req.get("x-forwarded-proto") || req.protocol}://${req.get("host")}`;
@@ -226,7 +254,7 @@ app.get(["/api/share/:kind/:id", "/title/:kind/:id"], async (req, res) => {
       `<meta property="og:title" content="${esc(`${name}${year ? ` (${year})` : ""}`)}" />`,
       `<meta property="og:description" content="${esc(blurb)}" />`,
       `<meta property="og:url" content="${esc(`${origin}/title/${kind}/${req.params.id}`)}" />`,
-      art ? `<meta property="og:image" content="${esc(`${origin}/img/w780${art}`)}" />` : "",
+      art ? `<meta property="og:image" content="${esc(`${origin}/api/share-image/${kind}/${req.params.id}`)}" />\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />` : "",
       `<meta name="twitter:card" content="${art ? "summary_large_image" : "summary"}" />`,
     ].join("\n    ");
     html = html.replace(/<title>[\s\S]*?<\/title>/, "").replace(/<meta name="description"[^>]*>/, "").replace("</head>", `    ${tags}\n  </head>`);
