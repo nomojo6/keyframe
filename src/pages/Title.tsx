@@ -10,12 +10,12 @@ import HeroHeading from "../components/HeroHeading";
 import Synopsis from "../components/Synopsis";
 import TrailerDialog from "../components/TrailerDialog";
 import WatchProgress from "../components/WatchProgress";
-import { futureRelease, movieAwaitingRelease, releaseNotice } from "../lib/release";
+import { futureRelease, isNewRelease, movieAwaitingRelease, releaseNotice } from "../lib/release";
 import { formatPosition } from "../lib/playback";
 import ShareTitle from "../components/ShareTitle";
-import NewTag from "../components/NewTag";
 import { SoundIcon } from "../components/Hero";
-import TitleDetails from "../components/TitleDetails";
+import NewTag from "../components/NewTag";
+import TitleDetails, { TitleCast } from "../components/TitleDetails";
 import { SeasonData, SeasonSummary } from "../components/EpisodePicker";
 import HeroTrailer from "../components/HeroTrailer";
 import YouTubeHeroTrailer, { findTrailer } from "../components/YouTubeHeroTrailer";
@@ -87,6 +87,7 @@ export default function Title() {
   const tabs = [
     kind === "tv" && !!seasons.length && { id: "episodes", label: "Episodes" },
     (!!d.similar.results.length || !!d.recommendations.results.length) && { id: "more", label: "More like this" },
+    !!d.credits.cast.length && { id: "cast", label: "Cast" },
     { id: "details", label: "Details" },
   ].filter((item): item is { id: string; label: string } => !!item);
   const activeTab = tabs.find((item) => item.id === tab)?.id ?? tabs[0]?.id;
@@ -103,6 +104,14 @@ export default function Title() {
   const poster = img(d.poster_path, "w500");
   const titleStatus = d.status?.replace(/_/g, " ");
   const original = d.original_title || d.original_name;
+  const metaItems = [
+    <RatingLink key="rating" kind={kind} id={d.id} title={titleOf(d)} rating={d.vote_average} />,
+    yearOf(d) || null,
+    kind === "tv" ? "Series" : "Movie",
+    kind === "tv" ? (d.number_of_seasons ? `${d.number_of_seasons} ${d.number_of_seasons === 1 ? "season" : "seasons"}` : null) : runtime || null,
+    titleStatus && kind === "tv" ? titleStatus : null,
+    isNewRelease(releaseDate) ? <span key="new" className="new-tag">New</span> : null,
+  ].filter(Boolean);
   const playPath = kind === "tv" ? watchPath(kind, d.id, season, 1) : watchPath(kind, d.id);
 
   function openTrailer(video: { key: string; name: string }) {
@@ -112,11 +121,12 @@ export default function Title() {
   return (
     <>
       <section className="hero detail" id="title-details">
-        <div>
+        <div className="detail-copy">
+          <span className="detail-badge">{kind === "tv" ? "Series" : "Film"}</span>
           <HeroHeading kind={kind} id={d.id} title={titleOf(d)} />
           {original && original !== titleOf(d) && <p className="sub">{original}</p>}
-          {d.tagline && <p className="sub"><i>{d.tagline}</i></p>}
-          <p className="sub title-meta"><RatingLink kind={kind} id={d.id} title={titleOf(d)} rating={d.vote_average} /><NewTag date={releaseDate} />{[yearOf(d), runtime, d.number_of_seasons && `${d.number_of_seasons} ${d.number_of_seasons === 1 ? "season" : "seasons"}`, titleStatus].filter(Boolean).join(" · ")}</p>
+          {d.tagline && <p className="detail-tagline">{d.tagline}</p>}
+          <p className="detail-meta">{metaItems.map((item, index) => <span key={index}>{index > 0 && <i className="dot" aria-hidden="true" />}{item}</span>)}</p>
           <p className="chips">{d.genres.map((g) => <Link key={g.id} to={`/${kind === "tv" ? "tv" : "movies"}?genre=${g.id}`}>{g.name}</Link>)}</p>
           {d.overview && <Synopsis text={d.overview} />}
           <div className="title-actions">
@@ -124,15 +134,28 @@ export default function Title() {
               <span className="play-symbol" aria-hidden="true" />Resume{resume.season && resume.episode ? ` S${resume.season} E${resume.episode}` : ""}{resume.seconds ? ` · ${formatPosition(resume.seconds)}` : ""}
             </Link>}
             {!awaitingRelease && <Link className={`btn ${resume ? "ghost" : "play"}`} to={playPath}>
-              {resume ? "Play from beginning" : <><span className="play-symbol" aria-hidden="true" />Play</>}
+              {resume ? "Play from beginning" : <><span className="play-symbol" aria-hidden="true" />{kind === "movie" ? "Watch Movie" : "Watch Now"}</>}
             </Link>}
             {awaitingRelease && <span className="release-notice">{releaseNotice(releaseDate)}</span>}
-            <button className="btn ghost" onClick={() => toggleWatchlist(toSaved(d, kind))}>{saved ? "✓ In watchlist" : "+ Watchlist"}</button>
-            {mainTrailer && <button className="btn ghost" onClick={() => openTrailer(mainTrailer)}>{mainTrailer.type === "Teaser" ? "Watch teaser" : "Watch trailer"}</button>}
-            <ShareTitle path={`/title/${kind}/${d.id}`} title={titleOf(d)} />
+            <button className="btn ghost" onClick={() => toggleWatchlist(toSaved(d, kind))} aria-pressed={saved}>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{saved ? <path d="m5 12 5 5 9-10" /> : <path d="M12 5v14M5 12h14" />}</svg>
+              My List
+            </button>
+            {mainTrailer && <button className="btn ghost" onClick={() => openTrailer(mainTrailer)}>
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="6" width="14" height="12" rx="2.5" /><path d="m16 10 6-3v10l-6-3z" /></svg>
+              {mainTrailer.type === "Teaser" ? "Teaser" : "Trailer"}
+            </button>}
+            <ShareTitle path={`/title/${kind}/${d.id}`} title={titleOf(d)} iconOnly />
+            {(heroTrailer?.url || youtubeHero) && <>
+              <button type="button" className="sound-toggle" onClick={() => setTrailerPaused((paused) => !paused)}
+                aria-label={trailerPaused ? "Enable trailer preview" : "Turn off trailer preview"} title={trailerPaused ? "Enable trailer preview" : "Turn off trailer preview"}>{trailerPaused ? "▶" : "Ⅱ"}</button>
+              {!trailerPaused && <button type="button" className="sound-toggle" onClick={() => setTrailerSound((current) => !current)}
+                aria-label={trailerSound ? "Mute trailer" : "Unmute trailer"} title={trailerSound ? "Mute trailer" : "Unmute trailer"}><SoundIcon on={trailerSound} /></button>}
+            </>}
           </div>
           {!!resume?.duration && <div className="title-progress"><WatchProgress entry={resume} /></div>}
         </div>
+        {poster && <img className="detail-poster" src={poster} alt={`${titleOf(d)} poster`} />}
         {(backdrop || poster) && <picture className="detail-art" aria-hidden="true">
           {poster && backdrop && <source media="(max-width: 540px)" srcSet={poster} />}
           <img src={backdrop || poster} alt="" fetchPriority="high" />
@@ -140,15 +163,9 @@ export default function Title() {
         {heroEnabled && (heroTrailer?.url
           ? <HeroTrailer src={heroTrailer.url} muted={!trailerSound} enabled />
           : youtubeHero && <YouTubeHeroTrailer videoId={youtubeHero} muted={!trailerSound} />)}
-        {(heroTrailer?.url || youtubeHero) && <div className="detail-trailer-controls">
-          <button type="button" className="sound-toggle" onClick={() => setTrailerPaused((paused) => !paused)}
-            aria-label={trailerPaused ? "Enable trailer preview" : "Turn off trailer preview"} title={trailerPaused ? "Enable trailer preview" : "Turn off trailer preview"}>{trailerPaused ? "▶" : "Ⅱ"}</button>
-          {!trailerPaused && <button type="button" className="sound-toggle" onClick={() => setTrailerSound((current) => !current)}
-            aria-label={trailerSound ? "Mute trailer" : "Unmute trailer"} title={trailerSound ? "Mute trailer" : "Unmute trailer"}><SoundIcon on={trailerSound} /></button>}
-        </div>}
       </section>
       {activeTrailer && <TrailerDialog video={activeTrailer} onClose={() => setActiveTrailer(null)} />}
-      <div className="page">
+      <div className="page title-body">
         <div className="section-tabs" role="tablist" aria-label="Title sections">
           {tabs.map((item) => (
             <button key={item.id} type="button" role="tab" id={`tab-${item.id}`} aria-selected={activeTab === item.id}
@@ -199,6 +216,7 @@ export default function Title() {
           <Rail title="Recommended" items={d.recommendations.results} kind={kind} />
           <Rail title="More like this" items={d.similar.results} kind={kind} />
         </div>}
+        {activeTab === "cast" && <TitleCast d={d} />}
         {activeTab === "details" && <TitleDetails d={d} kind={kind} videos={videos} onTrailer={openTrailer} />}
       </div>
     </>

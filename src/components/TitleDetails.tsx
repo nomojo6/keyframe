@@ -32,20 +32,23 @@ export default function TitleDetails({ d, kind, videos, onTrailer }: {
   add(tv ? "Created by" : directors.length > 1 ? "Directors" : "Director", tv ? d.created_by?.map((person) => person.name).join(", ") : directors.join(", "));
   add(tv ? "Network" : "Studio", (tv ? d.networks : d.production_companies)?.slice(0, 3).map((item) => item.name).join(", "));
 
-  const cast = d.credits.cast.slice(0, 18);
   return <div id="details-info" className="details-info" role="tabpanel" aria-labelledby="tab-details">
     <section>
       <h2>Details</h2>
       <dl>{facts.map(([label, value]) => <div key={label} className="details-fact"><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     </section>
-    {!!cast.length && <section id="cast">
-      <h2>Cast</h2>
-      <div className="cast">{cast.map((person) => <Link key={person.id} to={`/person/${person.id}`}>
-        {person.profile_path ? <img loading="lazy" src={img(person.profile_path, "w185")} alt="" /> : <span className="ph">👤</span>}
-        <b>{person.name}</b><small>{person.character}</small>
-      </Link>)}</div>
-    </section>}
     {videos.length > 1 && <section><h2>Videos</h2>
       <div className="chips">{videos.slice(0, 6).map((video) => <button key={video.key} onClick={() => onTrailer(video)}>{video.name}</button>)}</div></section>}
   </div>;
+}
+
+export function TitleCast({ d }: { d: Detail }) {
+  const cast = d.credits.cast.slice(0, 24);
+  return <section id="cast" className="details-info" role="tabpanel" aria-labelledby="tab-cast">
+    <h2>Cast</h2>
+    <div className="cast">{cast.map((person) => <Link key={person.id} to={`/person/${person.id}`}>
+      {person.profile_path ? <img loading="lazy" src={img(person.profile_path, "w185")} alt="" /> : <span className="ph">👤</span>}
+      <b>{person.name}</b><small>{person.character}</small>
+    </Link>)}</div>
+  </section>;
 }
