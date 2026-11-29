@@ -911,20 +911,20 @@ html { scrollbar-width: thin; scrollbar-color: #4a1a14 #08080b; }
 .hero.detail .featured-details.is-collapsed { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .hero.detail .featured-details { transition: none; } }
 
-/* Search fields: white focus ring with the same living red aura as the title cards */
+/* Search fields: a faint white hairline ring with the same living red aura as the title cards */
 @keyframes field-aura-in {
-  from { box-shadow: 0 0 0 1.5px #fff, 0 0 0 0 #fc1c0400, 0 0 0 0 #fc1c0400; }
-  to { box-shadow: 0 0 0 1.5px #fff, 0 4px 14px -4px #fc1c0480, 0 0 10px 0 #fc1c0440; }
+  from { box-shadow: 0 0 0 1px #ffffff40, 0 0 0 0 #fc1c0400, 0 0 0 0 #fc1c0400; }
+  to { box-shadow: 0 0 0 1px #ffffff40, 0 4px 14px -4px #fc1c0480, 0 0 10px 0 #fc1c0440; }
 }
 @keyframes field-aura-breathe {
-  0%, 100% { box-shadow: 0 0 0 1.5px #fff, 0 4px 14px -4px #fc1c0480, 0 0 10px 0 #fc1c0440; }
-  30% { box-shadow: 0 0 0 1.5px #fff, 3px 6px 20px -3px #fc1c04a0, -2px 0 16px 2px #fc1c0455; }
-  60% { box-shadow: 0 0 0 1.5px #fff, -3px 5px 18px -3px #fc1c0490, 2px 0 14px 1px #fc1c0450; }
+  0%, 100% { box-shadow: 0 0 0 1px #ffffff40, 0 4px 14px -4px #fc1c0480, 0 0 10px 0 #fc1c0440; }
+  30% { box-shadow: 0 0 0 1px #ffffff40, 3px 6px 20px -3px #fc1c04a0, -2px 0 16px 2px #fc1c0455; }
+  60% { box-shadow: 0 0 0 1px #ffffff40, -3px 5px 18px -3px #fc1c0490, 2px 0 14px 1px #fc1c0450; }
 }
 .quick-panel { padding: 22px; }
 .quick-panel input:focus, .quick-panel input:focus-visible, .search-page-form input:focus, .search-page-form input:focus-visible {
-  outline: none; border-color: #fff;
-  box-shadow: 0 0 0 1.5px #fff, 0 4px 14px -4px #fc1c0480, 0 0 10px 0 #fc1c0440;
+  outline: none; border-color: #ffffff40;
+  box-shadow: 0 0 0 1px #ffffff40, 0 4px 14px -4px #fc1c0480, 0 0 10px 0 #fc1c0440;
   animation: field-aura-in .35s var(--ease-glass) both, field-aura-breathe 3.4s ease-in-out .35s infinite;
 }
 @media (prefers-reduced-motion: reduce) {
