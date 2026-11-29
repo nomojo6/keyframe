@@ -27,3 +27,7 @@ The requested deliverable is at least 250 distinct, evidenced observations about
 ## Evidence and outstanding work
 
 See [UX audit](UX-AUDIT.md) for the tracked observations. The first pass is based on public frontend bundles and earlier screenshot and browser observations. Add runtime checks before treating all 250 static observations as verified live behavior. Triage improvements by the user journey, with priority on hero playback, finding a title, turning a title into a next watch, and resuming an episode. Implement and individually verify the accepted items in follow-up commits.
+
+## Latest verified preview
+
+The code at `5d73b2a` built successfully on Vercel at https://keyframe-noactczs2-nomojo6s-projects.vercel.app/. On Fight Club, the live YouTube hero video started muted. Clicking Trailer sound changed both the button's pressed state and the video element's muted state. The preceding preview verified title logo rendering, next-episode embed selection, search results, and history-clear cancellation. Full-title video decoding and timestamp telemetry were outside these smoke tests.
