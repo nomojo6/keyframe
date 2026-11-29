@@ -102,14 +102,12 @@ export default function Title() {
   const runtime = rt && (rt >= 60 ? `${Math.floor(rt / 60)}h${rt % 60 ? ` ${rt % 60}m` : ""}` : `${rt}m`);
   const backdrop = img(d.backdrop_path, "w1280");
   const poster = img(d.poster_path, "w500");
-  const titleStatus = d.status?.replace(/_/g, " ");
   const original = d.original_title || d.original_name;
   const metaItems = [
     <RatingLink key="rating" kind={kind} id={d.id} title={titleOf(d)} rating={d.vote_average} />,
     yearOf(d) || null,
     kind === "tv" ? "Series" : "Movie",
     kind === "tv" ? (d.number_of_seasons ? `${d.number_of_seasons} ${d.number_of_seasons === 1 ? "season" : "seasons"}` : null) : runtime || null,
-    titleStatus && kind === "tv" ? titleStatus : null,
     isNewRelease(releaseDate) ? <span key="new" className="new-tag">New</span> : null,
   ].filter(Boolean);
   const playPath = kind === "tv" ? watchPath(kind, d.id, season, 1) : watchPath(kind, d.id);

@@ -12,12 +12,10 @@ import Title from "./pages/Title";
 import Watch from "./pages/Watch";
 import Person from "./pages/Person";
 import Library from "./pages/Library";
-import { prefs } from "./lib/store";
 
 export default function App() {
-  const { theme } = prefs.use();
   const loc = useLocation();
-  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  useEffect(() => { document.documentElement.dataset.theme = "dark"; }, []);
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
   return (
     <>

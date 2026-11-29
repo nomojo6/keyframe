@@ -48,7 +48,7 @@ function mk<T>(key: string, init: T) {
 
 export const watchlist = mk<Saved[]>("kf.watchlist", []);
 export const history = mk<Progress[]>("kf.history", []);
-export const prefs = mk<{ theme: "dark" | "light"; recent: string[]; autoplayNext?: boolean; hiddenContinue?: string[] }>("kf.prefs", { theme: "dark", recent: [] });
+export const prefs = mk<{ recent: string[]; autoplayNext?: boolean; hiddenContinue?: string[] }>("kf.prefs", { recent: [] });
 
 export const toSaved = (i: Item, kind: Kind): Saved => ({ id: i.id, kind, title: i.title || i.name || "", poster: i.poster_path ?? null, at: Date.now() });
 
@@ -82,7 +82,6 @@ export function removeRecent(term: string) {
   prefs.set({ ...current, recent: current.recent.filter((item) => item !== term) });
 }
 export const clearRecent = () => prefs.set({ ...prefs.get(), recent: [] });
-export const setTheme = (theme: "dark" | "light") => prefs.set({ ...prefs.get(), theme });
 
 export const setAutoplayNext = (enabled: boolean) => prefs.set({ ...prefs.get(), autoplayNext: enabled });
 

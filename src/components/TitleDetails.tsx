@@ -18,7 +18,6 @@ export default function TitleDetails({ d, kind, videos, onTrailer }: {
 
   if (tv) {
     add("First aired", formatDate(d.first_air_date));
-    add("Status", [d.status, d.in_production ? "in production" : ""].filter(Boolean).join(" · "));
     add("Seasons", d.number_of_seasons);
     add("Episodes", d.number_of_episodes);
     add("Episode runtime", formatMinutes(d.runtime || d.episode_run_time?.[0]));
