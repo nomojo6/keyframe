@@ -1116,3 +1116,7 @@ html[data-nav-hidden="true"] .nav { opacity: 0; pointer-events: none; }
 .watch-heading-name { color: var(--mut); }
 .watch-info .detail-meta { color: var(--mut); font-weight: 600; }
 .watch-info .detail-meta > span:last-child { color: var(--fg); }
+
+/* Header without the surrounding bubble: links sit directly on the page over a soft top fade */
+.nav { background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.nav::before { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -12px calc(50% - 50vw) -34px; background: linear-gradient(to bottom, #08080bf5 0%, #08080bf2 62%, transparent 100%); }
