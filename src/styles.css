@@ -1059,3 +1059,8 @@ html { scrollbar-width: thin; scrollbar-color: #4a1a14 #08080b; }
   .nav .nav-wide { display: none; }
   .nav .nav-compact { display: contents; }
 }
+
+/* Top bar slides away while a trailer plays (desktop); mouse movement brings it back */
+.nav { transition: opacity .6s var(--ease-glass); }
+html[data-nav-hidden="true"] .nav { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .nav { transition: none; } }

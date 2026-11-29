@@ -1,4 +1,5 @@
 import Rating from "./Rating";
+import { useHideNav } from "../lib/useHideNav";
 import ShareTitle from "./ShareTitle";
 import NewTag from "./NewTag";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -67,6 +68,7 @@ export default function Hero({ items }: { items: Item[] }) {
   useEffect(() => { setTrailerProgress(0); }, [i]);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const collapsed = trailerPlaying && !detailsOpen;
+  useHideNav(trailerPlaying);
   const detailsRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (detailsRef.current) detailsRef.current.inert = collapsed; }, [collapsed]);
   useEffect(() => { if (!trailerPlaying) setDetailsOpen(false); }, [trailerPlaying]);

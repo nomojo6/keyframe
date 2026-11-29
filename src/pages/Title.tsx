@@ -1,4 +1,5 @@
 import { HeroSkeleton, LoadingState, Skeleton } from "../components/Skeleton";
+import { useHideNav } from "../lib/useHideNav";
 import Rating from "../components/Rating";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -62,6 +63,7 @@ export default function Title() {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const detailsRef = useRef<HTMLDivElement>(null);
   const collapsed = trailerPlaying && !detailsOpen;
+  useHideNav(trailerPlaying);
   useEffect(() => { if (!trailerPlaying) setDetailsOpen(false); }, [trailerPlaying]);
   useEffect(() => { if (detailsRef.current) detailsRef.current.inert = collapsed; }, [collapsed]);
   const pageVisible = usePageVisible();
