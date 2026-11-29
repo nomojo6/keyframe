@@ -66,7 +66,7 @@ function loadPlayer() {
   return loading;
 }
 
-export default function YouTubeHeroTrailer({ videoId, onComplete, muted = true }: { videoId: string; onComplete?: () => void; muted?: boolean }) {
+export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, muted = true }: { videoId: string; onComplete?: () => void; onPlaying?: (playing: boolean) => void; muted?: boolean }) {
   const readyPlayer = useRef<Player | null>(null);
   const revealed = useRef(false);
   const muteSetting = useRef(muted);
@@ -77,6 +77,10 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, muted = true }
   }, [muted]);
   const host = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    onPlaying?.(visible);
+    return () => onPlaying?.(false);
+  }, [visible, onPlaying]);
 
   useEffect(() => {
     const container = host.current;

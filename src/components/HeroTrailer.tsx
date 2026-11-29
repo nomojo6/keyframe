@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
-export default function HeroTrailer({ src, enabled, onComplete, muted = true }: {
+export default function HeroTrailer({ src, enabled, onComplete, onPlaying, muted = true }: {
   src?: string | null;
   enabled: boolean;
   muted?: boolean;
   onComplete?: () => void;
+  onPlaying?: (playing: boolean) => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const muteSetting = useRef(muted);
@@ -14,6 +15,10 @@ export default function HeroTrailer({ src, enabled, onComplete, muted = true }: 
   }, [muted]);
   const [started, setStarted] = useState(false);
   const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    onPlaying?.(visible);
+    return () => onPlaying?.(false);
+  }, [visible, onPlaying]);
 
   useEffect(() => {
     setStarted(false);

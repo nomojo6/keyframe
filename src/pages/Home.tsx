@@ -1,7 +1,8 @@
 import { HeroSkeleton } from "../components/Skeleton";
 import RatingLink from "../components/RatingLink";
 import ShareTitle from "../components/ShareTitle";
-import { useCallback, useEffect, useState } from "react";
+import NewTag from "../components/NewTag";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Item, Page, img, kindOf, titleOf, yearOf } from "../lib/api";
 import { prefersQuietPreviews, usePageVisible } from "../lib/usePageVisible";
@@ -23,12 +24,12 @@ function SoundIcon({ on }: { on: boolean }) {
   );
 }
 
-function FeaturedTrailer({ item, enabled, muted, onComplete }: { item: Item; enabled: boolean; muted: boolean; onComplete?: () => void }) {
+function FeaturedTrailer({ item, enabled, muted, onComplete, onPlaying }: { item: Item; enabled: boolean; muted: boolean; onComplete?: () => void; onPlaying?: (playing: boolean) => void }) {
   const { data } = useFetch<{ url: string | null }>(enabled ? `/hero-trailer/${kindOf(item)}/${item.id}` : null);
   const { data: title } = useFetch<TitleVideos>(enabled ? `/title/${kindOf(item)}/${item.id}` : null);
   const youtube = findTrailer(title);
-  if (enabled && youtube && !data?.url) return <YouTubeHeroTrailer videoId={youtube} muted={muted} onComplete={onComplete} />;
-  return <HeroTrailer src={data?.url ?? null} enabled={enabled} muted={muted} onComplete={onComplete} />;
+  if (enabled && youtube && !data?.url) return <YouTubeHeroTrailer videoId={youtube} muted={muted} onComplete={onComplete} onPlaying={onPlaying} />;
+  return <HeroTrailer src={data?.url ?? null} enabled={enabled} muted={muted} onComplete={onComplete} onPlaying={onPlaying} />;
 }
 
 function Hero({ items }: { items: Item[] }) {
@@ -40,6 +41,12 @@ function Hero({ items }: { items: Item[] }) {
   const [hovering, setHovering] = useState(false);
   const [focused, setFocused] = useState(false);
   const [advancePending, setAdvancePending] = useState(false);
+  const [trailerPlaying, setTrailerPlaying] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const collapsed = trailerPlaying && !detailsOpen;
+  const detailsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (detailsRef.current) detailsRef.current.inert = collapsed; }, [collapsed]);
+  useEffect(() => { if (!trailerPlaying) setDetailsOpen(false); }, [trailerPlaying]);
   const active = items.length ? i % items.length : 0;
   const it = items[active];
   const upcomingArt = items.length > 1 ? img(items[(active + 1) % items.length].backdrop_path, "w1280") : "";
@@ -74,13 +81,22 @@ function Hero({ items }: { items: Item[] }) {
         {loadedArt !== artwork && <div className="featured-skeleton" />}
         <img className={loadedArt === artwork ? "art-ready" : ""} src={artwork} alt=""
           fetchPriority={active === 0 ? "high" : "auto"} onLoad={() => setLoadedArt(artwork)} />
-        <FeaturedTrailer item={it} enabled={!paused && pageVisible} muted={!sound} onComplete={items.length > 1 ? requestAdvance : undefined} />
+        <FeaturedTrailer item={it} enabled={!paused && pageVisible} muted={!sound} onComplete={items.length > 1 ? requestAdvance : undefined} onPlaying={setTrailerPlaying} />
       </div>
+      <button type="button" className="trailer-tap" hidden={!trailerPlaying} aria-expanded={!collapsed}
+        aria-label={collapsed ? "Show title details" : "Hide title details"} onClick={() => setDetailsOpen((open) => !open)} />
       <div className="featured-copy" key={titlePath}>
-        <span className="featured-kind">Featured {kindOf(it) === "tv" ? "series" : "movie"}</span>
         <HeroHeading kind={kindOf(it)} id={it.id} title={titleOf(it)} />
-        {it.overview && <FeaturedSynopsis text={it.overview} />}
-        <p className="featured-meta"><RatingLink kind={kindOf(it)} id={it.id} title={titleOf(it)} rating={it.vote_average} /> {yearOf(it)}</p>
+        <div className={`featured-details${collapsed ? " is-collapsed" : ""}`} ref={detailsRef}>
+          <div>
+            {it.overview && <FeaturedSynopsis text={it.overview} />}
+            <p className="featured-meta">
+              <RatingLink kind={kindOf(it)} id={it.id} title={titleOf(it)} rating={it.vote_average} /> {yearOf(it)}
+              <NewTag date={it.release_date || it.first_air_date} />
+              <span className="featured-kind">Featured {kindOf(it) === "tv" ? "series" : "movie"}</span>
+            </p>
+          </div>
+        </div>
         <div className="featured-actions">
           <Link className="btn play hero-watch" to={`${titlePath}?play=1`}><span className="play-symbol" aria-hidden="true" />Watch Now</Link>
           <Link className="btn ghost hero-details" to={titlePath}>

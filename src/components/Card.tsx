@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Item, img, kindOf, titleOf, yearOf } from "../lib/api";
 import { isComplete, Progress, toSaved, toggleWatchlist, watchlist } from "../lib/store";
 import { formatRemaining } from "../lib/playback";
+import NewTag from "./NewTag";
 
 export default function Card({ item, kind, to, progress, onDismiss }: { item: Item; kind?: "movie" | "tv"; to?: string; progress?: Progress; onDismiss?: () => void }) {
   const list = watchlist.use();
@@ -53,6 +54,7 @@ export default function Card({ item, kind, to, progress, onDismiss }: { item: It
       <Link to={to ?? `/title/${k}/${item.id}`}>
         <div className="poster">
           {poster}
+          <NewTag className="poster-new" date={item.release_date || item.first_air_date} />
         </div>
         <div className="meta"><b>{titleOf(item)}</b><small>{[yearOf(item), k === "tv" ? "TV" : "Movie"].filter(Boolean).join(" · ")}</small></div>
       </Link>

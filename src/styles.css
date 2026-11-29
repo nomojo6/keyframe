@@ -678,3 +678,22 @@ main#main-content > * { animation: fx-page .4s var(--ease-glass) both; }
   .dock a.active { color: var(--fg); background: var(--glass-1); box-shadow: var(--glass-hi); }
   body { padding-bottom: calc(var(--dock-h) + 28px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Hero: description and rating row hide while the trailer plays; tapping the trailer toggles them */
+.featured-copy { position: relative; z-index: 2; }
+.featured .dots { z-index: 3; }
+.featured-details { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .6s var(--ease-glass), opacity .4s var(--ease-glass); }
+.featured-details > div { min-height: 0; overflow: hidden; }
+.featured-details.is-collapsed { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+.featured-meta { align-items: center; flex-wrap: wrap; }
+.featured-meta .featured-kind { margin: 0; color: #fff; background: var(--glass-1); border: 1px solid var(--line-2); font-weight: 700; }
+.trailer-tap { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer; }
+.trailer-tap[hidden] { display: none; }
+.trailer-tap:focus-visible { box-shadow: inset 0 0 0 3px var(--acc); }
+@media (prefers-reduced-motion: reduce) { .featured-details { transition: none; } }
+
+/* "New" tag: released in the last 30 days */
+.new-tag { display: inline-flex; align-items: center; padding: 3px 9px; margin-right: 8px; border-radius: 99px; background: var(--acc); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; line-height: 1.3; vertical-align: middle; }
+.poster .new-tag.poster-new { position: absolute; left: 8px; bottom: 8px; margin: 0; z-index: 2; box-shadow: 0 6px 16px -6px #000a; }
+.featured-meta .new-tag { margin-right: 0; }
+.title-meta .new-tag { margin: 0 12px 0 0; }

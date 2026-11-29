@@ -13,6 +13,7 @@ import WatchProgress from "../components/WatchProgress";
 import { futureRelease, movieAwaitingRelease, releaseNotice } from "../lib/release";
 import { formatPosition } from "../lib/playback";
 import ShareTitle from "../components/ShareTitle";
+import NewTag from "../components/NewTag";
 import { SeasonData, SeasonSummary } from "../components/EpisodePicker";
 import HeroTrailer from "../components/HeroTrailer";
 import YouTubeHeroTrailer, { findTrailer } from "../components/YouTubeHeroTrailer";
@@ -106,7 +107,7 @@ export default function Title() {
           <HeroHeading kind={kind} id={d.id} title={titleOf(d)} />
           {original && original !== titleOf(d) && <p className="sub">{original}</p>}
           {d.tagline && <p className="sub"><i>{d.tagline}</i></p>}
-          <p className="sub title-meta"><RatingLink kind={kind} id={d.id} title={titleOf(d)} rating={d.vote_average} />{[yearOf(d), runtime, d.number_of_seasons && `${d.number_of_seasons} ${d.number_of_seasons === 1 ? "season" : "seasons"}`, titleStatus].filter(Boolean).join(" · ")}</p>
+          <p className="sub title-meta"><RatingLink kind={kind} id={d.id} title={titleOf(d)} rating={d.vote_average} /><NewTag date={releaseDate} />{[yearOf(d), runtime, d.number_of_seasons && `${d.number_of_seasons} ${d.number_of_seasons === 1 ? "season" : "seasons"}`, titleStatus].filter(Boolean).join(" · ")}</p>
           <p className="chips">{d.genres.map((g) => <Link key={g.id} to={`/${kind === "tv" ? "tv" : "movies"}?genre=${g.id}`}>{g.name}</Link>)}</p>
           {d.overview && <Synopsis text={d.overview} />}
           {director && <p className="sub">Director: {director}</p>}
@@ -173,7 +174,7 @@ export default function Title() {
                 </span>
                 <span className="episode-info">
                   <b>{e.episode_number}. {e.name}</b>
-                  <small>{future ? "Not released yet · " : ""}{e.air_date}{e.vote_average ? ` · ★ ${e.vote_average.toFixed(1)}` : ""}{e.runtime ? ` · ${e.runtime}m` : ""}</small>
+                  <small><NewTag date={e.air_date} />{future ? "Not released yet · " : ""}{e.air_date}{e.vote_average ? ` · ★ ${e.vote_average.toFixed(1)}` : ""}{e.runtime ? ` · ${e.runtime}m` : ""}</small>
                   {e.overview && <span className="episode-overview">{e.overview}</span>}
                 </span>
                 {!future && <span className="episode-cta"><span className="play-symbol" aria-hidden="true" />Play</span>}
