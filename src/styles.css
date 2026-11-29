@@ -1089,3 +1089,30 @@ html[data-nav-hidden="true"] .nav { opacity: 0; pointer-events: none; }
 .ep-new-title { display: none; }
 @media (max-width: 700px) { .ep-new-title { display: inline-flex; } .ep-new-meta { display: none; } }
 @media (max-width: 700px) { .episode-heading { flex-wrap: nowrap; align-items: center; } .episode-heading b { flex: 0 1 auto; min-width: 0; } .episode-heading .new-tag { flex: none; } }
+
+/* New identity: white block + red X mark, image wordmark, no tile */
+.logo-tile { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; border: 0; padding: 0; color: #fff; }
+.logo .logo-tile svg, .logo-tile svg { color: #fff; }
+.wordmark img { display: block; height: 22px; width: auto; }
+.footer-brand .wordmark img { height: 24px; }
+.nav .wordmark img { height: 20px; }
+.brand-lockup { gap: 12px; color: #fff; }
+.brand-lockup > svg { color: #fff; }
+
+/* Phone watch bar: Back on the left, title logo centred over the player, actions on the right */
+@media (max-width: 700px) {
+  .player-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+  .player-bar-left { display: contents; }
+  .player-bar .player-back { grid-column: 1; justify-self: start; }
+  .player-bar .player-heading { grid-column: 2; justify-self: center; min-width: 0; max-width: 190px; text-align: center; }
+  .player-bar .player-actions { grid-column: 3; justify-self: end; }
+  .player-bar .player-title { justify-content: center; }
+  .player-bar .player-title img { max-width: 100%; object-position: center; }
+}
+
+/* Watch page info: plain title (movies) or "Season N · Episode N — Name" (shows) */
+.watch-heading { margin: 0; font-family: var(--font-display); font-size: clamp(26px, 3vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+.watch-info .watch-heading::before { display: none; }
+.watch-heading-name { color: var(--mut); }
+.watch-info .detail-meta { color: var(--mut); font-weight: 600; }
+.watch-info .detail-meta > span:last-child { color: var(--fg); }

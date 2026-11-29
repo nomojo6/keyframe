@@ -100,7 +100,7 @@ export default function Watch() {
   const releaseYear = (kind === "tv" ? current?.air_date || d.first_air_date : d.release_date)?.slice(0, 4);
   const infoItems = [
     releaseYear || null,
-    kind === "tv" ? `S${season} · E${ep}${current?.name ? ` · ${current.name}` : ""}` : null,
+    kind === "tv" && d.number_of_seasons ? `Season ${season} of ${d.number_of_seasons}` : null,
     formatMinutes(kind === "tv" ? current?.runtime || d.episode_run_time?.[0] : d.runtime),
     kind === "movie" ? "Feature Film" : null,
     d.genres.length ? d.genres.map((genre) => genre.name).join(" · ") : null,
@@ -161,8 +161,9 @@ export default function Watch() {
         <section className="watch-info">
           <div className="watch-info-main">
             <div className="watch-info-title">
-              <PlayerTitle kind={kind} id={d.id} title={titleOf(d)} large />
-              <Rating title={titleOf(d)} rating={d.vote_average} />
+              {kind === "tv"
+                ? <h2 className="watch-heading">Season {season} · Episode {ep}{current?.name && <span className="watch-heading-name"> — {current.name}</span>}</h2>
+                : <><h2 className="watch-heading">{titleOf(d)}</h2><Rating title={titleOf(d)} rating={d.vote_average} /></>}
             </div>
             <p className="detail-meta">{infoItems.map((item, index) => <span key={index}>{index > 0 && <i className="dot" aria-hidden="true" />}{item}</span>)}</p>
             {synopsis && <p className="watch-synopsis">{synopsis}</p>}
