@@ -19,8 +19,9 @@ import { prefs, setAutoplayNext, toSaved, toggleWatchlist, watchlist, watchPath 
 
 interface EpisodeChoice { season: number; episode: Episode }
 
-function PlayerTitle({ kind, id, title, large = false }: { kind: "movie" | "tv"; id: number; title: string; large?: boolean }) {
+function PlayerTitle({ kind, id, title, large = false, textOnly = false }: { kind: "movie" | "tv"; id: number; title: string; large?: boolean; textOnly?: boolean }) {
   const logo = useTitleLogo(kind, id);
+  if (textOnly) return <span className="player-title is-text"><span>{title}</span></span>;
   return <span className={`player-title${logo.showLogo ? " has-logo" : ""}${logo.pending ? " is-pending" : ""}${large ? " is-large" : ""}`}>
     <span>{title}</span>
     {logo.source && <img ref={logo.imageRef} src={logo.source} alt="" aria-hidden="true" onLoad={logo.onLoad} onError={logo.onError} />}
@@ -138,7 +139,7 @@ export default function Watch() {
           <div className="player-bar-left">
             <Link className="btn ghost player-back" to={detailsPath} aria-label="Back to details">← <span className="back-long">Back to details</span><span className="back-short">Back</span></Link>
             <div className="player-heading">
-              <PlayerTitle kind={kind} id={d.id} title={titleOf(d)} />
+              <PlayerTitle kind={kind} id={d.id} title={titleOf(d)} textOnly />
             </div>
           </div>
           <div className="player-actions">
@@ -162,8 +163,9 @@ export default function Watch() {
           <div className="watch-info-main">
             <div className="watch-info-title">
               {kind === "tv"
-                ? <h2 className="watch-heading">Season {season} · Episode {ep}{current?.name && <span className="watch-heading-name"> — {current.name}</span>}</h2>
-                : <><h2 className="watch-heading">{titleOf(d)}</h2><Rating title={titleOf(d)} rating={d.vote_average} /></>}
+                ? <><div className="watch-logo"><PlayerTitle kind={kind} id={d.id} title={titleOf(d)} large /></div>
+                    <h2 className="watch-heading">Season {season} · Episode {ep}{current?.name && <span className="watch-heading-name"> — {current.name}</span>}</h2></>
+                : <><PlayerTitle kind={kind} id={d.id} title={titleOf(d)} large /><Rating title={titleOf(d)} rating={d.vote_average} /></>}
             </div>
             <p className="detail-meta">{infoItems.map((item, index) => <span key={index}>{index > 0 && <i className="dot" aria-hidden="true" />}{item}</span>)}</p>
             {synopsis && <p className="watch-synopsis">{synopsis}</p>}
