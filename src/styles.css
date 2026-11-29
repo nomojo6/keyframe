@@ -1089,3 +1089,12 @@ html[data-nav-hidden="true"] .nav { opacity: 0; pointer-events: none; }
 .ep-new-title { display: none; }
 @media (max-width: 700px) { .ep-new-title { display: inline-flex; } .ep-new-meta { display: none; } }
 @media (max-width: 700px) { .episode-heading { flex-wrap: nowrap; align-items: center; } .episode-heading b { flex: 0 1 auto; min-width: 0; } .episode-heading .new-tag { flex: none; } }
+
+/* New identity: white block + red X mark, image wordmark, no tile */
+.logo-tile { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; border: 0; padding: 0; color: #fff; }
+.logo .logo-tile svg, .logo-tile svg { color: #fff; }
+.wordmark img { display: block; height: 22px; width: auto; }
+.footer-brand .wordmark img { height: 24px; }
+.nav .wordmark img { height: 20px; }
+.brand-lockup { gap: 12px; color: #fff; }
+.brand-lockup > svg { color: #fff; }
