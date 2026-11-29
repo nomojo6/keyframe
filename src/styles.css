@@ -398,3 +398,11 @@ body:has(.trailer-dialog[open]) { overflow: hidden; }
   .featured-skeleton { animation: none; }
   .poster-fade { transition: none; }
 }
+
+.search-results { scroll-margin-top: 110px; }
+.page-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 24px 0; }
+.page-controls > [aria-disabled] { color: var(--mut); padding: 8px 10px; opacity: .65; }
+.page-number { display: inline-flex; align-items: center; gap: 8px; }
+.page-number > a, .page-number > [aria-current] { display: inline-grid; place-items: center; padding: 6px; min-width: 31px; min-height: 32px; border: 1px solid var(--line); border-radius: 6px; }
+.page-number > [aria-current] { color: var(--acc); border-color: var(--acc); }
+.page-gap { color: var(--mut); }

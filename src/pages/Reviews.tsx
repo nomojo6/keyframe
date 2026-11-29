@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import Pagination from "../components/Pagination";
 import { Item, Page, img, titleOf, yearOf } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 
@@ -8,7 +9,7 @@ interface ReviewData { title: Item & { vote_count?: number; imdbId?: string }; r
 
 export default function Reviews() {
   const { kind, id } = useParams();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const requested = Number(params.get("page"));
   const page = Number.isInteger(requested) && requested >= 1 && requested <= 500 ? requested : 1;
   const valid = (kind === "movie" || kind === "tv") && !!id && /^[1-9]\d*$/.test(id);
@@ -53,11 +54,8 @@ export default function Reviews() {
           <a href={`https://www.themoviedb.org/review/${encodeURIComponent(review.id)}`} target="_blank" rel="noopener noreferrer">Read on TMDB ↗</a>
         </article>
       ))}</div>
-      {!!data.reviews && (page > 1 || page < Math.min(data.reviews.total_pages, 500)) && <nav className="title-actions review-pagination" aria-label="Review pages">
-        <button className="btn ghost" disabled={page <= 1} onClick={() => setParams({ page: String(page - 1) })}>Previous</button>
-        <span>Page {page}</span>
-        <button className="btn ghost" disabled={page >= Math.min(data.reviews.total_pages, 500)} onClick={() => setParams({ page: String(page + 1) })}>Next</button>
-      </nav>}
+      {data.reviews && <Pagination label="Review pages" page={page} total={Math.min(data.reviews.total_pages, 500)}
+        pathTo={(next) => `/title/${kind}/${id}/reviews${next > 1 ? `?page=${next}` : ""}`} />}
     </>}
   </div>;
 }

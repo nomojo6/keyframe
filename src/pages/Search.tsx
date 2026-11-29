@@ -1,6 +1,8 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { get, Item, Page, titleOf } from "../lib/api";
+import { Item, Page, titleOf } from "../lib/api";
+import { useFetch } from "../lib/useFetch";
+import Pagination from "../components/Pagination";
 import Card from "../components/Card";
 import RecentSearches from "../components/RecentSearches";
 import { addRecent } from "../lib/store";
@@ -12,35 +14,25 @@ const suggestions = ["Interstellar", "Breaking Bad", "The Dark Knight"];
 
 type SearchKind = (typeof categories)[number][0];
 
-function SearchResults({ query, filter, setFilter }: { query: string; filter: SearchKind; setFilter: (kind: SearchKind) => void }) {
-  const [page, setPage] = useState(1);
-  const [retry, setRetry] = useState(0);
+function SearchResults({ query, filter, setFilter, page, pathTo }: {
+  query: string; filter: SearchKind; setFilter: (kind: SearchKind) => void; page: number; pathTo: (page: number) => string;
+}) {
   const [sort, setSort] = useState("relevance");
-  const [items, setItems] = useState<Item[]>([]);
-  const [totalPages, setTotalPages] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
+  const results = useRef<HTMLElement>(null);
+  const lastPage = useRef(page);
+  const { data, loading, error, retry } = useFetch<Page>(`/search?${new URLSearchParams({ q: query, page: String(page), type: filter })}`);
   useEffect(() => { addRecent(query); }, [query]);
   useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setFailed(false);
-    get<Page>(`/search?${new URLSearchParams({ q: query, page: String(page), type: filter })}`).then((data) => {
-      if (!active) return;
-      setTotalPages(Math.min(data.total_pages, 500));
-      setItems((previous) => {
-        const merged = page === 1 ? data.results : [...previous, ...data.results];
-        return [...new Map(merged.map((item) => [`${item.media_type}/${item.id}`, item])).values()];
-      });
-    }).catch(() => { if (active) setFailed(true); }).finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [page, query, retry, filter]);
-
-  const shown = [...items];
+    if (lastPage.current === page) return;
+    lastPage.current = page;
+    results.current?.focus({ preventScroll: true });
+    results.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }, [page]);
+  const shown = [...(data?.results ?? [])];
   if (sort === "title") shown.sort((a, b) => titleOf(a).localeCompare(titleOf(b)));
   if (sort === "rating") shown.sort((a, b) => (b.vote_average ?? 0) - (a.vote_average ?? 0));
 
-  return <>
+  return <section className="search-results" ref={results} tabIndex={-1} aria-label="Search results">
     <div className="filters" role="group" aria-label="Search result filters">
       {categories.map(([value, label]) => <button key={value} aria-pressed={filter === value} className={filter === value ? "on" : ""} onClick={() => setFilter(value)}>{label}</button>)}
       <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort loaded results">
@@ -48,14 +40,14 @@ function SearchResults({ query, filter, setFilter }: { query: string; filter: Se
       </select>
     </div>
     <p role="status" className="sub">{loading ? "Loading search results…" : `${shown.length} results shown`}</p>
-    {failed && <section className="empty"><h2>Unable to complete search</h2><button className="btn ghost" onClick={() => setRetry((current) => current + 1)}>Try again</button></section>}
-    {!failed && !loading && !shown.length && <p className="empty">No matches for “{query}”. <Link to="/search">Clear search</Link></p>}
+    {error && <section className="empty"><h2>Unable to complete search</h2><button className="btn ghost" onClick={retry}>Try again</button></section>}
+    {!error && !loading && !shown.length && <p className="empty">No matches for “{query}”. <Link to="/search">Clear search</Link></p>}
     <div className="grid" aria-busy={loading}>
-      {loading && !items.length && Array.from({ length: 8 }, (_, index) => <div key={index} className="sk" />)}
+      {loading && !shown.length && Array.from({ length: 8 }, (_, index) => <div key={index} className="sk" />)}
       {shown.map((item) => <Card key={`${item.media_type}/${item.id}`} item={item} />)}
     </div>
-    {page < totalPages && !failed && <button className="btn center" disabled={loading} onClick={() => setPage((current) => current + 1)}>Load more</button>}
-  </>;
+    {data && <Pagination label="Search result pages" page={page} total={Math.min(data.total_pages, 500)} pathTo={pathTo} />}
+  </section>;
 }
 
 function SearchForm({ query, submit }: { query: string; submit: (query: string) => void }) {
@@ -79,6 +71,14 @@ export default function Search() {
   const [params, setParams] = useSearchParams();
   const query = params.get("q")?.trim() ?? "";
   const rawType = params.get("type");
+  const requested = Number(params.get("page"));
+  const page = Number.isInteger(requested) && requested >= 1 && requested <= 500 ? requested : 1;
+  function pathTo(nextPage: number) {
+    const next = new URLSearchParams(params);
+    if (nextPage === 1) next.delete("page");
+    else next.set("page", String(nextPage));
+    return `/search?${next}`;
+  }
   const filter = categories.find(([kind]) => kind === rawType)?.[0] ?? "all";
   function changeSearch(nextQuery: string, nextFilter: SearchKind) {
     setParams(nextFilter === "all" ? { q: nextQuery } : { q: nextQuery, type: nextFilter });
@@ -91,7 +91,7 @@ export default function Search() {
   return <div className="page">
     <h1>{query ? `Results for “${query}”` : "Search"}</h1>
     <SearchForm key={query} query={query} submit={(value) => changeSearch(value, filter)} />
-    {query ? <SearchResults key={`${query}/${filter}`} query={query} filter={filter} setFilter={(kind) => changeSearch(query, kind)} /> : <>
+    {query ? <SearchResults key={`${query}/${filter}`} query={query} filter={filter} page={page} pathTo={pathTo} setFilter={(kind) => changeSearch(query, kind)} /> : <>
       <RecentSearches allowClear />
       <section>
         <h2>Try searching for</h2>

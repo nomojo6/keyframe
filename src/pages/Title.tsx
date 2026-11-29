@@ -113,8 +113,8 @@ export default function Title() {
   const nextEpisode = selectedIndex >= 0 ? episodeItems[selectedIndex + 1] : undefined;
   const next: EpisodeChoice | undefined = nextEpisode ? { season, episode: nextEpisode }
     : nextSeason && later.data?.episodes[0] ? { season: nextSeason, episode: later.data.episodes[0] } : undefined;
-  const canAdvance = next && !futureRelease(next.episode.air_date);
-  const canGoBack = previous && !futureRelease(previous.episode.air_date);
+  const canAdvance = next && !futureRelease(next.episode.air_date) ? next : undefined;
+  const canGoBack = previous && !futureRelease(previous.episode.air_date) ? previous : undefined;
   function fullscreen() {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     else void player.current?.querySelector(".player")?.requestFullscreen?.().catch(() => {});
