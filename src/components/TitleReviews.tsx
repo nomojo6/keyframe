@@ -12,7 +12,7 @@ export default function TitleReviews({ kind, id }: { kind: "movie" | "tv"; id: n
   const title = data?.title;
   const reviews = data?.reviews;
   const total = reviews ? Math.min(reviews.total_pages, 500) : 1;
-  return <section id="reviews" className="details-info" role="tabpanel" aria-labelledby="tab-reviews">
+  return <section id="reviews" className="details-info">
     <h2>Reviews</h2>
     {loading && <ReadingSkeleton label="Loading reviews" />}
     {error && <p className="empty">Reviews are temporarily unavailable. <button className="btn ghost" onClick={retry}>Try again</button></p>}

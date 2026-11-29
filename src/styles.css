@@ -1072,3 +1072,14 @@ html[data-nav-hidden="true"] .nav { opacity: 0; pointer-events: none; }
 .legal p { color: var(--mut); line-height: 1.65; }
 .legal a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 700px) { .site-footer { padding-bottom: calc(var(--dock-h, 76px) + 36px); } }
+
+/* Details tab: About (synopsis + facts), then Cast, then Reviews */
+.details-stack { display: grid; gap: 56px; }
+.details-stack .details-info section + section { margin-top: 0; }
+.about { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px 64px; align-items: start; }
+.about-copy h2 { margin: 0 0 14px; }
+.about-copy p { margin: 0; max-width: 560px; color: var(--mut); font-size: 17px; line-height: 1.6; }
+.details-info .about-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 40px; margin: 0; }
+.details-info .about-facts dt { margin: 0 0 8px; color: var(--mut); font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.details-info .about-facts dd { margin: 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 800px) { .about { grid-template-columns: 1fr; gap: 24px; } .details-info .about-facts { gap: 22px 24px; } .details-stack { gap: 44px; } }

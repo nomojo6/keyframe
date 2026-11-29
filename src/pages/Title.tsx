@@ -16,7 +16,7 @@ import { formatPosition } from "../lib/playback";
 import ShareTitle from "../components/ShareTitle";
 import { SoundIcon } from "../components/Hero";
 import NewTag from "../components/NewTag";
-import TitleDetails, { TitleCast } from "../components/TitleDetails";
+import TitleDetails, { TitleCast, TitleVideos } from "../components/TitleDetails";
 import TitleReviews from "../components/TitleReviews";
 import { usePhone } from "../lib/useMediaQuery";
 import { useInView } from "../lib/useInView";
@@ -103,8 +103,6 @@ export default function Title() {
   const tabs = [
     kind === "tv" && !!seasons.length && { id: "episodes", label: "Episodes" },
     (!!d.similar.results.length || !!d.recommendations.results.length) && { id: "more", label: "More like this" },
-    !!d.credits.cast.length && { id: "cast", label: "Cast" },
-    { id: "reviews", label: "Reviews" },
     { id: "details", label: "Details" },
   ].filter((item): item is { id: string; label: string } => !!item);
   const activeTab = tabs.find((item) => item.id === tab)?.id ?? tabs[0]?.id;
@@ -224,9 +222,12 @@ export default function Title() {
           <Rail title="Recommended" items={d.recommendations.results} kind={kind} />
           <Rail title="More like this" items={d.similar.results} kind={kind} />
         </div>}
-        {activeTab === "cast" && <TitleCast d={d} />}
-        {activeTab === "reviews" && <TitleReviews kind={kind} id={d.id} />}
-        {activeTab === "details" && <TitleDetails d={d} kind={kind} videos={phone ? [] : videos} onTrailer={openTrailer} />}
+        {activeTab === "details" && <div className="details-stack" role="tabpanel" aria-labelledby="tab-details">
+          <TitleDetails d={d} kind={kind} />
+          {!!d.credits.cast.length && <TitleCast d={d} />}
+          <TitleReviews kind={kind} id={d.id} />
+          {!phone && <TitleVideos videos={videos} onTrailer={openTrailer} />}
+        </div>}
       </div>
     </>
   );
