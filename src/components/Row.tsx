@@ -5,7 +5,7 @@ import { useFetch } from "../lib/useFetch";
 import type { Progress } from "../lib/store";
 import Card from "./Card";
 
-export function Rail({ title, items, kind, linkTo, more, progress }: { more?: string; progress?: Progress[]; title: string; items: Item[]; kind?: "movie" | "tv"; linkTo?: (item: Item, index: number) => string }) {
+export function Rail({ title, items, kind, linkTo, more, progress, onDismiss }: { more?: string; progress?: Progress[]; onDismiss?: (index: number) => void; title: string; items: Item[]; kind?: "movie" | "tv"; linkTo?: (item: Item, index: number) => string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
   useEffect(() => {
@@ -27,7 +27,7 @@ export function Rail({ title, items, kind, linkTo, more, progress }: { more?: st
     <section className="row">
       <div className="rail-heading"><h2>{title}</h2>{more && <Link to={more} aria-label={`See all: ${title}`}>See all <span aria-hidden="true">›</span></Link>}</div>
       {edges.left && <button className="arrow l" onClick={() => by(-1)} aria-label={`Scroll ${title} left`}>‹</button>}
-      <div className="rail" ref={ref}>{items.map((i, index) => <Card key={`${i.media_type}${i.id}`} item={i} kind={kind} to={linkTo?.(i, index)} progress={progress?.[index]} />)}</div>
+      <div className="rail" ref={ref}>{items.map((i, index) => <Card key={`${i.media_type}${i.id}`} item={i} kind={kind} to={linkTo?.(i, index)} progress={progress?.[index]} onDismiss={onDismiss ? () => onDismiss(index) : undefined} />)}</div>
       {edges.right && <button className="arrow r" onClick={() => by(1)} aria-label={`Scroll ${title} right`}>›</button>}
     </section>
   );

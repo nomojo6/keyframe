@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useFetch } from "../lib/useFetch";
 import { formatPosition, frameXtvSource, playbackSample, reachedPlaybackEnd } from "../lib/playback";
-import { Progress, recordProgress } from "../lib/store";
+import { Progress, recordProgress, setContinueWatching } from "../lib/store";
 
 export default function Player({ kind, id, trailer, entry, start = 0, onPlaybackEnd, onRestart }: {
   kind: "movie" | "tv"; id: number; trailer?: string; entry: Progress; start?: number; onPlaybackEnd?: () => void; onRestart?: () => void;
@@ -22,6 +22,7 @@ export default function Player({ kind, id, trailer, entry, start = 0, onPlayback
 
   useEffect(() => {
     if (!source) return;
+    setContinueWatching(entryRef.current, true);
     recordProgress(entryRef.current, !restart);
     if (!origin) return;
 

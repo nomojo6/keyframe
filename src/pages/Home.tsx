@@ -10,7 +10,7 @@ import HeroHeading from "../components/HeroHeading";
 import ShareTitle from "../components/ShareTitle";
 import HeroTrailer from "../components/HeroTrailer";
 import YouTubeHeroTrailer, { findTrailer, TitleVideos } from "../components/YouTubeHeroTrailer";
-import { history, isComplete, resumePath, watchlist } from "../lib/store";
+import { history, isComplete, prefs, resumePath, setContinueWatching, titleKey, watchlist } from "../lib/store";
 
 function FeaturedTrailer({ item, enabled, muted, onComplete }: { item: Item; enabled: boolean; muted: boolean; onComplete?: () => void }) {
   const { data } = useFetch<{ url: string | null }>(enabled ? `/hero-trailer/${kindOf(item)}/${item.id}` : null);
@@ -79,9 +79,10 @@ function Hero({ items }: { items: Item[] }) {
 export default function Home() {
   const trending = useFetch<Page>("/trending/all?window=week");
   const historyEntries = history.use();
-  const resumedTitles = new Set<string>();
+  const { hiddenContinue = [] } = prefs.use();
+  const resumedTitles = new Set<string>(hiddenContinue);
   const hist = historyEntries.filter((entry) => {
-    const key = `${entry.kind}/${entry.id}`;
+    const key = titleKey(entry);
     if (resumedTitles.has(key)) return false;
     resumedTitles.add(key);
     return !isComplete(entry);
@@ -92,7 +93,7 @@ export default function Home() {
     <>
       {trending.error && <p className="empty" role="status">Trending titles are temporarily unavailable. <button className="btn ghost" onClick={trending.retry}>Try again</button></p>}
       <Hero items={(trending.data?.results ?? []).filter((x) => x.backdrop_path).slice(0, 6)} />
-      {hist.length > 0 && <Rail title="Continue Watching" items={hist.map((h) => ({ id: h.id, media_type: h.kind, title: h.title, name: h.title, poster_path: h.poster }))} linkTo={(_, index) => resumePath(hist[index])} progress={hist} />}
+      {hist.length > 0 && <Rail title="Continue Watching" items={hist.map((h) => ({ id: h.id, media_type: h.kind, title: h.title, name: h.title, poster_path: h.poster }))} linkTo={(_, index) => resumePath(hist[index])} progress={hist} onDismiss={(index) => setContinueWatching(hist[index], false)} />}
       <Rail title="My Watchlist" items={saved.map((item) => ({ id: item.id, media_type: item.kind, title: item.title, poster_path: item.poster }))} />
       <Rail title="Trending This Week" items={trending.data?.results ?? []} />
       <section className="row"><h2>Explore movies by genre</h2><GenreLinks kind="movie" /></section>

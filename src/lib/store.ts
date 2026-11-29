@@ -22,16 +22,33 @@ export function resumePath(entry: Progress) {
 
 function mk<T>(key: string, init: T) {
   const listeners = new Set<() => void>();
-  let cache: T = init;
-  try { cache = JSON.parse(localStorage.getItem(key) || "") as T; } catch { /* default */ }
-  const set = (v: T) => { cache = v; try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* ignore */ } listeners.forEach((l) => l()); };
-  const use = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => cache);
+  function read(raw: string | null): T {
+    if (!raw) return init;
+    try { return (JSON.parse(raw) as T | null) ?? init; } catch { return init; }
+  }
+  let cache = init;
+  try { cache = read(localStorage.getItem(key)); } catch { /* Storage can be disabled. */ }
+  function notify() { listeners.forEach((listener) => listener()); }
+  if (typeof window !== "undefined") window.addEventListener("storage", (event) => {
+    if (event.storageArea !== window.localStorage || (event.key !== key && event.key !== null)) return;
+    cache = read(event.newValue);
+    notify();
+  });
+  const set = (value: T) => {
+    cache = value;
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Keep this session usable. */ }
+    notify();
+  };
+  const use = () => useSyncExternalStore((listener) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  }, () => cache);
   return { use, get: () => cache, set };
 }
 
 export const watchlist = mk<Saved[]>("kf.watchlist", []);
 export const history = mk<Progress[]>("kf.history", []);
-export const prefs = mk<{ theme: "dark" | "light"; recent: string[]; autoplayNext?: boolean }>("kf.prefs", { theme: "dark", recent: [] });
+export const prefs = mk<{ theme: "dark" | "light"; recent: string[]; autoplayNext?: boolean; hiddenContinue?: string[] }>("kf.prefs", { theme: "dark", recent: [] });
 
 export const toSaved = (i: Item, kind: Kind): Saved => ({ id: i.id, kind, title: i.title || i.name || "", poster: i.poster_path ?? null, at: Date.now() });
 
@@ -68,3 +85,16 @@ export const clearRecent = () => prefs.set({ ...prefs.get(), recent: [] });
 export const setTheme = (theme: "dark" | "light") => prefs.set({ ...prefs.get(), theme });
 
 export const setAutoplayNext = (enabled: boolean) => prefs.set({ ...prefs.get(), autoplayNext: enabled });
+
+
+export function titleKey(entry: Pick<Saved, "kind" | "id">) {
+  return `${entry.kind}/${entry.id}`;
+}
+
+export function setContinueWatching(entry: Pick<Saved, "kind" | "id">, visible: boolean) {
+  const current = prefs.get();
+  const hidden = current.hiddenContinue ?? [];
+  const key = titleKey(entry);
+  if (visible === !hidden.includes(key)) return;
+  prefs.set({ ...current, hiddenContinue: visible ? hidden.filter((item) => item !== key) : [key, ...hidden].slice(0, 60) });
+}

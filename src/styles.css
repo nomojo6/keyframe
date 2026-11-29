@@ -362,3 +362,8 @@ body:has(.trailer-dialog[open]) { overflow: hidden; }
 .catalogue-list .card .score { left: 11px; top: 11px; }
 .catalogue-list .card .save { opacity: 1; top: 50%; transform: translateY(-50%); }
 .catalogue-list .card .poster { border-radius: 6px; }
+
+.continue-dismiss { background: transparent; color: var(--mut); border: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 12px; padding: 2px 4px; }
+.continue-dismiss:hover { color: var(--acc); }
+.history-section { margin-top: 20px; }
+.history-section .hist { margin-top: 8px; }

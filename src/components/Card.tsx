@@ -5,7 +5,7 @@ import { Item, img, kindOf, titleOf, yearOf } from "../lib/api";
 import WatchProgress from "./WatchProgress";
 import { Progress, toSaved, toggleWatchlist, watchlist } from "../lib/store";
 
-export default function Card({ item, kind, to, progress }: { item: Item; kind?: "movie" | "tv"; to?: string; progress?: Progress }) {
+export default function Card({ item, kind, to, progress, onDismiss }: { item: Item; kind?: "movie" | "tv"; to?: string; progress?: Progress; onDismiss?: () => void }) {
   const list = watchlist.use();
   const [failedImage, setFailedImage] = useState("");
   const source = img(item.media_type === "person" ? item.profile_path : item.poster_path);
@@ -34,6 +34,8 @@ export default function Card({ item, kind, to, progress }: { item: Item; kind?: 
           <path d="M6 4h12v16l-6-4-6 4z" strokeLinejoin="round" />
         </svg>
       </button>
+      {onDismiss && <button className="continue-dismiss" type="button" onClick={onDismiss}
+        aria-label={`Hide ${titleOf(item)} from Continue Watching`}>Hide</button>}
     </div>
   );
 }

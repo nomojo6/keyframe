@@ -2,8 +2,25 @@ import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { img } from "../lib/api";
 import WatchProgress from "../components/WatchProgress";
-import { history, isComplete, progressKey, removeHistory, resumePath, watchlist } from "../lib/store";
+import { history, isComplete, Progress, progressKey, removeHistory, resumePath, watchlist } from "../lib/store";
 import Card from "../components/Card";
+
+function HistorySection({ title, entries }: { title: string; entries: Progress[] }) {
+  if (!entries.length) return null;
+  return <section className="history-section">
+    <h2>{title} <span className="sub">({entries.length})</span></h2>
+    <div className="hist">{entries.map((item) => (
+      <div key={progressKey(item)} className="h-item">
+        <Link to={resumePath(item)}>
+          {item.poster && <img src={img(item.poster, "w92")} alt="" />}
+          <span>{item.title}{item.season ? ` · S${item.season}E${item.episode}` : ""}<WatchProgress entry={item} /></span>
+          <span className="resume-label">{isComplete(item) ? "Watch again" : "Resume"}</span>
+        </Link>
+        <button onClick={() => removeHistory(item)} aria-label={`Remove ${item.title}${item.season ? ` season ${item.season} episode ${item.episode}` : ""} from history`}>✕</button>
+      </div>
+    ))}</div>
+  </section>;
+}
 
 export default function Library() {
   const list = watchlist.use();
@@ -35,12 +52,8 @@ export default function Library() {
     </>}
     {showHistory && <>
       {!hist.length && <div className="empty"><p>Titles you open the player for show up here.</p><Link className="btn ghost" to="/">Discover something to watch</Link></div>}
-      <div className="hist">{hist.map((item) => (
-        <div key={progressKey(item)} className="h-item">
-          <Link to={resumePath(item)}>{item.poster && <img src={img(item.poster, "w92")} alt="" />}<span>{item.title}{item.season ? ` · S${item.season}E${item.episode}` : ""}<WatchProgress entry={item} /></span><span className="resume-label">{isComplete(item) ? "Watch again" : "Resume"}</span></Link>
-          <button onClick={() => removeHistory(item)} aria-label={`Remove ${item.title}${item.season ? ` season ${item.season} episode ${item.episode}` : ""} from history`}>✕</button>
-        </div>
-      ))}</div>
+      <HistorySection title="In progress" entries={hist.filter((item) => !isComplete(item))} />
+      <HistorySection title="Completed" entries={hist.filter(isComplete)} />
     </>}
     <dialog ref={dialog} className="confirm-dialog" aria-labelledby="clear-library-heading">
       <h2 id="clear-library-heading">Clear {listName}?</h2>
