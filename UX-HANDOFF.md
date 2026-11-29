@@ -51,3 +51,16 @@ Vercel preview: https://keyframe-5ou2s91rh-nomojo6s-projects.vercel.app/. The Ve
 ## Ratings and reviews
 
 Vercel preview: https://keyframe-cwyvgw01z-nomojo6s-projects.vercel.app/. Clickable TMDB scores lead to title reviews with the score source, vote count, review excerpts and a direct IMDb reviews link when TMDB supplies a valid ID. Verified Fight Club from the title hero and The Wire from a search poster. The Vercel build passed. Multi-page review navigation was not exercised because the checked title had only one results page.
+
+## Multi-batch continuation
+
+Latest preview: https://keyframe-mlkpapo3l-nomojo6s-projects.vercel.app/. Vercel build passed. Changes are in separate commits on the audit branch, with runtime checks split across this preview and https://keyframe-5l3rlugik-nomojo6s-projects.vercel.app/.
+
+- Discovery and search: Recent query removal, arrow-key quick search, catalogue Grid/List, and numbered, shareable search pages. Browser verification covered arrow focus, URL page 2 and result-layout switching.
+- History and navigation: Hide from Continue Watching preserves History. History separates In progress and Completed. The footer links to the library and catalogue. The route boundary has retry, reload, and Home actions. Browser verification covered hiding and preserving a real The Wire history entry. Cross-tab state and intentional route errors were not exercised.
+- Player and title: Theatre mode, keyboard guide, release notices and a season-aware episode dialog. Browser verification covered toggling theatre, opening and dismissing the guide, blocking a future film, and switching from The Wire S1E1 to S2E1 only after explicitly selecting it. Browser fullscreen was not exercised.
+- Artwork and loading: Poster placeholders and fades, responsive art, next-hero prefetch, and content-shaped loading skeletons on Home, browse, search, titles, player, people, reviews and trailers. Home placeholder-to-content replacement was observed. Reduced motion disables shimmer.
+- Discovery hubs: Trailers uses public YouTube trailers and a dedicated, user-controlled player. Anime uses TMDB's Japanese-language Animation catalogue with format, year and seasonal quarter filters. Browser verification covered changing trailer candidates and finding a film in Winter 2024.
+- Hero and captions: YouTube stays fully transparent until seven seconds of actual playback, and returns to artwork on pause or buffering. Fight Club's reveal was measured at 7.29 seconds, with the artwork visible first. YouTube embeds leave forced captions unset. KeyFrame also requests subtitle deselection once at the start of frameXTV playback. Test examples showed no active text tracks. Account-level YouTube preferences and captions baked into footage remain outside KeyFrame's control.
+
+The 250-item audit still contains pending and provider-dependent entries. Keep subsequent fixes in separate commits and continue verifying each public behavior in a preview.
