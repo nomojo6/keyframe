@@ -130,10 +130,22 @@ export default function Title() {
       </section>
       {activeTrailer && <TrailerDialog video={activeTrailer} onClose={() => setActiveTrailer(null)} />}
       <div className="page">
-        {kind === "tv" && d.seasons && (
+        <nav className="section-tabs" aria-label="Title sections">
+          {kind === "tv" && !!seasons.length && <a href="#episodes">Episodes</a>}
+          {!!d.similar.results.length && <a href="#more-like-this">More like this</a>}
+          {!!d.credits.cast.length && <a href="#cast">Cast</a>}
+          <a href="#details-info">Details</a>
+        </nav>
+        {kind === "tv" && !!seasons.length && (
           <section id="episodes">
-            <h2>Episodes</h2>
-            <select value={season} onChange={(e) => setChosenSeason(+e.target.value)} aria-label="Season">{seasons.map((s) => <option key={s.season_number} value={s.season_number}>{s.name} ({s.episode_count})</option>)}</select>
+            <div className="season-pills" role="group" aria-label="Season">
+              {seasons.map((item) => (
+                <button key={item.season_number} type="button" aria-pressed={item.season_number === season}
+                  onClick={() => setChosenSeason(item.season_number)}>
+                  Season {item.season_number}<span>{item.episode_count}</span>
+                </button>
+              ))}
+            </div>
             {eps.loading && <LoadingState label="Loading episodes">
               <div className="placeholder-stacked">{[1, 2, 3].map((row) => <div key={row} className="reading-placeholder episode-placeholder">
                 <Skeleton shape="placeholder-thumbnail" /><div className="placeholder-copy"><Skeleton shape="placeholder-medium" /><Skeleton /></div>
@@ -141,26 +153,51 @@ export default function Title() {
             </LoadingState>}
             {eps.error && <p role="status" className="sub">Episodes are temporarily unavailable. <button className="btn ghost" onClick={eps.retry}>Try again</button></p>}
             {!eps.loading && !eps.error && !episodeItems.length && <p className="sub">No episodes listed for this season.</p>}
-            <div className="eps">{episodeItems.map((e) => (
-              <button key={e.episode_number} disabled={futureRelease(e.air_date)} onClick={() => navigate(watchPath(kind, d.id, season, e.episode_number))}>
-                {e.still_path && <img loading="lazy" src={img(e.still_path, "w300")} alt="" />}
-                <span><b>{e.episode_number}. {e.name}</b><small>{futureRelease(e.air_date) ? "Not released yet · " : ""}{e.air_date}{e.runtime ? ` · ${e.runtime}m` : ""}</small><small>{e.overview}</small></span>
-              </button>))}</div>
+            <div className="episode-list">{episodeItems.map((e) => {
+              const future = futureRelease(e.air_date);
+              const body = <>
+                <span className="episode-thumb">
+                  {e.still_path ? <img loading="lazy" decoding="async" src={img(e.still_path, "w300")} alt="" /> : <span className="episode-thumb-empty" aria-hidden="true" />}
+                  <span className="episode-play" aria-hidden="true"><span className="play-symbol" /></span>
+                  <span className="episode-chip">E{e.episode_number}</span>
+                </span>
+                <span className="episode-info">
+                  <b>{e.episode_number}. {e.name}</b>
+                  <small>{future ? "Not released yet · " : ""}{e.air_date}{e.vote_average ? ` · ★ ${e.vote_average.toFixed(1)}` : ""}{e.runtime ? ` · ${e.runtime}m` : ""}</small>
+                  {e.overview && <span className="episode-overview">{e.overview}</span>}
+                </span>
+                {!future && <span className="episode-cta"><span className="play-symbol" aria-hidden="true" />Play</span>}
+              </>;
+              return future
+                ? <div key={e.episode_number} className="episode-row is-future" aria-disabled="true">{body}</div>
+                : <Link key={e.episode_number} className="episode-row" to={watchPath(kind, d.id, season, e.episode_number)} aria-label={`Play episode ${e.episode_number}: ${e.name}`}>{body}</Link>;
+            })}</div>
           </section>
         )}
-        {!!d.production_companies?.length && <section className="title-studios">
-          <h2>Studios</h2>
-          <ul className="chips">{d.production_companies.map((company) => <li key={company.id}>{company.name}</li>)}</ul>
-        </section>}
-        <section>
+        {!!d.similar.results.length && <div id="more-like-this">
+          <Rail title="More like this" items={d.similar.results} kind={kind} />
+        </div>}
+        <section id="cast">
           <h2>Cast</h2>
           <div className="cast">{d.credits.cast.slice(0, 20).map((c) => <Link key={c.id} to={`/person/${c.id}`}>{c.profile_path ? <img loading="lazy" src={img(c.profile_path, "w185")} alt="" /> : <span className="ph">👤</span>}<b>{c.name}</b><small>{c.character}</small></Link>)}</div>
         </section>
         {videos.length > 1 && <section><h2>Videos</h2><div className="chips">{videos.slice(0, 6).map((video) => (
           <button key={video.key} onClick={() => openTrailer(video)}>{video.name}</button>
         ))}</div></section>}
-        <Rail title="Recommended" items={d.recommendations.results} kind={kind} />
-        <Rail title="More like this" items={d.similar.results} kind={kind} />
+        <section id="details-info" className="details-info">
+          <h2>Details</h2>
+          <dl>
+            {original && original !== titleOf(d) && <><dt>Original title</dt><dd>{original}</dd></>}
+            {titleStatus && <><dt>Status</dt><dd>{titleStatus}</dd></>}
+            {runtime && <><dt>Runtime</dt><dd>{runtime}</dd></>}
+            {director && <><dt>Director</dt><dd>{director}</dd></>}
+            {d.number_of_seasons && <><dt>Seasons</dt><dd>{d.number_of_seasons}</dd></>}
+          </dl>
+          {!!d.production_companies?.length && <>
+            <h3>Studios</h3>
+            <ul className="chips">{d.production_companies.map((company) => <li key={company.id}>{company.name}</li>)}</ul>
+          </>}
+        </section>
       </div>
     </>
   );

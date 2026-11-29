@@ -4,7 +4,7 @@ import { futureRelease } from "../lib/release";
 import { useFetch } from "../lib/useFetch";
 import { LoadingState, Skeleton } from "./Skeleton";
 
-export interface Episode { episode_number: number; name: string; overview: string; still_path: string | null; runtime: number | null; air_date: string }
+export interface Episode { episode_number: number; name: string; overview: string; still_path: string | null; runtime: number | null; air_date: string; vote_average?: number }
 export interface SeasonData { episodes: Episode[] }
 export interface SeasonSummary { season_number: number; name: string; episode_count: number }
 

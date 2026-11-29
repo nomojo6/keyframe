@@ -548,3 +548,44 @@ body:has(.episode-picker[open]) { overflow: hidden; }
 .watching-dot { width: 7px; height: 7px; border-radius: 50%; background: #3b8cff; }
 .watching-title { font-weight: 700; font-size: 16px; }
 .player-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 2px 0; flex-wrap: wrap; }
+
+/* Details page: section tabs, season pills, episode rows (matches framextv episode list) */
+section[id], div[id] { scroll-margin-top: 90px; }
+.section-tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); margin: 8px 0 24px; overflow-x: auto; scrollbar-width: none; }
+.section-tabs a { padding: 14px 0 12px; color: var(--mut); font-weight: 600; font-size: 17px; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.section-tabs a:hover, .section-tabs a:focus-visible { color: var(--fg); }
+.section-tabs a:first-child { color: var(--fg); border-bottom-color: var(--fg); }
+.season-pills { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 22px; }
+.season-pills button { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; }
+.season-pills button span { color: var(--mut); font-size: 14px; font-weight: 500; }
+.season-pills button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.season-pills button[aria-pressed="true"] span { color: var(--mut); }
+.episode-list { display: grid; gap: 14px; }
+.episode-row { display: grid; grid-template-columns: 260px minmax(0, 1fr) auto; gap: 22px; align-items: center; padding: 10px; border-radius: 14px; color: inherit; }
+a.episode-row:hover { background: var(--card); }
+a.episode-row:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.episode-row.is-future { opacity: .55; }
+.episode-thumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--card); }
+.episode-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.episode-thumb-empty { display: block; width: 100%; height: 100%; background: var(--card); }
+.episode-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #0008; border: 1px solid #fff5; }
+.episode-play .play-symbol { background: #fff; width: 14px; height: 16px; margin-left: 3px; }
+.episode-chip { position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: 99px; background: #000b; color: #fff; font-size: 13px; font-weight: 600; }
+.episode-info { display: grid; gap: 6px; min-width: 0; }
+.episode-info b { font-size: 18px; font-weight: 600; }
+.episode-info small { color: var(--mut); font-size: 14px; }
+.episode-overview { color: var(--mut); font-size: 15px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.episode-cta { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: #000; border-radius: 99px; padding: 12px 22px; font-weight: 650; white-space: nowrap; }
+.episode-cta .play-symbol { background: #000; width: 13px; height: 15px; }
+a.episode-row:hover .episode-cta { background: #ffffffd8; }
+.details-info dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 28px; margin: 12px 0 24px; }
+.details-info dt { color: var(--mut); }
+.details-info dd { margin: 0; }
+.details-info h3 { font-size: 16px; margin: 8px 0; }
+@media (max-width: 700px) {
+  .episode-row { grid-template-columns: 128px minmax(0, 1fr); gap: 14px; padding: 8px; }
+  .episode-cta { display: none; }
+  .episode-overview { display: none; }
+  .episode-play { width: 36px; height: 36px; }
+  .episode-info b { font-size: 16px; }
+}
