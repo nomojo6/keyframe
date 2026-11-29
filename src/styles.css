@@ -1217,3 +1217,27 @@ h1, h2, h3, .logo, .meta b, .tagline, .footer-brand, .player-title { letter-spac
 .section-tabs { border-bottom: 0; background: linear-gradient(to right, var(--acc), #08080b 78%) bottom / 100% 1px no-repeat; }
 .section-tabs button { margin-bottom: 0; }
 .section-tabs button.on { border-bottom-color: var(--acc); }
+
+/* Card hover: no red ring or glow. The poster lifts, a red-to-black line wipes in along its bottom edge, and the title turns red. */
+.card:not(.resume-card):hover .poster, .card:not(.resume-card):focus-within .poster,
+.resume-card:hover .resume-art, .resume-card:focus-within .resume-art {
+  animation: none; border-color: var(--line); box-shadow: 0 26px 50px -22px #000f;
+}
+.card-art::after, .resume-card .resume-art::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px; z-index: 3; pointer-events: none;
+  background: linear-gradient(to right, var(--acc), #08080b); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-glass);
+}
+.resume-card .resume-art { position: relative; }
+.card:hover .card-art::after, .card:focus-within .card-art::after, .card:active .card-art::after,
+.resume-card:hover .resume-art::after, .resume-card:focus-within .resume-art::after { transform: scaleX(1); }
+.card .meta b { transition: color .25s var(--ease-glass); }
+.card:hover .meta b, .card:focus-within .meta b { color: var(--acc); }
+@media (prefers-reduced-motion: reduce) { .card-art::after, .resume-card .resume-art::after { transition: none; } }
+
+/* Correction: the buttons stay white on hover; only the play triangle turns red */
+.featured-actions .hero-watch:hover, .featured-actions .hero-watch:focus-visible, .btn.play:hover, .btn.play:focus-visible,
+.episode-row:hover .episode-cta, .episode-row:focus-visible .episode-cta, .episode-cta:hover { background: #fff !important; color: #000 !important; }
+.featured-actions .hero-watch:hover .play-symbol, .featured-actions .hero-watch:focus-visible .play-symbol, .btn.play:hover .play-symbol, .btn.play:focus-visible .play-symbol,
+.episode-row:hover .episode-cta .play-symbol, .episode-row:focus-visible .episode-cta .play-symbol, .episode-cta:hover .play-symbol,
+.episode-row:hover .episode-play .play-symbol, .episode-row:focus-visible .episode-play .play-symbol { background: var(--acc) !important; }
+.play-symbol { transition: background .2s var(--ease-glass); }
