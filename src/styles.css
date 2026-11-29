@@ -887,3 +887,15 @@ html { scrollbar-width: thin; scrollbar-color: #4a1a14 #08080b; }
 .watching-dot { background: var(--acc); animation: watching-pulse 2s ease-in-out infinite; }
 @keyframes watching-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 60%, transparent); } 50% { box-shadow: 0 0 0 5px transparent; } }
 @media (prefers-reduced-motion: reduce) { .watching-dot, .not-found-mark { animation: none; } }
+
+/* Trailer pop-up stage: the frame is taller than the visible area and cropped, hiding YouTube's title bar and controls */
+.trailer-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.trailer-stage { --yt-chrome: 84px; position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px; background: #000; margin-bottom: 12px; }
+.trailer-stage iframe { position: absolute; left: 0; top: calc(var(--yt-chrome) * -1); width: 100%; height: calc(100% + var(--yt-chrome) * 2); border: 0; pointer-events: none; }
+.trailer-stage iframe.is-interactive { top: 0; height: 100%; pointer-events: auto; }
+.trailer-cover { position: absolute; inset: 0; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: #fff; cursor: pointer; }
+.trailer-cover.is-idle { background: #000; }
+.cover-play { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: #ffffff2e; border: 1px solid #ffffff40; backdrop-filter: var(--blur-1); transition: background .2s var(--ease-glass), transform .2s var(--ease-glass); }
+.cover-play .play-symbol { background: #fff; width: 20px; height: 23px; margin-left: 5px; }
+.trailer-cover:hover .cover-play { background: #ffffff55; transform: scale(1.05); }
+.trailer-stage:fullscreen { border-radius: 0; }

@@ -1,4 +1,4 @@
-import { youtubeEmbed } from "../lib/youtube";
+import { keepCaptionsOff, youtubeEmbed } from "../lib/youtube";
 import { useEffect, useRef, useState } from "react";
 
 export interface TitleVideos {
@@ -12,10 +12,12 @@ export function findTrailer(title?: TitleVideos) {
   return (trailers?.find((video) => video.official) ?? trailers?.[0])?.key;
 }
 
-interface Player {
+export interface Player {
   mute(): void;
   unMute(): void;
+  isMuted(): boolean;
   playVideo(): void;
+  pauseVideo(): void;
   getCurrentTime(): number;
   destroy(): void;
 }
@@ -32,7 +34,7 @@ interface YouTubeAPI {
 let loading: Promise<YouTubeAPI> | undefined;
 const artworkPlaybackLead = 7;
 
-function loadPlayer() {
+export function loadPlayer() {
   const browser = window as Window & { YT?: YouTubeAPI; onYouTubeIframeAPIReady?: () => void };
   if (browser.YT?.Player) return Promise.resolve(browser.YT);
   if (loading) return loading;
@@ -90,6 +92,7 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, mut
     let player: Player | undefined;
     let watchdog: number | undefined;
     let revealTimer: number | undefined;
+    let stopCaptions: (() => void) | undefined;
 
     function hide() {
       window.clearInterval(revealTimer);
@@ -102,6 +105,7 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, mut
       if (!active) return;
       active = false;
       clearTimeout(watchdog);
+      stopCaptions?.();
       hide();
       readyPlayer.current = null;
       player?.destroy();
@@ -125,6 +129,7 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, mut
         iframe.allow = "autoplay; encrypted-media";
         iframe.referrerPolicy = "strict-origin-when-cross-origin";
         container.append(iframe);
+        stopCaptions = keepCaptionsOff(iframe);
         player = new api.Player(iframe, { events: {
           onReady: ({ target }) => {
             if (!active) return;
@@ -134,6 +139,7 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, mut
           },
           onStateChange: ({ data, target }) => {
             if (!active) return;
+            if (data === 1) { stopCaptions?.(); stopCaptions = keepCaptionsOff(iframe); }
             if (data === 1 && !revealed.current) {
               clearTimeout(watchdog);
               window.clearInterval(revealTimer);
@@ -165,6 +171,7 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, mut
       clearTimeout(delay);
       clearTimeout(watchdog);
       window.clearInterval(revealTimer);
+      stopCaptions?.();
       revealed.current = false;
       readyPlayer.current = null;
       if (active) player?.destroy();

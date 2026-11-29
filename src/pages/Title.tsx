@@ -49,7 +49,7 @@ export default function Title() {
   const [chosenSeason, setChosenSeason] = useState<number | null>(null);
   const [tab, setTab] = useState("");
   const [activeTrailer, setActiveTrailer] = useState<{ key: string; name: string } | null>(null);
-  const [trailerPaused, setTrailerPaused] = useState(prefersQuietPreviews);
+  const [trailerPaused] = useState(prefersQuietPreviews);
   const [trailerSound, setTrailerSound] = useState(false);
   const pageVisible = usePageVisible();
   const seasons = (d?.seasons ?? []).filter((item) => item.season_number > 0 && item.episode_count > 0)
@@ -147,8 +147,6 @@ export default function Title() {
             </button>}
             <ShareTitle path={`/title/${kind}/${d.id}`} title={titleOf(d)} iconOnly />
             {(heroTrailer?.url || youtubeHero) && <>
-              <button type="button" className="sound-toggle" onClick={() => setTrailerPaused((paused) => !paused)}
-                aria-label={trailerPaused ? "Enable trailer preview" : "Turn off trailer preview"} title={trailerPaused ? "Enable trailer preview" : "Turn off trailer preview"}>{trailerPaused ? "▶" : "Ⅱ"}</button>
               {!trailerPaused && <button type="button" className="sound-toggle" onClick={() => setTrailerSound((current) => !current)}
                 aria-label={trailerSound ? "Mute trailer" : "Unmute trailer"} title={trailerSound ? "Mute trailer" : "Unmute trailer"}><SoundIcon on={trailerSound} /></button>}
             </>}
