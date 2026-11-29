@@ -9,9 +9,11 @@ import HeroHeading from "../components/HeroHeading";
 import Synopsis from "../components/Synopsis";
 import TrailerDialog from "../components/TrailerDialog";
 import WatchProgress from "../components/WatchProgress";
+import { futureRelease, movieAwaitingRelease, releaseNotice } from "../lib/release";
 import { formatPosition } from "../lib/playback";
 import ShareTitle from "../components/ShareTitle";
 import UpNext from "../components/UpNext";
+import PlaybackShortcuts from "../components/PlaybackShortcuts";
 import Player from "../components/Player";
 import HeroTrailer from "../components/HeroTrailer";
 import YouTubeHeroTrailer, { findTrailer } from "../components/YouTubeHeroTrailer";
@@ -29,10 +31,6 @@ interface Episode { episode_number: number; name: string; overview: string; stil
 interface Season { episodes: Episode[] }
 interface EpisodeChoice { season: number; episode: Episode }
 
-function unreleased(date?: string) {
-  return !!date && date > new Date().toISOString().slice(0, 10);
-}
-
 export default function Title() {
   const { kind: k, id } = useParams();
   const kind = k === "tv" ? "tv" : "movie";
@@ -47,23 +45,27 @@ export default function Title() {
   const [finishedEpisode, setFinishedEpisode] = useState("");
   const [resumeEnabled, setResumeEnabled] = useState(true);
   const { autoplayNext = false } = prefs.use();
+  const [theatre, setTheatre] = useState(false);
   const [playing, setPlaying] = useState(() => params.get("play") === "1");
   const [activeTrailer, setActiveTrailer] = useState<{ key: string; name: string } | null>(null);
   const [trailerPaused, setTrailerPaused] = useState(prefersQuietPreviews);
   const [trailerSound, setTrailerSound] = useState(false);
   const pageVisible = usePageVisible();
   const player = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (playing && d) player.current?.scrollIntoView({ block: "start" });
-  }, [playing, d, season, ep]);
   const eps = useFetch<Season>(valid && kind === "tv" ? `/title/tv/${id}/season/${season}` : null);
   const episodeItems = eps.data?.episodes ?? [];
   const selectedIndex = episodeItems.findIndex((episode) => episode.episode_number === ep);
+  const releaseDate = kind === "movie" ? d?.release_date : (episodeItems[selectedIndex]?.air_date || d?.first_air_date);
+  const awaitingRelease = kind === "movie" ? movieAwaitingRelease(releaseDate, d?.status) : futureRelease(releaseDate);
+  const showPlayer = playing && !awaitingRelease && (kind === "movie" || !eps.loading);
+  useEffect(() => {
+    if (showPlayer && d) player.current?.scrollIntoView({ block: "start" });
+  }, [showPlayer, d, season, ep]);
   const seasons = (d?.seasons ?? []).filter((item) => item.season_number > 0 && item.episode_count > 0)
     .sort((a, b) => a.season_number - b.season_number);
   const seasonIndex = seasons.findIndex((item) => item.season_number === season);
-  const previousSeason = playing && selectedIndex === 0 && seasonIndex > 0 ? seasons[seasonIndex - 1].season_number : null;
-  const nextSeason = playing && selectedIndex >= 0 && selectedIndex === episodeItems.length - 1 && seasonIndex >= 0
+  const previousSeason = showPlayer && selectedIndex === 0 && seasonIndex > 0 ? seasons[seasonIndex - 1].season_number : null;
+  const nextSeason = showPlayer && selectedIndex >= 0 && selectedIndex === episodeItems.length - 1 && seasonIndex >= 0
     ? seasons[seasonIndex + 1]?.season_number : null;
   const earlier = useFetch<Season>(previousSeason ? `/title/tv/${id}/season/${previousSeason}` : null);
   const later = useFetch<Season>(nextSeason ? `/title/tv/${id}/season/${nextSeason}` : null);
@@ -95,7 +97,7 @@ export default function Title() {
   const mainTrailer = videos.find((video) => video.key === youtubeHero)
     ?? videos.find((video) => video.type === "Teaser") ?? videos[0];
   const trailer = mainTrailer?.key;
-  const heroEnabled = !playing && !activeTrailer && !trailerPaused && pageVisible;
+  const heroEnabled = !showPlayer && !activeTrailer && !trailerPaused && pageVisible;
   const recent = historyEntries.find((item) => item.id === d.id && item.kind === kind);
   const resume = recent && !isComplete(recent) && (recent.seconds || recent.episode) ? recent : null;
   const director = d.credits.crew.find((c) => c.job === "Director")?.name;
@@ -109,7 +111,12 @@ export default function Title() {
   const nextEpisode = selectedIndex >= 0 ? episodeItems[selectedIndex + 1] : undefined;
   const next: EpisodeChoice | undefined = nextEpisode ? { season, episode: nextEpisode }
     : nextSeason && later.data?.episodes[0] ? { season: nextSeason, episode: later.data.episodes[0] } : undefined;
-  const canAdvance = next && !unreleased(next.episode.air_date);
+  const canAdvance = next && !futureRelease(next.episode.air_date);
+  const canGoBack = previous && !futureRelease(previous.episode.air_date);
+  function fullscreen() {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    else void player.current?.querySelector(".player")?.requestFullscreen().catch(() => {});
+  }
   const episodeKey = `${season}/${ep}`;
 
   function openTrailer(video: { key: string; name: string }) {
@@ -137,12 +144,13 @@ export default function Title() {
           {d.overview && <Synopsis text={d.overview} />}
           {director && <p className="sub">Director: {director}</p>}
           <div className="title-actions">
-          {!playing && resume && <Link className="btn play" to={resumePath(resume)}>
+          {!playing && !awaitingRelease && resume && <Link className="btn play" to={resumePath(resume)}>
             <span className="play-symbol" aria-hidden="true" />Resume{resume.season && resume.episode ? ` S${resume.season} E${resume.episode}` : ""}{resume.seconds ? ` · ${formatPosition(resume.seconds)}` : ""}
           </Link>}
-          <button className={`btn ${playing || resume ? "ghost" : "play"}`} onClick={() => { setFinishedEpisode(""); if (!playing && resume) setResumeEnabled(false); setPlaying((p) => !p); }}>
+          {!awaitingRelease && <button className={`btn ${playing || resume ? "ghost" : "play"}`} onClick={() => { setFinishedEpisode(""); if (!playing && resume) setResumeEnabled(false); setPlaying((p) => !p); }}>
             {playing ? "Close player" : resume ? "Play from beginning" : <><span className="play-symbol" aria-hidden="true" />Play</>}
-          </button>{" "}
+          </button>}
+          {awaitingRelease && <span className="release-notice">{releaseNotice(releaseDate)}</span>}
           <button className="btn ghost" onClick={() => toggleWatchlist(toSaved(d, kind))}>{saved ? "✓ In watchlist" : "+ Watchlist"}</button>
           {mainTrailer && <button className="btn ghost" onClick={() => openTrailer(mainTrailer)}>{mainTrailer.type === "Teaser" ? "Watch teaser" : "Watch trailer"}</button>}
           <ShareTitle path={`/title/${kind}/${d.id}`} title={titleOf(d)} />
@@ -152,19 +160,22 @@ export default function Title() {
         {heroEnabled && (heroTrailer?.url
           ? <HeroTrailer src={heroTrailer.url} muted={!trailerSound} enabled />
           : youtubeHero && <YouTubeHeroTrailer videoId={youtubeHero} muted={!trailerSound} />)}
-        {(heroTrailer?.url || youtubeHero) && !playing && <div className="title-actions detail-trailer-toggle">
+        {(heroTrailer?.url || youtubeHero) && !showPlayer && <div className="title-actions detail-trailer-toggle">
           <button className="btn ghost" onClick={() => setTrailerPaused((paused) => !paused)}>{trailerPaused ? "Enable trailer preview" : "Turn off trailer preview"}</button>
           {!trailerPaused && <button className="btn ghost" aria-pressed={trailerSound} onClick={() => setTrailerSound((current) => !current)}>Trailer sound</button>}
         </div>}
       </section>
       {activeTrailer && <TrailerDialog video={activeTrailer} onClose={() => setActiveTrailer(null)} />}
       <div className="page">
-        {playing && <div className="player-anchor" ref={player}>
+        {showPlayer && <div className={`player-anchor${theatre ? " theatre" : ""}`} ref={player}>
           <Player key={`${kind}/${d.id}/${season}/${ep}`} kind={kind} id={d.id} trailer={trailer} onPlaybackEnd={kind === "tv" ? () => setFinishedEpisode(episodeKey) : undefined} onRestart={() => setFinishedEpisode("")} start={resumeEnabled && Number.isFinite(start) && start > 0 && (kind === "movie" || (season === resumeSeason && ep === resumeEpisode)) ? start : 0} entry={{ ...toSaved(d, kind), pct: 0, ...(kind === "tv" ? { season, episode: ep } : {}) }} />
+          <PlaybackShortcuts theatre={theatre} onTheatre={() => setTheatre((current) => !current)} onFullscreen={fullscreen}
+            onPrevious={canGoBack ? () => playEpisode(canGoBack) : undefined}
+            onNext={canAdvance ? () => playEpisode(canAdvance) : undefined} />
           {kind === "tv" && selectedIndex >= 0 && <nav className="episode-nav" aria-label="Episode playback">
-            <button className="btn ghost" disabled={!previous || unreleased(previous.episode.air_date)} onClick={() => previous && playEpisode(previous)}>Previous episode</button>
+            <button className="btn ghost" disabled={!canGoBack} onClick={() => canGoBack && playEpisode(canGoBack)}>{!previous && !previousSeason ? "First episode" : "Previous episode"}</button>
             <span>Now playing · S{season} E{ep}</span>
-            <button className="btn ghost" disabled={!canAdvance} onClick={() => next && playEpisode(next)}>Next episode</button>
+            <button className="btn ghost" disabled={!canAdvance} onClick={() => canAdvance && playEpisode(canAdvance)}>{!next && !nextSeason ? "Final episode" : "Next episode"}</button>
           </nav>}
           {kind === "tv" && <div className="episode-options">
             <a href="#episodes">Browse episodes</a>
@@ -184,9 +195,9 @@ export default function Title() {
             {eps.error && <p role="status" className="sub">Episodes are temporarily unavailable. <button className="btn ghost" onClick={eps.retry}>Try again</button></p>}
             {!eps.loading && !eps.error && !eps.data?.episodes.length && <p className="sub">No episodes listed for this season.</p>}
             <div className="eps">{episodeItems.map((e) => (
-              <button key={e.episode_number} className={e.episode_number === ep ? "on" : ""} aria-pressed={e.episode_number === ep} disabled={unreleased(e.air_date)} onClick={() => playEpisode({ season, episode: e })}>
+              <button key={e.episode_number} className={e.episode_number === ep ? "on" : ""} aria-pressed={e.episode_number === ep} disabled={futureRelease(e.air_date)} onClick={() => playEpisode({ season, episode: e })}>
                 {e.still_path && <img loading="lazy" src={img(e.still_path, "w300")} alt="" />}
-                <span><b>{e.episode_number}. {e.name}</b><small>{unreleased(e.air_date) ? "Not released yet · " : ""}{e.air_date}{e.runtime ? ` · ${e.runtime}m` : ""}</small><small>{e.overview}</small></span>
+                <span><b>{e.episode_number}. {e.name}</b><small>{futureRelease(e.air_date) ? "Not released yet · " : ""}{e.air_date}{e.runtime ? ` · ${e.runtime}m` : ""}</small><small>{e.overview}</small></span>
               </button>))}</div>
           </section>
         )}
