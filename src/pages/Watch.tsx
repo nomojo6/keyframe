@@ -142,7 +142,7 @@ export default function Watch() {
             </div>
           </div>
           <div className="player-actions">
-            <button className="btn ghost" aria-pressed={saved} aria-label={saved ? "In List" : "Add to List"} onClick={() => toggleWatchlist(toSaved(d, kind))}>
+            <button className="btn ghost my-list" aria-pressed={saved} aria-label={saved ? "In List" : "Add to List"} onClick={() => toggleWatchlist(toSaved(d, kind))}>
               <svg viewBox="0 0 24 24" width="22" height="22" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h12v16l-6-4-6 4z" /></svg>
               <span className="btn-label">{saved ? "In List" : "Add to List"}</span>
             </button>

@@ -1167,3 +1167,53 @@ html[data-nav-hidden="true"] .nav { opacity: 0; pointer-events: none; }
 /* Outfit (matches the Keyframe wordmark) sits a little wider than the old display font */
 h1, h2, h3, .logo, .meta b, .tagline, .footer-brand, .player-title { letter-spacing: -0.008em; }
 .watch-heading { font-weight: 700; letter-spacing: -0.008em; }
+
+/* No bubbles anywhere: buttons, round icon buttons, badges and tags are flat (text and icons only) */
+.btn, .btn.ghost, .btn.play, .featured-actions .hero-watch, .featured-actions .hero-details, .featured-actions .icon-round,
+.player-actions .btn, .sound-toggle, .icon-round, .featured .btn.ghost, .title-actions .btn {
+  background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 0; color: #fff;
+}
+.btn:hover, .btn.ghost:hover, .btn.play:hover, .btn.play:focus-visible, .featured-actions .hero-watch:hover, .featured-actions .hero-watch:focus-visible,
+.featured-actions .icon-round:hover, .sound-toggle:hover, .icon-round:hover { background: none; color: var(--acc); }
+.btn.play .play-symbol, .featured-actions .hero-watch .play-symbol, .episode-cta .play-symbol { background: var(--acc); }
+.btn { padding-inline: 10px; }
+.featured-actions .hero-watch, .featured-actions .hero-details { padding: 0 10px; }
+.featured-actions .icon-round, .featured-actions .sound-toggle, .player-actions .btn { padding: 0 6px; }
+.btn[aria-pressed="true"], .featured-actions button[aria-pressed="true"] { border: 0; color: var(--acc); }
+.save, .save:hover { background: none; border-radius: 0; filter: drop-shadow(0 1px 3px #000c); }
+.save.on { background: none; color: var(--acc); }
+.arrow { background: none; border-radius: 0; filter: drop-shadow(0 1px 4px #000d); }
+.episode-chip { background: none; padding: 0; text-shadow: 0 1px 4px #000; }
+.episode-cta { background: none; color: #fff; padding: 12px 4px; border-radius: 0; }
+.new-tag, .poster-new { background: none; color: var(--acc); padding: 0; border-radius: 0; text-shadow: 0 1px 4px #000c; }
+.score, .card-badges .score { background: none; padding: 0; border-radius: 0; text-shadow: 0 1px 4px #000c; }
+.cover-play { background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+@media (max-width: 700px) {
+  .featured-actions .hero-watch, .featured-actions .hero-details { flex: 0 0 auto; }
+  .player-bar .player-actions .btn, .watch-info .player-actions .btn { padding: 0; }
+}
+
+/* Exception: Watch Now / Play stay white pills and turn red on hover */
+.featured-actions .hero-watch, .btn.play { background: #fff; color: #000; border-radius: 99px; padding: 0 28px 0 22px; }
+.featured-actions .hero-watch .play-symbol, .btn.play .play-symbol, .episode-cta .play-symbol { background: #000; }
+.featured-actions .hero-watch:hover, .featured-actions .hero-watch:focus-visible, .btn.play:hover, .btn.play:focus-visible { background: var(--acc); color: #fff; }
+.featured-actions .hero-watch:hover .play-symbol, .featured-actions .hero-watch:focus-visible .play-symbol, .btn.play:hover .play-symbol, .btn.play:focus-visible .play-symbol { background: #fff; }
+.episode-cta { background: #fff; color: #000; border-radius: 99px; padding: 12px 22px; transition: background .2s var(--ease-glass), color .2s var(--ease-glass); }
+.episode-row:hover .episode-cta, .episode-row:focus-visible .episode-cta, .episode-cta:hover { background: var(--acc); color: #fff; }
+.episode-row:hover .episode-cta .play-symbol, .episode-row:focus-visible .episode-cta .play-symbol, .episode-cta:hover .play-symbol { background: #fff; }
+@media (max-width: 700px) {
+  .featured-actions .hero-watch { flex: 1 1 0; justify-content: center; }
+}
+
+/* Red accents: Play on hover, the + on My List, Share once clicked, the X on a muted speaker */
+.featured-actions .hero-watch:hover, .featured-actions .hero-watch:focus-visible, .btn.play:hover, .btn.play:focus-visible { background: var(--acc) !important; color: #fff !important; }
+.episode-row:hover .episode-cta, .episode-row:focus-visible .episode-cta, .episode-cta:hover { background: var(--acc) !important; color: #fff !important; }
+.my-list svg { color: var(--acc); }
+.my-list[aria-pressed="true"] svg { color: var(--acc); }
+.share-title .is-done, .share-title button:active { color: var(--acc); }
+.sound-toggle svg path[stroke] { stroke: #fc1c04; }
+
+/* Tabs: red underline on the selected tab, and a red-to-black fading line along the bar */
+.section-tabs { border-bottom: 0; background: linear-gradient(to right, var(--acc), #08080b 78%) bottom / 100% 1px no-repeat; }
+.section-tabs button { margin-bottom: 0; }
+.section-tabs button.on { border-bottom-color: var(--acc); }
