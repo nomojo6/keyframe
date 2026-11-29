@@ -12,7 +12,7 @@ import HeroTrailer from "./HeroTrailer";
 import YouTubeHeroTrailer, { findTrailer, TitleVideos } from "./YouTubeHeroTrailer";
 import { watchPath } from "../lib/store";
 
-function SoundIcon({ on }: { on: boolean }) {
+export function SoundIcon({ on }: { on: boolean }) {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       <path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" />

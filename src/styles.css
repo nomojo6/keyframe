@@ -714,3 +714,20 @@ main#main-content > :first-child:not(.hero) { padding-top: calc(var(--nav-h) + 3
 }
 
 .logo .logo-tile svg { color: #000; }
+
+/* Details hero: room to breathe, aligned to the page gutter, clear of the floating nav */
+.hero.detail { min-height: min(86vh, 820px); padding: calc(var(--nav-h) + 56px) var(--gutter) 72px; }
+.hero.detail > div:first-child { max-width: 660px; display: grid; gap: 16px; justify-items: start; }
+.hero.detail .sub, .hero.detail .chips, .hero.detail h1 { margin: 0; }
+.hero.detail .hero-heading.has-logo img { margin-bottom: 6px; }
+.hero.detail .title-meta { color: var(--fg); opacity: .85; }
+.hero.detail .synopsis, .hero.detail .synopsis p { max-width: 60ch; line-height: 1.65; margin: 0; }
+.hero.detail .title-actions { gap: 12px; margin-top: 8px; }
+.hero.detail .title-actions .btn { min-height: 48px; padding-inline: 22px; display: inline-flex; align-items: center; gap: 10px; }
+.hero.detail .title-progress { margin-top: 4px; }
+.detail-trailer-controls { position: absolute; right: var(--gutter); bottom: 72px; display: flex; gap: 10px; z-index: 3; }
+@media (max-width: 700px) {
+  .hero.detail { min-height: 78vh; padding: calc(var(--nav-h) + 28px) var(--gutter) 40px; }
+  .hero.detail > div:first-child { gap: 14px; }
+  .detail-trailer-controls { right: var(--gutter); top: calc(var(--nav-h) + 12px); bottom: auto; }
+}

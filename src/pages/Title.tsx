@@ -14,6 +14,7 @@ import { futureRelease, movieAwaitingRelease, releaseNotice } from "../lib/relea
 import { formatPosition } from "../lib/playback";
 import ShareTitle from "../components/ShareTitle";
 import NewTag from "../components/NewTag";
+import { SoundIcon } from "../components/Hero";
 import TitleDetails from "../components/TitleDetails";
 import { SeasonData, SeasonSummary } from "../components/EpisodePicker";
 import HeroTrailer from "../components/HeroTrailer";
@@ -96,7 +97,6 @@ export default function Title() {
   const heroEnabled = !activeTrailer && !trailerPaused && pageVisible;
   const recent = historyEntries.find((item) => item.id === d.id && item.kind === kind);
   const resume = recent && !isComplete(recent) && (recent.seconds || recent.episode) ? recent : null;
-  const director = d.credits.crew.find((c) => c.job === "Director")?.name;
   const rt = d.runtime || d.episode_run_time?.[0];
   const runtime = rt && (rt >= 60 ? `${Math.floor(rt / 60)}h${rt % 60 ? ` ${rt % 60}m` : ""}` : `${rt}m`);
   const backdrop = img(d.backdrop_path, "w1280");
@@ -119,7 +119,6 @@ export default function Title() {
           <p className="sub title-meta"><RatingLink kind={kind} id={d.id} title={titleOf(d)} rating={d.vote_average} /><NewTag date={releaseDate} />{[yearOf(d), runtime, d.number_of_seasons && `${d.number_of_seasons} ${d.number_of_seasons === 1 ? "season" : "seasons"}`, titleStatus].filter(Boolean).join(" · ")}</p>
           <p className="chips">{d.genres.map((g) => <Link key={g.id} to={`/${kind === "tv" ? "tv" : "movies"}?genre=${g.id}`}>{g.name}</Link>)}</p>
           {d.overview && <Synopsis text={d.overview} />}
-          {director && <p className="sub">Director: {director}</p>}
           <div className="title-actions">
             {!awaitingRelease && resume && <Link className="btn play" to={resumePath(resume)}>
               <span className="play-symbol" aria-hidden="true" />Resume{resume.season && resume.episode ? ` S${resume.season} E${resume.episode}` : ""}{resume.seconds ? ` · ${formatPosition(resume.seconds)}` : ""}
@@ -141,9 +140,11 @@ export default function Title() {
         {heroEnabled && (heroTrailer?.url
           ? <HeroTrailer src={heroTrailer.url} muted={!trailerSound} enabled />
           : youtubeHero && <YouTubeHeroTrailer videoId={youtubeHero} muted={!trailerSound} />)}
-        {(heroTrailer?.url || youtubeHero) && <div className="title-actions detail-trailer-toggle">
-          <button className="btn ghost" onClick={() => setTrailerPaused((paused) => !paused)}>{trailerPaused ? "Enable trailer preview" : "Turn off trailer preview"}</button>
-          {!trailerPaused && <button className="btn ghost" aria-pressed={trailerSound} onClick={() => setTrailerSound((current) => !current)}>Trailer sound</button>}
+        {(heroTrailer?.url || youtubeHero) && <div className="detail-trailer-controls">
+          <button type="button" className="sound-toggle" onClick={() => setTrailerPaused((paused) => !paused)}
+            aria-label={trailerPaused ? "Enable trailer preview" : "Turn off trailer preview"} title={trailerPaused ? "Enable trailer preview" : "Turn off trailer preview"}>{trailerPaused ? "▶" : "Ⅱ"}</button>
+          {!trailerPaused && <button type="button" className="sound-toggle" onClick={() => setTrailerSound((current) => !current)}
+            aria-label={trailerSound ? "Mute trailer" : "Unmute trailer"} title={trailerSound ? "Mute trailer" : "Unmute trailer"}><SoundIcon on={trailerSound} /></button>}
         </div>}
       </section>
       {activeTrailer && <TrailerDialog video={activeTrailer} onClose={() => setActiveTrailer(null)} />}
