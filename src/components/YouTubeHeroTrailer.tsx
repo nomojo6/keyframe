@@ -30,7 +30,7 @@ interface YouTubeAPI {
 }
 
 let loading: Promise<YouTubeAPI> | undefined;
-const artworkPlaybackLead = 5.5;
+const artworkPlaybackLead = 7;
 
 function loadPlayer() {
   const browser = window as Window & { YT?: YouTubeAPI; onYouTubeIframeAPIReady?: () => void };
