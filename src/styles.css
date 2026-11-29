@@ -1313,3 +1313,5 @@ h1, h2, h3, .logo, .meta b, .tagline, .footer-brand, .player-title { letter-spac
 .card .save.on svg, .card .save[aria-pressed="true"] svg { fill: var(--acc); stroke: var(--acc); }
 .card .save { width: 38px; height: 38px; }
 .card .save svg { width: 21px; height: 21px; }
+
+.player-toolbar { display: contents; }

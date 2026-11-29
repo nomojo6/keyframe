@@ -30,10 +30,7 @@ export default function PlaybackShortcuts({ theatre, onTheatre, onFullscreen, on
     ["?", "Show keyboard shortcuts"],
   ];
 
-  return <div className="player-toolbar title-actions" aria-label="Player display controls" role="group">
-    <button className="btn ghost theatre-button" aria-keyshortcuts="T" aria-pressed={theatre} onClick={onTheatre}>Theatre mode</button>
-    <button className="btn ghost" aria-keyshortcuts="F" onClick={onFullscreen}>Fullscreen</button>
-    <button className="btn ghost" aria-haspopup="dialog" aria-keyshortcuts="Shift+/" onClick={() => dialog.current?.showModal()}>Keyboard shortcuts</button>
+  return <div className="player-toolbar">
     <dialog ref={dialog} className="confirm-dialog" aria-labelledby="playback-shortcut-title">
       <h2 id="playback-shortcut-title">Keyboard shortcuts</h2>
       <p>Shortcuts work when focus is on the Keyframe page.</p>
