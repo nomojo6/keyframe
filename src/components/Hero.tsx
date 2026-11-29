@@ -9,7 +9,7 @@ import { useFetch } from "../lib/useFetch";
 import FeaturedSynopsis from "./FeaturedSynopsis";
 import HeroHeading from "./HeroHeading";
 import HeroTrailer from "./HeroTrailer";
-import YouTubeHeroTrailer, { findTrailer, TitleVideos } from "./YouTubeHeroTrailer";
+import YouTubeHeroTrailer, { findTrailer, loadPlayer, TitleVideos } from "./YouTubeHeroTrailer";
 import { watchPath } from "../lib/store";
 
 export function SoundIcon({ on }: { on: boolean }) {
@@ -38,6 +38,7 @@ export default function Hero({ items }: { items: Item[] }) {
   const [hovering, setHovering] = useState(false);
   const [focused, setFocused] = useState(false);
   const [advancePending, setAdvancePending] = useState(false);
+  useEffect(() => { loadPlayer().catch(() => {}); }, []);
   const [trailerPlaying, setTrailerPlaying] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const collapsed = trailerPlaying && !detailsOpen;

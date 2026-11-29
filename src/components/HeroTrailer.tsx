@@ -29,7 +29,7 @@ export default function HeroTrailer({ src, enabled, onComplete, onPlaying, muted
       const fallback = window.setTimeout(onComplete, 8000);
       return () => clearTimeout(fallback);
     }
-    const delay = window.setTimeout(() => setStarted(true), 2500);
+    const delay = window.setTimeout(() => setStarted(true), 500);
     return () => clearTimeout(delay);
   }, [src, enabled, onComplete]);
 

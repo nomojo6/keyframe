@@ -32,7 +32,10 @@ interface YouTubeAPI {
 }
 
 let loading: Promise<YouTubeAPI> | undefined;
-const artworkPlaybackLead = 7;
+/** Seconds the trailer waits after the page settles, and seconds of playback before it is revealed.
+ *  YouTube's own startup overlay is cropped and covered and captions are forced off, so both stay short. */
+const startDelay = 500;
+const artworkPlaybackLead = 2;
 
 export function loadPlayer() {
   const browser = window as Window & { YT?: YouTubeAPI; onYouTubeIframeAPIReady?: () => void };
@@ -165,7 +168,7 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, mut
           onAutoplayBlocked: finish,
         } });
       }).catch(finish);
-    }, 2500);
+    }, startDelay);
 
     return () => {
       clearTimeout(delay);
