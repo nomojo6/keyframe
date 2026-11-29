@@ -1,3 +1,4 @@
+import { LoadingState, PosterSkeletons } from "./Skeleton";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Item, Page } from "../lib/api";
@@ -35,7 +36,7 @@ export function Rail({ title, items, kind, linkTo, more, progress, onDismiss }: 
 
 export default function Row({ title, path, kind, more }: { more?: string; title: string; path: string; kind?: "movie" | "tv" }) {
   const { data, error, loading, retry } = useFetch<Page>(path);
-  if (loading) return <section className="row"><h2>{title}</h2><div className="rail">{Array.from({ length: 8 }, (_, i) => <div key={i} className="card sk" />)}</div></section>;
+  if (loading) return <section className="row"><h2>{title}</h2><LoadingState label={`Loading ${title}`}><PosterSkeletons layout="rail" /></LoadingState></section>;
   if (error) return <section className="row"><h2>{title}</h2><p className="empty">This collection is temporarily unavailable. <button className="btn ghost" onClick={retry}>Try again</button></p></section>;
   return <Rail title={title} items={data?.results ?? []} kind={kind} more={more} />;
 }

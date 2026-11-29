@@ -1,3 +1,4 @@
+import { HeroSkeleton, LoadingState, Skeleton, VideoSkeleton } from "../components/Skeleton";
 import RatingLink from "../components/RatingLink";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -78,7 +79,7 @@ export default function Title() {
     document.title = `${titleOf(d)} · KeyFrame`;
     return () => { document.title = previous; };
   }, [d]);
-  if (loading) return <p className="empty" role="status">Loading title…</p>;
+  if (loading) return <HeroSkeleton />;
   if (error || !d) {
     const missing = !valid || status === 404;
     return <section className="page empty" aria-labelledby="title-recovery">
@@ -173,6 +174,7 @@ export default function Title() {
       </section>
       {activeTrailer && <TrailerDialog video={activeTrailer} onClose={() => setActiveTrailer(null)} />}
       <div className="page">
+        {playing && !awaitingRelease && eps.loading && <VideoSkeleton label="Loading episode player" />}
         {showPlayer && <div className={`player-anchor${theatre ? " theatre" : ""}`} ref={player}>
           <Player key={`${kind}/${d.id}/${season}/${ep}`} kind={kind} id={d.id} trailer={trailer} onPlaybackEnd={kind === "tv" ? () => setFinishedEpisode(episodeKey) : undefined} onRestart={() => setFinishedEpisode("")} start={resumeEnabled && Number.isFinite(start) && start > 0 && (kind === "movie" || (season === resumeSeason && ep === resumeEpisode)) ? start : 0} entry={{ ...toSaved(d, kind), pct: 0, ...(kind === "tv" ? { season, episode: ep } : {}) }} />
           <PlaybackShortcuts theatre={theatre} onTheatre={() => setTheatre((current) => !current)} onFullscreen={fullscreen}
@@ -197,7 +199,11 @@ export default function Title() {
           <section id="episodes">
             <h2>Episodes</h2>
             <select value={season} onChange={(e) => { setFinishedEpisode(""); setResumeEnabled(false); setSeason(+e.target.value); setEp(1); }} aria-label="Season">{d.seasons.filter((s) => s.season_number > 0).map((s) => <option key={s.season_number} value={s.season_number}>{s.name} ({s.episode_count})</option>)}</select>
-            {eps.loading && <p role="status" className="sub">Loading episodes…</p>}
+            {eps.loading && <LoadingState label="Loading episodes">
+              <div className="placeholder-stacked">{[1, 2, 3].map((row) => <div key={row} className="reading-placeholder episode-placeholder">
+                <Skeleton shape="placeholder-thumbnail" /><div className="placeholder-copy"><Skeleton shape="placeholder-medium" /><Skeleton /></div>
+              </div>)}</div>
+            </LoadingState>}
             {eps.error && <p role="status" className="sub">Episodes are temporarily unavailable. <button className="btn ghost" onClick={eps.retry}>Try again</button></p>}
             {!eps.loading && !eps.error && !eps.data?.episodes.length && <p className="sub">No episodes listed for this season.</p>}
             <div className="eps">{episodeItems.map((e) => (

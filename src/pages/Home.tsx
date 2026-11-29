@@ -1,3 +1,4 @@
+import { HeroSkeleton } from "../components/Skeleton";
 import RatingLink from "../components/RatingLink";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -103,6 +104,7 @@ export default function Home() {
   return (
     <>
       {trending.error && <p className="empty" role="status">Trending titles are temporarily unavailable. <button className="btn ghost" onClick={trending.retry}>Try again</button></p>}
+      {trending.loading && <HeroSkeleton featured />}
       <Hero items={(trending.data?.results ?? []).filter((x) => x.backdrop_path).slice(0, 6)} />
       {hist.length > 0 && <Rail title="Continue Watching" items={hist.map((h) => ({ id: h.id, media_type: h.kind, title: h.title, name: h.title, poster_path: h.poster }))} linkTo={(_, index) => resumePath(hist[index])} progress={hist} onDismiss={(index) => setContinueWatching(hist[index], false)} />}
       <Rail title="My Watchlist" items={saved.map((item) => ({ id: item.id, media_type: item.kind, title: item.title, poster_path: item.poster }))} />

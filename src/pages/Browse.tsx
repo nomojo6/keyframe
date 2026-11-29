@@ -1,3 +1,4 @@
+import { LoadingState, PosterSkeletons } from "../components/Skeleton";
 import { FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Item, Page } from "../lib/api";
@@ -20,7 +21,7 @@ function CatalogueResults({ path, criteria, kind, layout }: { path: string; crit
 
   return <>
     {error && <p className="empty">This catalogue is temporarily unavailable. <button className="btn ghost" onClick={retry}>Try again</button></p>}
-    {loading && !items.length && <div className="grid" role="status" aria-label="Loading titles">{Array.from({ length: 8 }, (_, index) => <div key={index} className="sk" />)}</div>}
+    {loading && !items.length && <LoadingState label="Loading titles"><PosterSkeletons layout={layout} /></LoadingState>}
     {!loading && !error && !items.length && <p className="empty">No titles match these filters.</p>}
     {!!items.length && <p className="sub" role="status">{items.length} titles shown{loading ? " · Loading more…" : ""}</p>}
     <div className={layout === "list" ? "catalogue-list" : "grid"} aria-busy={loading}>{items.map((item) => <Card key={item.id} item={item} kind={kind} />)}</div>

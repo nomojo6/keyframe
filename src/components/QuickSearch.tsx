@@ -1,3 +1,4 @@
+import { LoadingState, Skeleton } from "./Skeleton";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { img, Item, kindOf, Page, titleOf, yearOf } from "../lib/api";
@@ -7,7 +8,11 @@ import { useFetch } from "../lib/useFetch";
 
 function SearchResults({ query, onSelect }: { query: string; onSelect: () => void }) {
   const { data, loading, error, retry } = useFetch<Page>(`/search?q=${encodeURIComponent(query)}`);
-  if (loading) return <p role="status">Searching…</p>;
+  if (loading) return <LoadingState label="Searching">
+    <div className="placeholder-stacked">{[1, 2, 3].map((row) => <div className="reading-placeholder quick-placeholder-row" key={row}>
+      <Skeleton shape="placeholder-poster" /><div className="placeholder-copy"><Skeleton shape="placeholder-medium" /><Skeleton shape="placeholder-short" /></div>
+    </div>)}</div>
+  </LoadingState>;
   if (error) return <p role="status">Quick search is temporarily unavailable. <button className="btn ghost" onClick={retry}>Try again</button></p>;
   if (!data?.results.length) return <p role="status">No quick matches for “{query}”. Press Enter to search the catalogue.</p>;
   return <ul className="quick-results">

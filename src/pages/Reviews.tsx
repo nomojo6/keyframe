@@ -1,3 +1,4 @@
+import { ReadingSkeleton } from "../components/Skeleton";
 import { useEffect } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import Pagination from "../components/Pagination";
@@ -25,7 +26,7 @@ export default function Reviews() {
 
   return <div className="page reviews-page">
     <Link className="reviews-back" to={valid ? `/title/${kind}/${id}` : "/search"}>‹ {valid ? "Back to title" : "Search catalogue"}</Link>
-    {loading && <p className="empty" role="status">Loading reviews…</p>}
+    {loading && <ReadingSkeleton label="Loading reviews" photo />}
     {(!valid || error) && <section className="empty">
       <h1>Reviews unavailable</h1>
       {valid && <button className="btn ghost" onClick={retry}>Try again</button>}

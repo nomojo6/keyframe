@@ -1,3 +1,4 @@
+import { VideoSkeleton } from "./Skeleton";
 import { useEffect, useRef, useState } from "react";
 import { useFetch } from "../lib/useFetch";
 import { formatPosition, frameXtvSource, playbackSample, reachedPlaybackEnd } from "../lib/playback";
@@ -62,7 +63,7 @@ export default function Player({ kind, id, trailer, entry, start = 0, onPlayback
     };
   }, [source, origin, restart]);
 
-  if (loading) return <p className="empty" role="status">Loading player…</p>;
+  if (loading) return <VideoSkeleton label="Loading player" />;
   if (!src && !error) return <p className="empty">No playable source is configured for this title.</p>;
   const isTrailer = !source && !!trailer;
   return <>

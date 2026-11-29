@@ -1,3 +1,4 @@
+import { LoadingState, PosterSkeletons } from "../components/Skeleton";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Item, Page, titleOf } from "../lib/api";
@@ -39,11 +40,11 @@ function SearchResults({ query, filter, setFilter, page, pathTo }: {
         <option value="relevance">Most relevant</option><option value="title">Title A–Z</option><option value="rating">Highest rated</option>
       </select>
     </div>
-    <p role="status" className="sub">{loading ? "Loading search results…" : `${shown.length} results shown`}</p>
+    {!loading && <p role="status" className="sub">{shown.length} results shown</p>}
     {error && <section className="empty"><h2>Unable to complete search</h2><button className="btn ghost" onClick={retry}>Try again</button></section>}
     {!error && !loading && !shown.length && <p className="empty">No matches for “{query}”. <Link to="/search">Clear search</Link></p>}
+    {loading && <LoadingState label="Loading search results"><PosterSkeletons /></LoadingState>}
     <div className="grid" aria-busy={loading}>
-      {loading && !shown.length && Array.from({ length: 8 }, (_, index) => <div key={index} className="sk" />)}
       {shown.map((item) => <Card key={`${item.media_type}/${item.id}`} item={item} />)}
     </div>
     {data && <Pagination label="Search result pages" page={page} total={Math.min(data.total_pages, 500)} pathTo={pathTo} />}

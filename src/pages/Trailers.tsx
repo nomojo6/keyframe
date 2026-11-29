@@ -1,3 +1,4 @@
+import { VideoSkeleton } from "../components/Skeleton";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { img, Item, titleOf } from "../lib/api";
@@ -28,7 +29,7 @@ export default function Trailers() {
 
   return <div className="page trailer-feed">
     <h1>Trailers</h1>
-    {loading && <p className="empty" role="status">Loading trailers…</p>}
+    {loading && <VideoSkeleton label="Loading trailers" />}
     {error && <div className="empty" role="status"><p>The trailer feed is temporarily unavailable.</p><button className="btn ghost" onClick={retry}>Try again</button></div>}
     {!loading && !error && !active && <p className="empty">No trailers are available right now. <Link to="/">Browse titles</Link></p>}
     {active && <section aria-label="Featured trailers">
