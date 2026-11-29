@@ -123,7 +123,6 @@ export default function Watch() {
             <Link className="btn ghost player-back" to={detailsPath}>← Back to details</Link>
             <div className="player-heading">
               <PlayerTitle kind={kind} id={d.id} title={titleOf(d)} />
-              <span className="player-badge">{kind === "tv" ? "Series" : "Film"}</span>
             </div>
           </div>
           <div className="player-actions">
