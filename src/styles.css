@@ -214,9 +214,8 @@ h1, h2, h3, .logo, .meta b {
   overflow: hidden;
   pointer-events: none;
   opacity: 0;
-  transition: opacity .45s ease;
 }
-.hero-trailer.is-playing { opacity: 1; }
+.hero-trailer.is-playing { opacity: 1; transition: opacity .45s ease; }
 .hero-trailer video {
   display: block;
   width: 100%;
@@ -236,7 +235,7 @@ h1, h2, h3, .logo, .meta b {
               linear-gradient(to right, var(--bg), transparent 86%);
 }
 .detail-trailer-toggle { align-self: flex-start; margin-top: 12px; font-size: 12px; }
-@media (prefers-reduced-motion: reduce) { .hero-trailer { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-trailer.is-playing { transition: none; } }
 
 .hero-trailer:has(iframe) { container-type: size; }
 .hero-trailer iframe {

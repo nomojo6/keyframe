@@ -15,19 +15,21 @@ interface Player {
   mute(): void;
   unMute(): void;
   playVideo(): void;
+  getCurrentTime(): number;
   destroy(): void;
 }
 
 interface YouTubeAPI {
   Player: new (iframe: HTMLIFrameElement, options: { events: {
     onReady: (event: { target: Player }) => void;
-    onStateChange: (event: { data: number }) => void;
+    onStateChange: (event: { data: number; target: Player }) => void;
     onError: () => void;
     onAutoplayBlocked: () => void;
   } }) => Player;
 }
 
 let loading: Promise<YouTubeAPI> | undefined;
+const artworkPlaybackLead = 5.5;
 
 function loadPlayer() {
   const browser = window as Window & { YT?: YouTubeAPI; onYouTubeIframeAPIReady?: () => void };
@@ -65,10 +67,11 @@ function loadPlayer() {
 
 export default function YouTubeHeroTrailer({ videoId, onComplete, muted = true }: { videoId: string; onComplete?: () => void; muted?: boolean }) {
   const readyPlayer = useRef<Player | null>(null);
+  const revealed = useRef(false);
   const muteSetting = useRef(muted);
   useEffect(() => {
     muteSetting.current = muted;
-    if (muted) readyPlayer.current?.mute();
+    if (muted || !revealed.current) readyPlayer.current?.mute();
     else readyPlayer.current?.unMute();
   }, [muted]);
   const host = useRef<HTMLDivElement>(null);
@@ -81,12 +84,20 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, muted = true }
     let active = true;
     let player: Player | undefined;
     let watchdog: number | undefined;
+    let revealTimer: number | undefined;
+
+    function hide() {
+      window.clearInterval(revealTimer);
+      revealed.current = false;
+      readyPlayer.current?.mute();
+      setVisible(false);
+    }
 
     function finish() {
       if (!active) return;
       active = false;
       clearTimeout(watchdog);
-      setVisible(false);
+      hide();
       readyPlayer.current = null;
       player?.destroy();
       container?.replaceChildren();
@@ -113,15 +124,29 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, muted = true }
           onReady: ({ target }) => {
             if (!active) return;
             readyPlayer.current = target;
-            if (muteSetting.current) target.mute();
-            else target.unMute();
+            target.mute();
             target.playVideo();
           },
-          onStateChange: ({ data }) => {
+          onStateChange: ({ data, target }) => {
             if (!active) return;
-            if (data === 1) {
+            if (data === 1 && !revealed.current) {
               clearTimeout(watchdog);
-              setVisible(true);
+              window.clearInterval(revealTimer);
+              const startedAt = target.getCurrentTime() || 0;
+              revealTimer = window.setInterval(() => {
+                if (target.getCurrentTime() - startedAt < artworkPlaybackLead) return;
+                window.clearInterval(revealTimer);
+                clearTimeout(watchdog);
+                revealed.current = true;
+                if (!muteSetting.current) target.unMute();
+                setVisible(true);
+              }, 200);
+              watchdog = window.setTimeout(finish, 15000);
+            }
+            if (data === 2 || data === 3) {
+              hide();
+              clearTimeout(watchdog);
+              watchdog = window.setTimeout(finish, 15000);
             }
             if (data === 0) finish();
           },
@@ -134,6 +159,8 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, muted = true }
     return () => {
       clearTimeout(delay);
       clearTimeout(watchdog);
+      window.clearInterval(revealTimer);
+      revealed.current = false;
       readyPlayer.current = null;
       if (active) player?.destroy();
       active = false;
