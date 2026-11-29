@@ -1,3 +1,4 @@
+import RatingLink from "../components/RatingLink";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Item, img, titleOf, yearOf } from "../lib/api";
@@ -131,7 +132,7 @@ export default function Title() {
           <HeroHeading kind={kind} id={d.id} title={titleOf(d)} />
           {original && original !== titleOf(d) && <p className="sub">{original}</p>}
           {d.tagline && <p className="sub"><i>{d.tagline}</i></p>}
-          <p className="sub">{[(d.vote_average ?? 0) > 0 && `★ ${d.vote_average?.toFixed(1)}`, yearOf(d), runtime, d.number_of_seasons && `${d.number_of_seasons} ${d.number_of_seasons === 1 ? "season" : "seasons"}`, d.status].filter(Boolean).join(" · ")}</p>
+          <p className="sub title-meta"><RatingLink kind={kind} id={d.id} title={titleOf(d)} rating={d.vote_average} />{[yearOf(d), runtime, d.number_of_seasons && `${d.number_of_seasons} ${d.number_of_seasons === 1 ? "season" : "seasons"}`, d.status].filter(Boolean).join(" · ")}</p>
           <p className="chips">{d.genres.map((g) => <Link key={g.id} to={`/${kind === "tv" ? "tv" : "movies"}?genre=${g.id}`}>{g.name}</Link>)}</p>
           {d.overview && <Synopsis text={d.overview} />}
           {director && <p className="sub">Director: {director}</p>}

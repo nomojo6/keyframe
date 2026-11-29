@@ -333,3 +333,19 @@ body:has(.trailer-dialog[open]) { overflow: hidden; }
 .trailer-dialog-content h2 { margin: 0; }
 .trailer-dialog-content .player { margin-bottom: 12px; }
 .trailer-dialog-content > a { color: var(--acc); }
+
+.rating-link { color: var(--acc); font-weight: 650; border-radius: 5px; }
+.rating-link:hover { text-decoration: underline; }
+.featured-meta .rating-link { color: #ff6472; }
+.title-meta { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 12px; }
+.reviews-page { max-width: 980px; }
+.reviews-back, .review-list article > a { color: var(--acc); }
+.reviews-header { display: flex; gap: 18px; align-items: center; margin: 16px 0 26px; }
+.reviews-header > img { width: clamp(58px, 13vw, 105px); border-radius: 8px; flex: none; }
+.reviews-header h1 { margin: 0; }
+.review-list { display: grid; gap: 14px; }
+.review-list article { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
+.review-list article h3 { margin: 0; }
+.review-list article p { white-space: pre-line; overflow-wrap: anywhere; }
+.review-pagination { margin-top: 14px; }
+.review-pagination button:disabled { opacity: .5; cursor: default; }

@@ -1,3 +1,4 @@
+import RatingLink from "../components/RatingLink";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Item, Page, img, kindOf, titleOf, yearOf } from "../lib/api";
@@ -57,7 +58,7 @@ function Hero({ items }: { items: Item[] }) {
         <span className="featured-kind">Featured {kindOf(it) === "tv" ? "series" : "movie"}</span>
         <HeroHeading kind={kindOf(it)} id={it.id} title={titleOf(it)} />
         <p className="ov">{it.overview}</p>
-        <p className="featured-meta">{(it.vote_average ?? 0) > 0 && <span>★ {it.vote_average?.toFixed(1)}</span>} {yearOf(it)}</p>
+        <p className="featured-meta"><RatingLink kind={kindOf(it)} id={it.id} title={titleOf(it)} rating={it.vote_average} /> {yearOf(it)}</p>
         <div className="featured-actions">
           <Link className="btn play" to={`${titlePath}?play=1`}><span className="play-symbol" aria-hidden="true" />Watch</Link>
           <Link className="btn ghost" to={titlePath}>Details</Link>

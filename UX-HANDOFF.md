@@ -47,3 +47,7 @@ Vercel preview: https://keyframe-icece0kd3-nomojo6s-projects.vercel.app/. Vercel
 ## Title details batch
 
 Vercel preview: https://keyframe-5ou2s91rh-nomojo6s-projects.vercel.app/. The Vercel build passed. Browser tests verified the Fight Club trailer dialog, focus on Close trailer, background preview suppression and scroll lock, Escape dismissal and focus restoration. A live frameXTV session produced a Resume link from the title hero, and a nonexistent movie offered Search catalogue. Keyboard tests showed the Blade Runner 2099 synopsis expand to its full height and collapse again. Trailer-host playback and a transient upstream API failure were not induced during this test.
+
+## Ratings and reviews
+
+Vercel preview: https://keyframe-cwyvgw01z-nomojo6s-projects.vercel.app/. Clickable TMDB scores lead to title reviews with the score source, vote count, review excerpts and a direct IMDb reviews link when TMDB supplies a valid ID. Verified Fight Club from the title hero and The Wire from a search poster. The Vercel build passed. Multi-page review navigation was not exercised because the checked title had only one results page.

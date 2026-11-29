@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import Browse from "./pages/Browse";
 import Search from "./pages/Search";
+import Reviews from "./pages/Reviews";
 import Title from "./pages/Title";
 import Person from "./pages/Person";
 import Library from "./pages/Library";
@@ -23,6 +24,7 @@ export default function App() {
           <Route path="/movies" element={<Browse kind="movie" />} />
           <Route path="/tv" element={<Browse kind="tv" />} />
           <Route path="/search" element={<Search />} />
+          <Route path="/title/:kind/:id/reviews" element={<Reviews />} />
           <Route path="/title/:kind/:id" element={<Title key={loc.pathname + loc.search} />} />
           <Route path="/person/:id" element={<Person />} />
           <Route path="/library" element={<Library />} />

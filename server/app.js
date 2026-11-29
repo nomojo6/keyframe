@@ -77,6 +77,28 @@ app.get("/api/search", wrap(async (q) => {
   });
   return scoped ? { ...data, results: data.results.map((item) => ({ ...item, media_type: kind })) } : data;
 }));
+app.get("/api/reviews/:kind/:id", wrap(async (req) => {
+  const { kind, id } = req.params;
+  if (!/^(movie|tv)$/.test(kind) || !/^[1-9]\d*$/.test(id)) {
+    throw Object.assign(new Error("Invalid title"), { status: 400 });
+  }
+  const requested = Number(req.query.page);
+  const page = Number.isInteger(requested) && requested >= 1 && requested <= 500 ? requested : 1;
+  const path = `/${kind}/${id}`;
+  const [title, reviews] = await Promise.all([
+    tmdb(path, { append_to_response: "external_ids" }),
+    tmdb(`${path}/reviews`, { page }).catch(() => null),
+  ]);
+  const externalId = title.external_ids?.imdb_id ?? title.imdb_id;
+  return {
+    title: {
+      id: title.id, title: title.title, name: title.name, poster_path: title.poster_path,
+      vote_average: title.vote_average, vote_count: title.vote_count, release_date: title.release_date,
+      first_air_date: title.first_air_date, imdbId: /^tt[0-9]+$/.test(externalId ?? "") ? externalId : null,
+    },
+    reviews,
+  };
+}));
 app.get("/api/title/:type/:id", wrap((q) => {
   const t = type(q.params.type);
   return tmdb(`/${t}/${encodeURIComponent(q.params.id)}`, { append_to_response: "credits,videos,recommendations,similar,release_dates,content_ratings,external_ids" });

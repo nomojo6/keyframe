@@ -1,3 +1,4 @@
+import RatingLink from "./RatingLink";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Item, img, kindOf, titleOf, yearOf } from "../lib/api";
@@ -24,10 +25,10 @@ export default function Card({ item, kind, to, progress }: { item: Item; kind?: 
       <Link to={to ?? `/title/${k}/${item.id}`}>
         <div className="poster">
           {showImage ? <img loading="lazy" decoding="async" src={source} alt="" onError={() => setFailedImage(source)} /> : <span aria-hidden="true">{titleOf(item)}</span>}
-          {!!item.vote_average && <em className="score">★ {item.vote_average.toFixed(1)}</em>}
         </div>
         <div className="meta"><b>{titleOf(item)}</b><small>{[yearOf(item), progress?.season && progress.episode ? `S${progress.season}E${progress.episode}` : k === "tv" ? "TV" : "Movie"].filter(Boolean).join(" · ")}</small>{progress && <WatchProgress entry={progress} />}</div>
       </Link>
+      <RatingLink className="score" kind={k} id={item.id} title={titleOf(item)} rating={item.vote_average} />
       <button className={`save ${saved ? "on" : ""}`} onClick={() => toggleWatchlist(toSaved(item, k))} aria-label={`Save ${titleOf(item)} to watchlist`} aria-pressed={saved}>
         <svg viewBox="0 0 24 24" width="16" height="16" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
           <path d="M6 4h12v16l-6-4-6 4z" strokeLinejoin="round" />
