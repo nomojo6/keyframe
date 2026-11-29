@@ -46,7 +46,7 @@ Sources: [Home](https://framextv.cc/assets/HomePage-HZsh4-BA.js), [Movies](https
 | ID | Observed FrameXTV detail | KeyFrame action |
 | --- | --- | --- |
 | 31 | Continue Watching appears prominently on Home | Already present |
-| 32 | Home also surfaces saved titles | Pending |
+| 32 | Home also surfaces saved titles | Pending | | Added a watchlist rail on Home. |
 | 33 | Trending separates from popularity | Already present |
 | 34 | Home offers a new releases row | Evaluate against current Now Playing and Upcoming rows |
 | 35 | Home curates action titles | Pending |
@@ -71,17 +71,17 @@ Sources: [Search](https://framextv.cc/assets/SearchPage-BLI_qus2.js), [Share](ht
 | ID | Observed FrameXTV detail | KeyFrame action |
 | --- | --- | --- |
 | 49 | Search has an explicit clear-query control | Already present in quick search via native input |
-| 50 | Search has sorting | Pending |
+| 50 | Search has sorting | Pending | | Added relevance, title and rating sorting for loaded results. |
 | 51 | Search shows previous and next pages | Compare with existing load-more behavior |
 | 52 | Search indicates when results are loading | Already present in quick search |
-| 53 | Empty search suggests popular queries | Pending |
-| 54 | Search error includes a retry action | Pending |
+| 53 | Empty search suggests popular queries | Pending | | Added example searches on the empty search screen. |
+| 54 | Search error includes a retry action | Pending | | Added a retry button. |
 | 55 | Share exposes a selectable URL | Added in checkpoint |
 | 56 | Share confirms when copying succeeds | Added in checkpoint |
 | 57 | Share can open the system share sheet | Added in checkpoint |
 | 58 | Share offers site-specific social shortcuts | Evaluate whether native sharing covers the need |
 | 59 | 404 links home | Added in checkpoint |
-| 60 | 404 offers a direct catalogue exit | Pending |
+| 60 | 404 offers a direct catalogue exit | Pending | | Added a Movies shortcut on the 404. |
 | 61 | 404 offers search | Global search remains available on the KeyFrame 404 |
 
 ## Library and playback
@@ -92,20 +92,20 @@ Sources: [Continue Watching card](https://framextv.cc/assets/ContinueWatchingCar
 | --- | --- | --- |
 | 62 | Continue Watching cards use a Resume action | Already present via history links |
 | 63 | Continue Watching removal is available directly on its cards | Pending |
-| 64 | History says that progress is stored on the device | Pending |
+| 64 | History says that progress is stored on the device | Pending | | Added local storage context on Library. |
 | 65 | History supports removal of an individual title | Already present |
-| 66 | History offers a confirmed clear-all action | Pending |
-| 67 | History offers a discovery route when empty | Pending |
+| 66 | History offers a confirmed clear-all action | Pending | | Added confirmation before clearing history. |
+| 67 | History offers a discovery route when empty | Pending | | Added a Home link in empty history. |
 | 68 | My List empty state explains the bookmark action | Already present |
-| 69 | My List empty state offers both Movie and TV entry points | TV link pending |
-| 70 | My List offers category filtering | Pending |
-| 71 | My List supports confirmed clear-all | Pending |
+| 69 | My List empty state offers both Movie and TV entry points | TV link pending | | Added separate Movie and TV links. |
+| 70 | My List offers category filtering | Pending | | Added All, Movies and TV filters. |
+| 71 | My List supports confirmed clear-all | Pending | | Added confirmation before clearing the watchlist. |
 | 72 | Player surfaces startup feedback | Already present |
 | 73 | Playback error offers retry | Pending |
 | 74 | Playback error offers an exit to details | Already present on title page |
 | 75 | Resume distinguishes continuing from restarting | Pending, requires reliable playback telemetry |
-| 76 | Watch screen offers previous episode | Pending |
-| 77 | Watch screen offers next episode | Pending |
+| 76 | Watch screen offers previous episode | Pending | | Added previous-episode navigation within the selected season. |
+| 77 | Watch screen offers next episode | Pending | | Added next-episode navigation within the selected season. |
 | 78 | Watch screen labels the first-episode boundary | Pending |
 | 79 | Watch screen labels the final-episode boundary | Pending |
 | 80 | Watch screen offers a browsable episode selector | Already present below player |
@@ -113,6 +113,194 @@ Sources: [Continue Watching card](https://framextv.cc/assets/ContinueWatchingCar
 | 82 | Autoplay can be disabled | Pending for episode transitions |
 | 83 | Up Next allows starting immediately | Pending |
 | 84 | Shows keyboard shortcuts in a dismissible dialog | Pending |
-| 85 | TV details mark unreleased episodes | Pending |
+| 85 | TV details mark unreleased episodes | Pending | | Added a date-based availability label and disabled episode selection. |
 | 86 | TV details mark unavailable episodes | Pending |
 | 87 | Watch screen carries a crypto promotion into the viewing flow | Keep KeyFrame's playback area free of promotions |
+
+## Cards and rails
+
+Sources: [MediaCard](https://framextv.cc/assets/MediaCard-Bwn_Tnbk.js), [DiscoveryRail](https://framextv.cc/assets/DiscoveryRail-Bz-fuOt3.js), [RailParts](https://framextv.cc/assets/RailParts-CjvJeQwF.js), [ContinueWatchingCard](https://framextv.cc/assets/ContinueWatchingCard-D6gDPIF-.js).
+
+88. Card sizes change across breakpoints. Keep KeyFrame's fluid widths.
+89. Rail cards keep a stable width instead of shrinking to fit. Already present.
+90. The same card supports flexible grid sizing. Already present.
+91. Poster loading has a skeleton state within individual cards. Pending.
+92. Posters fade in after loading. Pending.
+93. A failed poster resolves to a readable fallback instead of a broken image. Added.
+94. Poster requests are lazy. Already present.
+95. Posters request asynchronous decoding. Added.
+96. Card labels distinguish film, series, and anime types. Movie and TV already present.
+97. Card year and type omit the separator if the year is missing. Added.
+98. The bookmark label identifies the title. Added.
+99. Saved bookmarks use a filled icon. Already present.
+100. Save controls expose a text hint for saved versus unsaved state. KeyFrame uses a pressed state.
+101. Card links can distinguish detail navigation from playback. Already present in Continue Watching.
+102. Episode cards can display season and episode identifiers. Pending on Home cards.
+103. Movie cards can display runtime in the lower metadata row. Pending.
+104. The score is rendered as a distinct poster overlay. Already present.
+105. The card has a visible play affordance on interaction. Pending where playback is the link action.
+106. Rail headers can show a supporting description. Reserve for rails whose meaning is unclear.
+107. Rail headers can show an item count. Evaluate when count helps.
+108. Rail headers support a See All destination. Pending.
+109. Rail arrow names identify their associated rail. Added.
+110. Rails listen to scroll position. Added.
+111. Rails recalculate edge state when resized. Added.
+112. Rails use smooth arrow scrolling. Already present, now respects reduced motion.
+113. Empty rails are removed from the layout. Already present.
+114. Discovery rails can render either a row or grid. KeyFrame already uses both, pending a user switch.
+115. Recommendation rails have dedicated left and right actions. Already present.
+116. Resume cards show a remaining-time label. Requires source playback telemetry.
+117. Resume cards show a progress bar. Requires source playback telemetry.
+118. Resume cards repeat the direct link on the title line. Keep a single clear card link.
+119. Resume cards have a text fallback when poster loading fails. Added through the shared card.
+120. Resume art uses an enlarged decorative background behind the poster. Keep KeyFrame's cleaner full-color artwork.
+
+## Search and discovery controls
+
+Sources: [App shell](https://framextv.cc/assets/index-DvMX4GhI.js), [Search](https://framextv.cc/assets/SearchPage-BLI_qus2.js), [Filters](https://framextv.cc/assets/DiscoveryFilterBar-X5Z5D3kj.js).
+
+121. Global search advertises its shortcut in the button. Already present.
+122. Quick search includes a targeted message when no quick results exist. Pending a clearer all-results prompt.
+123. Quick search allows individual recent-query removal. Pending.
+124. Full search has its own query field. Added an editable search field on the results screen.
+125. Full search focuses the input on entry. Pending, avoid stealing focus from deep-linked results.
+126. Full search disables submit for blank input. Added a disabled state for blank queries.
+127. Escape clears a populated full-search field. Added Escape to clear the search field.
+128. Escape leaves an empty full-search field. Pending, assess expected keyboard behavior.
+129. Full search has a distinct submit action with an accessible name. Added a dedicated Search button.
+130. Search filters expose their selected category to assistive technology. Added pressed state to media category filters.
+131. Search categories use icons alongside text. Keep readable text without extra chrome.
+132. Search shows a returned-title count. Added the visible result count, labelled as results shown.
+133. Pagination groups its controls in a named navigation region. Pending if paginated navigation is introduced.
+134. Pagination identifies the current numbered page. Pending.
+135. Pagination includes a short page window with ellipses. Pending.
+136. Previous page is disabled at the start. Pending.
+137. Next page is disabled at the end. Pending.
+138. Pagination smooth-scrolls to the results. Pending, respect reduced motion.
+139. Search has a title-specific browser tab label. Pending.
+140. Missing results echo the user's query. Added the query to the empty-results message.
+141. Missing results offer to clear the query. Added a clear-search link.
+142. Search errors have a distinct heading. Pending.
+143. Search displays a grid of loading skeletons. Added loading skeletons to full search.
+144. Search allows direct entry from a popular query chip. Added example searches as clickable chips.
+145. Discovery exposes genre as a named control. Already present.
+146. Discovery exposes year as a named control. Already present.
+147. Discovery exposes minimum rating as a named control. Already present.
+148. Discovery exposes sort order as a named control. Already present.
+149. Discovery can sort by oldest first. Added oldest-first sorting.
+150. Discovery filter changes reset pagination. Already present, verify concurrent requests.
+151. Discovery filter state is represented in query parameters. Already present.
+152. Discovery layout selection uses a labelled segmented control. Pending.
+153. Discovery shows result count after load. Added loaded title counts.
+154. Discovery handles loading, error and zero results as separate states. Already present.
+155. Discovery surfaces raw errors in some rails. Prefer clear user-facing language with retry.
+156. Anime can filter by seasonal quarter. Pending if KeyFrame adds an AniList catalogue.
+157. Anime can filter for airing versus completed. Pending if KeyFrame adds AniList.
+158. Type-specific search disables its Find button until text is entered. Pending.
+159. Search has a warning display separate from full request failure. Pending if APIs return partial results.
+160. Search results include type and ID in item identity. Already present.
+
+## Title pages and episodes
+
+Sources: [DetailFacts](https://framextv.cc/assets/DetailFacts-uqLClETy.js), [Movie detail](https://framextv.cc/assets/MovieDetailPage-DPlOUjOg.js), [TV detail](https://framextv.cc/assets/TVDetailPage-BwxteXn_.js), [Season selector](https://framextv.cc/assets/SeasonSelector-DyZnyDf8.js), [Release state](https://framextv.cc/assets/releaseState-C2N0ZwEQ.js).
+
+161. Title detail can open the trailer in a dialog. Pending.
+162. Trailer dialog labels itself with the trailer name. Pending.
+163. Trailer dialog supports Escape. Pending.
+164. Clicking outside the trailer dialog closes it. Pending.
+165. Trailer dialog stops clicks inside from dismissing it. Pending.
+166. Trailer dialog locks background scrolling while open. Pending.
+167. Trailer dialog focuses a close action. Pending.
+168. Trailer iframe can enter fullscreen. Already present in KeyFrame's inline fallback.
+169. Runtime is rendered as hours and minutes where applicable. Added hours and minutes formatting.
+170. Detail chooses a teaser when a trailer isn't available. KeyFrame has a broader YouTube fallback.
+171. Detail distinguishes movie and series metadata. Already present.
+172. Details show the original title when it differs from the displayed title. Added a distinct original-title line when different.
+173. The tagline has a distinct line beneath the logo. Already present.
+174. Details can render a poster when no backdrop exists. Added a poster fallback for a missing backdrop.
+175. Details use responsive poster/backdrop art. Pending.
+176. Important title artwork gets elevated fetch priority. Already present for the first featured backdrop.
+177. Detail shows a production status label. Already present.
+178. Detail normalizes underscored status names for display. Pending if TMDB returns such values.
+179. Detail can show studios. Pending.
+180. Detail limits the number of visible genre labels. Keep KeyFrame's clickable genres and check wrapping.
+181. Longer synopses offer expansion. Pending.
+182. Expansion is shown only when synopsis content overflows. Pending.
+183. Details display actual viewed progress when available. Requires telemetry.
+184. Details present a resume cue near the primary action. Pending.
+185. Unreleased title actions explain why playback is unavailable. Pending.
+186. The release explanation accommodates keyboard interaction. Pending.
+187. Release checks can use movie production status. Pending.
+188. Release checks can use a future calendar date. Pending.
+189. Episodic release checks can use the specific episode air date. Pending.
+190. Season choices display the episode count beside the name. Already present.
+191. Season choices can use horizontal chips instead of a dropdown. Evaluate against menu compactness.
+192. The selected season can scroll into view. Pending if chips are introduced.
+193. Episode controls include the episode number in their accessible name. Already present in visible content.
+194. Episode play controls can use the episode's title. Already present.
+195. Missing movie and TV details have type-specific recovery headings. Pending.
+196. Detail errors offer a retry. Pending.
+197. Detail errors offer a catalogue search exit. Pending.
+198. Related titles appear after the main facts and actions. Already present.
+199. Recommendations distinguish related franchise titles in anime detail. Pending if AniList is added.
+200. Anime cast distinguishes characters and voice actors. Pending if AniList is added.
+
+## Watch flow, progress and library
+
+Sources: [Watch](https://framextv.cc/assets/WatchPage-C9WDcP4H.js), [Progress](https://framextv.cc/assets/watchProgress-DoNZTp1F.js), [History](https://framextv.cc/assets/HistoryPage-DL3y3yp4.js), [My List](https://framextv.cc/assets/MyListPage-CwXPPB87.js).
+
+201. Watch has a dedicated back action. Pending a compact player toolbar.
+202. Watch has a theatre toggle. Pending.
+203. Watch includes a save action near the player. KeyFrame save remains in the hero.
+204. Watch includes a share action near the player. KeyFrame share remains in the hero.
+205. Watch can show a separate stream startup status. Already present.
+206. Playback failure explains that the provider may be temporarily unavailable. Pending where provider feedback is available.
+207. A resume prompt can be dismissed. Pending with telemetry.
+208. The restart action labels its destination time. Pending with telemetry.
+209. The episode drawer has a distinct close action. Pending if a drawer is introduced.
+210. The episode chooser identifies what is currently playing. Added the current season and episode near the player.
+211. The next-episode prompt shows countdown progress. Pending with end events.
+212. Autoplay-off prompts explicitly state that playback waits for the user. Pending.
+213. Keyboard guide states that controls apply to desktop browsers. Pending.
+214. Keyboard guide advertises its own shortcut. Pending.
+215. A missing watch title offers recovery back to details. KeyFrame keeps playback within details.
+216. Unreleased watch state has a dedicated return button. Pending with release guards.
+217. Watch retains a route to cast and trailers without losing the title context. Already present on the same page.
+218. Movies use title-level progress keys. Already present.
+219. TV progress is keyed by season and episode. Pending independent resume points.
+220. Progress updates emit a change notification. Already present in-process via store subscriptions.
+221. Progress storage handles read failures. Already present.
+222. Progress storage handles write failures. Already present.
+223. Progress display can format short remaining times in minutes. Pending.
+224. Progress display handles hour-long remaining durations. Pending.
+225. Progress display supports hour and minute playback positions. Pending.
+226. History separates completed and in-progress entries. Pending with playback completion data.
+227. Completed entries use Watch Again rather than Resume. Pending.
+228. The history-clear prompt explicitly describes the data that will be removed. Added an explanation of what clearing history removes.
+229. History offers Cancel before removing all entries. Added a Cancel action in the confirmation dialog.
+230. My List shows the total saved count. Already present in tab count.
+231. A category with no matches has its own empty state. Added a category-specific watchlist empty state.
+232. List clearing and history clearing are independent actions. Added independent actions for history and watchlist.
+233. A long history can compete with active resume entries. Prioritize current items separately if history grows.
+234. An account popover offers direct routes to My List and History. KeyFrame keeps both in My Library.
+235. Financial promotion in the account menu dilutes catalogue navigation. Keep KeyFrame's account and library controls focused.
+
+## App shell, navigation and trailer discovery
+
+Sources: [App shell](https://framextv.cc/assets/index-DvMX4GhI.js), [Reels](https://framextv.cc/assets/ReelsPage-B8mihH33.js), [Share dialog](https://framextv.cc/assets/ShareModal-__CwRljg.js).
+
+236. The site logo is a named home control. Already present.
+237. Mobile navigation has an explicit accessible label. Added a main-navigation landmark label.
+238. Footer repeats key browse destinations. Pending a compact footer.
+239. Footer links to saved titles and history. Pending if a footer is introduced.
+240. A PWA install prompt explains the home-screen benefit. Evaluate against interruption cost.
+241. The install prompt can be dismissed. Required if added.
+242. An app-wide error view offers reload. Pending.
+243. An app-wide error view also offers return home. Pending.
+244. A relaunch modal explains that saved titles and progress survive redesign. Useful only for a migration.
+245. The modal's community and third-party links create extra first-visit choices. Keep KeyFrame's entry focused on viewing.
+246. Reels has a dedicated loading state. Pending if a trailer feed is added.
+247. Reels distinguishes an empty feed from a failed request. Pending if a trailer feed is added.
+248. Reels shows a title-specific unavailable-trailer message. Pending for a separate preview surface.
+249. Reels has independently labelled previous and next actions. Pending if a trailer feed is added.
+250. Share includes the media type in context. KeyFrame shares the canonical title link with the title as metadata.

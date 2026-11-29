@@ -4,7 +4,7 @@ import { Item, Page } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import Card from "../components/Card";
 
-const SORTS: [string, string][] = [["popularity.desc", "Popular"], ["vote_average.desc", "Top rated"], ["primary_release_date.desc", "Newest"], ["vote_count.desc", "Most voted"]];
+const SORTS: [string, string][] = [["popularity.desc", "Popular"], ["vote_average.desc", "Top rated"], ["primary_release_date.desc", "Newest"], ["primary_release_date.asc", "Oldest first"], ["vote_count.desc", "Most voted"]];
 
 export default function Browse({ kind }: { kind: "movie" | "tv" }) {
   const [sp, setSp] = useSearchParams();
@@ -12,7 +12,7 @@ export default function Browse({ kind }: { kind: "movie" | "tv" }) {
   const [pages, setPages] = useState<Item[]>([]);
   const [page, setPage] = useState(1);
   const genres = useFetch<{ genres: { id: number; name: string }[] }>(`/genres/${kind}`);
-  const sortParam = kind === "tv" && sort === "primary_release_date.desc" ? "first_air_date.desc" : sort;
+  const sortParam = kind === "tv" ? sort.replace("primary_release_date.", "first_air_date.") : sort;
   const q = `/discover/${kind}?page=${page}&sort=${sortParam}&genre=${genre}&year=${year}&minRating=${min}`;
   const { data, loading, error } = useFetch<Page>(q);
   useEffect(() => { setPages([]); setPage(1); }, [kind, genre, sort, year, min]);
@@ -31,6 +31,7 @@ export default function Browse({ kind }: { kind: "movie" | "tv" }) {
       {error && <p className="empty">{error}</p>}
       {loading && !pages.length && <div className="grid" role="status" aria-label="Loading titles">{Array.from({ length: 8 }, (_, index) => <div key={index} className="sk" />)}</div>}
       {!loading && !error && !pages.length && <p className="empty">No titles match these filters.</p>}
+      {!!pages.length && <p className="sub" role="status">{pages.length} titles shown</p>}
       <div className="grid">{pages.map((i) => <Card key={i.id} item={i} kind={kind} />)}</div>
       {data && page < Math.min(data.total_pages, 500) && <button className="btn center" disabled={loading} onClick={() => setPage((p) => p + 1)}>{loading ? "Loading…" : "Load more"}</button>}
     </div>

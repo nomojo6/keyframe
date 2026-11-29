@@ -1,6 +1,6 @@
 # KeyFrame UX audit handoff
 
-The requested deliverable is at least 250 distinct, evidenced observations about FrameXTV and KeyFrame, including strengths and weaknesses, followed by improvements to KeyFrame. This checkpoint is in progress. It does not meet the requested count.
+The requested deliverable is at least 250 distinct, evidenced observations about FrameXTV and KeyFrame, including strengths and weaknesses, followed by improvements to KeyFrame. The audit now contains exactly 250 numbered observations. Many implementation and runtime-verification items remain open.
 
 ## Project context
 
@@ -16,8 +16,12 @@ The requested deliverable is at least 250 distinct, evidenced observations about
 - Featured title rotation defers while a user hovers or focuses the hero. Previous and next controls supplement the direct title selectors. Empty ratings are hidden and a trending failure leaves other Home rows available.
 - Episode selection exposes pressed state and loading, unavailable and empty states.
 - The 404 page offers a route home.
-- The update still needs build and browser verification at this checkpoint.
+- Poster failures get text fallbacks. Rail arrows are scoped by rail name and appear only where more content exists.
+- Full search has its own query field, media filters, sorting of loaded results, loading skeletons, examples, retry and empty states.
+- Library has watchlist categories, independent clear confirmations and browse exits. Movie and TV browsing show loaded counts and support oldest-first.
+- The player shows the current episode and previous/next controls within the selected season. Episode listings label future air dates.
+- The final checkpoint build and smoke-test status is recorded in the task handoff.
 
 ## Evidence and outstanding work
 
-See [UX audit](UX-AUDIT.md) for the tracked observations. The first pass is based on public frontend bundles and earlier screenshot and browser observations. Add runtime checks and more distinct findings before claiming the 250-item target. Triage improvements by the user journey, with priority on hero playback, finding a title, turning a title into a next watch, and resuming an episode. Implement and individually verify the accepted items in follow-up commits.
+See [UX audit](UX-AUDIT.md) for the tracked observations. The first pass is based on public frontend bundles and earlier screenshot and browser observations. Add runtime checks before treating all 250 static observations as verified live behavior. Triage improvements by the user journey, with priority on hero playback, finding a title, turning a title into a next watch, and resuming an episode. Implement and individually verify the accepted items in follow-up commits.

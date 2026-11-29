@@ -26,7 +26,7 @@ export default function App() {
           <Route path="/title/:kind/:id" element={<Title key={loc.pathname + loc.search} />} />
           <Route path="/person/:id" element={<Person />} />
           <Route path="/library" element={<Library />} />
-          <Route path="*" element={<section className="empty"><h1>Page not found</h1><p>Find a title through search or return to the catalogue.</p><Link className="btn" to="/">Back to Home</Link></section>} />
+          <Route path="*" element={<section className="empty"><h1>Page not found</h1><p>Find a title through search or return to the catalogue.</p><Link className="btn" to="/">Back to Home</Link> <Link className="btn ghost" to="/movies">Browse movies</Link> <Link className="btn ghost" to="/search">Search</Link></section>} />
         </Routes>
       </main>
     </>

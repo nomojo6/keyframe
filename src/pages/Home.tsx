@@ -7,7 +7,7 @@ import HeroHeading from "../components/HeroHeading";
 import ShareTitle from "../components/ShareTitle";
 import HeroTrailer from "../components/HeroTrailer";
 import YouTubeHeroTrailer, { findTrailer, TitleVideos } from "../components/YouTubeHeroTrailer";
-import { history, resumePath } from "../lib/store";
+import { history, resumePath, watchlist } from "../lib/store";
 
 function FeaturedTrailer({ item, enabled, onComplete }: { item: Item; enabled: boolean; onComplete?: () => void }) {
   const { data } = useFetch<{ url: string | null }>(enabled ? `/hero-trailer/${kindOf(item)}/${item.id}` : null);
@@ -71,12 +71,14 @@ function Hero({ items }: { items: Item[] }) {
 export default function Home() {
   const trending = useFetch<Page>("/trending/all?window=week");
   const hist = history.use();
+  const saved = watchlist.use();
   
   return (
     <>
       {trending.error && <p className="empty" role="status">Trending titles are temporarily unavailable.</p>}
       <Hero items={(trending.data?.results ?? []).filter((x) => x.backdrop_path).slice(0, 6)} />
       {hist.length > 0 && <Rail title="Continue Watching" items={hist.map((h) => ({ id: h.id, media_type: h.kind, title: h.title, name: h.title, poster_path: h.poster }))} linkTo={(_, index) => resumePath(hist[index])} />}
+      <Rail title="My Watchlist" items={saved.map((item) => ({ id: item.id, media_type: item.kind, title: item.title, poster_path: item.poster }))} />
       <Rail title="Trending This Week" items={trending.data?.results ?? []} />
       <Row title="Popular Movies" path="/list/movie/popular" kind="movie" />
       <Row title="Top Rated Movies" path="/list/movie/top_rated" kind="movie" />

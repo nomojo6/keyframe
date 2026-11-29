@@ -1,18 +1,32 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Item, Page } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import Card from "./Card";
 
 export function Rail({ title, items, kind, linkTo }: { title: string; items: Item[]; kind?: "movie" | "tv"; linkTo?: (item: Item, index: number) => string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  useEffect(() => {
+    const rail = ref.current;
+    if (!rail) return;
+    function update() {
+      if (!rail) return;
+      setEdges({ left: rail.scrollLeft > 1, right: rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 1 });
+    }
+    update();
+    const resize = new ResizeObserver(update);
+    resize.observe(rail);
+    rail.addEventListener("scroll", update, { passive: true });
+    return () => { resize.disconnect(); rail.removeEventListener("scroll", update); };
+  }, [items.length]);
   if (!items.length) return null;
-  const by = (d: number) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.85, behavior: "smooth" });
+  const by = (d: number) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.85, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   return (
     <section className="row">
       <h2>{title}</h2>
-      <button className="arrow l" onClick={() => by(-1)} aria-label="Scroll left">‹</button>
+      {edges.left && <button className="arrow l" onClick={() => by(-1)} aria-label={`Scroll ${title} left`}>‹</button>}
       <div className="rail" ref={ref}>{items.map((i, index) => <Card key={`${i.media_type}${i.id}`} item={i} kind={kind} to={linkTo?.(i, index)} />)}</div>
-      <button className="arrow r" onClick={() => by(1)} aria-label="Scroll right">›</button>
+      {edges.right && <button className="arrow r" onClick={() => by(1)} aria-label={`Scroll ${title} right`}>›</button>}
     </section>
   );
 }

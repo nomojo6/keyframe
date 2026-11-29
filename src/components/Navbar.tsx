@@ -14,7 +14,7 @@ export default function Navbar() {
         </svg>
         Keyframe
       </Link>
-      <nav>
+      <nav aria-label="Main navigation">
         <NavLink to="/" end>Home</NavLink>
         <NavLink to="/movies">Movies</NavLink>
         <NavLink to="/tv">TV Shows</NavLink>

@@ -284,3 +284,13 @@ h1, h2, h3, .logo, .meta b {
 @media (max-width: 650px) {
   .hero-heading img { max-width: min(92%, 370px); max-height: 106px; }
 }
+
+.search-page-form input { flex: 1; min-width: min(100%, 240px); max-width: 620px; }
+.search-page-form button:disabled { opacity: .5; cursor: default; }
+
+.episode-nav { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 10px 0 24px; }
+.episode-nav button:disabled, .eps button:disabled { opacity: .55; cursor: default; }
+
+.confirm-dialog { width: min(460px, calc(100% - 32px)); color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; }
+.confirm-dialog::backdrop { background: #000b; }
+.hist { margin-top: 16px; }
