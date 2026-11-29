@@ -18,14 +18,14 @@ export default function TitleReviews({ kind, id }: { kind: "movie" | "tv"; id: n
     {error && <p className="empty">Reviews are temporarily unavailable. <button className="btn ghost" onClick={retry}>Try again</button></p>}
     {data && <>
       <p className="reviews-score">{title?.vote_average && title.vote_count
-        ? <><strong>★ {title.vote_average.toFixed(1)} / 10</strong> <span className="sub">· {title.vote_count.toLocaleString()} votes</span></>
+        ? <><strong><span className="red">★ {title.vote_average.toFixed(1)}</span> / 10</strong> <span className="sub">· {title.vote_count.toLocaleString()} votes</span></>
         : "No score yet."}</p>
       {!reviews && <p className="empty">Reviews are temporarily unavailable. <button className="btn ghost" onClick={retry}>Try again</button></p>}
       {reviews?.results.length === 0 && <p className="empty">No reviews for this title yet.</p>}
       <div className="review-list">{reviews?.results.map((review) => (
         <article key={review.id}>
           <h3>{review.author}</h3>
-          {typeof review.author_details?.rating === "number" && <p className="sub">{review.author_details.rating} / 10</p>}
+          {typeof review.author_details?.rating === "number" && <p className="sub"><span className="red">{review.author_details.rating}</span> / 10</p>}
           <p>{review.content.length > 500 ? `${review.content.slice(0, 500).trimEnd()}…` : review.content}</p>
         </article>
       ))}</div>

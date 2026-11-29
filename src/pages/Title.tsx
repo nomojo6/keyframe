@@ -146,11 +146,11 @@ export default function Title() {
             {!awaitingRelease && resume && <Link className="btn play" to={resumePath(resume)}>
               <span className="play-symbol" aria-hidden="true" />Resume{resume.season && resume.episode ? ` S${resume.season} E${resume.episode}` : ""}{resume.seconds ? ` · ${formatPosition(resume.seconds)}` : ""}
             </Link>}
-            {!awaitingRelease && <Link className={`btn ${resume ? "ghost" : "play"}`} to={playPath}>
+            {!awaitingRelease && <Link className={`btn ${resume ? "ghost begin" : "play"}`} to={playPath}>
               {resume ? "Play from beginning" : <><span className="play-symbol" aria-hidden="true" />{kind === "movie" ? "Watch Movie" : "Watch Now"}</>}
             </Link>}
             {awaitingRelease && <span className="release-notice">{releaseNotice(releaseDate)}</span>}
-            <button className="btn ghost" onClick={() => toggleWatchlist(toSaved(d, kind))} aria-pressed={saved}>
+            <button className="btn ghost my-list" onClick={() => toggleWatchlist(toSaved(d, kind))} aria-pressed={saved}>
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{saved ? <path d="m5 12 5 5 9-10" /> : <path d="M12 5v14M5 12h14" />}</svg>
               My List
             </button>

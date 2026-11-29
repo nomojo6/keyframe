@@ -361,7 +361,7 @@ body:has(.trailer-dialog[open]) { overflow: hidden; }
 .skip-link:focus { transform: none; }
 #main-content { scroll-margin-top: 100px; }
 .site-footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 24px; margin-top: 28px; padding: 24px var(--gutter); border-top: 1px solid var(--line); color: var(--mut); }
-.footer-brand { font: 700 18px "Space Grotesk", sans-serif; color: var(--fg); }
+.footer-brand { font: 700 18px var(--font-display); color: var(--fg); }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .site-footer a:hover { color: var(--acc); }
 .release-notice { color: var(--mut); font-weight: 650; padding: 6px 0; }
@@ -447,8 +447,8 @@ body:has(.episode-picker[open]) { overflow: hidden; }
 /* Brand lockup: mark + wordmark, tagline (Rewind. Pause. Play. Repeat.) */
 .brand-lockup { display: inline-flex; align-items: center; gap: 12px; color: var(--fg); }
 .brand-lockup > svg { color: var(--fg); flex-shrink: 0; }
-.wordmark { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em; }
-.tagline { margin: 0; font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500; color: var(--mut); }
+.wordmark { font-family: var(--font-display); font-weight: 600; font-size: 20px; letter-spacing: -0.01em; }
+.tagline { margin: 0; font-family: var(--font-display); font-weight: 500; color: var(--mut); }
 .tagline-accent { color: var(--acc); font-weight: 600; }
 @media (prefers-reduced-motion: no-preference) { .brand-lockup > svg { transition: transform 220ms ease; } .logo:hover .brand-lockup > svg { transform: translateX(-2px); } }
 
@@ -565,7 +565,7 @@ a.episode-row:hover .episode-cta { background: #ffffffd8; }
   --blur-1: blur(14px) saturate(150%); --blur-2: blur(24px) saturate(170%); --blur-3: blur(40px) saturate(160%);
   --ease-glass: cubic-bezier(.25, 1, .5, 1);
   --r: 16px; --nav-h: 4.5rem; --dock-h: 4.5rem;
-  --font-display: "Bricolage Grotesque", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Outfit", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 body { font-family: var(--font-body); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
@@ -1071,7 +1071,6 @@ html[data-nav-hidden="true"] .nav { opacity: 0; pointer-events: none; }
 .legal h2 { margin-top: 28px; font-size: 18px; }
 .legal p { color: var(--mut); line-height: 1.65; }
 .legal a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 700px) { .site-footer { padding-bottom: calc(var(--dock-h, 76px) + 36px); } }
 
 /* Details tab: About (synopsis + facts), then Cast, then Reviews */
 .details-stack { display: grid; gap: 56px; }
@@ -1116,3 +1115,282 @@ html[data-nav-hidden="true"] .nav { opacity: 0; pointer-events: none; }
 .watch-heading-name { color: var(--mut); }
 .watch-info .detail-meta { color: var(--mut); font-weight: 600; }
 .watch-info .detail-meta > span:last-child { color: var(--fg); }
+
+/* Header without the surrounding bubble: links sit directly on the page over a soft top fade */
+.nav { background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.nav::before { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -12px calc(50% - 50vw) -34px; background: linear-gradient(to bottom, #08080b 0%, #08080b 60%, transparent 100%); }
+
+/* No bubbles: navigation, chips, filters and season pickers are flat text; the selected one is marked by an underline */
+.nav .main-nav a.active, .nav .nav-library.active, .browse.is-open .browse-trigger { background: none; border-color: transparent; box-shadow: none; }
+.nav .quick-trigger, .nav .quick-trigger:hover { background: none; border-color: transparent; box-shadow: none; }
+.nav .quick-trigger kbd { background: none; border-color: transparent; opacity: .7; }
+.filters button, .filters a, .chips a, .chips button, .season-pills button { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border: 0; box-shadow: none; padding: 8px 2px; border-radius: 0; color: var(--mut); }
+.filters button:hover, .filters a:hover, .chips a:hover, .chips button:hover, .season-pills button:hover { background: none; color: var(--fg); }
+:root:root .filters .on, :root:root .filters a[aria-current="page"], :root:root .season-pills button[aria-pressed="true"], :root:root .chips a[aria-current="page"] { background: none; color: var(--fg); border: 0; box-shadow: inset 0 -2px 0 var(--acc); }
+.season-pills button span { color: var(--mut); }
+.filters, .season-pills { gap: 8px 22px; }
+.chips { gap: 8px 18px; }
+.filters select, .catalogue-page select, .anime-catalogue select { background-color: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding-left: 2px; }
+.filters select:hover, .catalogue-page select:hover, .anime-catalogue select:hover { background-color: transparent; border-color: transparent; color: #fff; }
+@media (max-width: 700px) {
+  .dock { background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .dock::before { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -46px calc(50% - 50vw) calc(-10px - env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, #08080bf5 0%, #08080bf2 55%, transparent 100%); }
+  .dock a.active { background: none; box-shadow: none; }
+  .nav .quick-trigger { background: none; border-color: transparent; }
+}
+@media (max-width: 700px) {
+  .filters > button, .filters > a, .season-pills > button { flex: none; justify-content: flex-start; text-align: left; }
+  .dock::before { inset: -64px calc(50% - 50vw) calc(-10px - env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, #08080b 0%, #08080b 66%, transparent 100%); }
+}
+.catalogue-page .filters > button:not(.on), .anime-catalogue .filters > button:not(.on) { height: auto; padding: 8px 2px; }
+.catalogue-page .filters > button, .anime-catalogue .filters > button { height: auto; padding: 8px 2px; font-size: 14px; font-weight: 600; }
+
+/* Search is just a thick magnifying-glass icon */
+.nav .quick-trigger { min-width: 0; width: 44px; height: 44px; padding: 0; justify-content: center; margin-left: 0; color: var(--fg); }
+.nav .quick-trigger:hover { color: var(--acc); }
+.nav .quick-trigger svg { width: 24px; height: 24px; }
+
+/* Compact footer */
+.site-footer { gap: 8px 24px; padding-top: 18px; padding-bottom: 18px; margin-top: 20px; }
+.footer-brand .brand-lockup { gap: 9px; }
+.footer-brand .brand-lockup > svg { height: 20px; width: auto; }
+.footer-brand .wordmark img { height: 18px; }
+.site-footer nav a { font-size: 14px; }
+.footer-legal { margin-top: 2px; padding-top: 12px; font-size: 12px; }
+@media (max-width: 700px) {
+  .site-footer { padding-top: 16px; padding-bottom: 6px; margin-top: 12px; gap: 6px 16px; }
+  .site-footer .tagline { display: none; }
+  .site-footer nav { gap: 6px 16px; }
+  .footer-legal { gap: 4px 16px; padding-top: 10px; font-size: 11.5px; }
+}
+
+/* Outfit (matches the Keyframe wordmark) sits a little wider than the old display font */
+h1, h2, h3, .logo, .meta b, .tagline, .footer-brand, .player-title { letter-spacing: -0.008em; }
+.watch-heading { font-weight: 700; letter-spacing: -0.008em; }
+
+/* No bubbles anywhere: buttons, round icon buttons, badges and tags are flat (text and icons only) */
+.btn, .btn.ghost, .btn.play, .featured-actions .hero-watch, .featured-actions .hero-details, .featured-actions .icon-round,
+.player-actions .btn, .sound-toggle, .icon-round, .featured .btn.ghost, .title-actions .btn {
+  background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 0; color: #fff;
+}
+.btn:hover, .btn.ghost:hover, .btn.play:hover, .btn.play:focus-visible, .featured-actions .hero-watch:hover, .featured-actions .hero-watch:focus-visible,
+.featured-actions .icon-round:hover, .sound-toggle:hover, .icon-round:hover { background: none; color: var(--acc); }
+.btn.play .play-symbol, .featured-actions .hero-watch .play-symbol, .episode-cta .play-symbol { background: var(--acc); }
+.btn { padding-inline: 10px; }
+.featured-actions .hero-watch, .featured-actions .hero-details { padding: 0 10px; }
+.featured-actions .icon-round, .featured-actions .sound-toggle, .player-actions .btn { padding: 0 6px; }
+.btn[aria-pressed="true"], .featured-actions button[aria-pressed="true"] { border: 0; color: var(--acc); }
+.save, .save:hover { background: none; border-radius: 0; filter: drop-shadow(0 1px 3px #000c); }
+.save.on { background: none; color: var(--acc); }
+.arrow { background: none; border-radius: 0; filter: drop-shadow(0 1px 4px #000d); }
+.episode-chip { background: none; padding: 0; text-shadow: 0 1px 4px #000; }
+.episode-cta { background: none; color: #fff; padding: 12px 4px; border-radius: 0; }
+.new-tag, .poster-new { background: none; color: var(--acc); padding: 0; border-radius: 0; text-shadow: 0 1px 4px #000c; }
+.score, .card-badges .score { background: none; padding: 0; border-radius: 0; text-shadow: 0 1px 4px #000c; }
+.cover-play { background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+@media (max-width: 700px) {
+  .featured-actions .hero-watch, .featured-actions .hero-details { flex: 0 0 auto; }
+  .player-bar .player-actions .btn, .watch-info .player-actions .btn { padding: 0; }
+}
+
+/* Exception: Watch Now / Play stay white pills and turn red on hover */
+.featured-actions .hero-watch, .btn.play { background: #fff; color: #000; border-radius: 99px; padding: 0 28px 0 22px; }
+.featured-actions .hero-watch .play-symbol, .btn.play .play-symbol, .episode-cta .play-symbol { background: #000; }
+.featured-actions .hero-watch:hover, .featured-actions .hero-watch:focus-visible, .btn.play:hover, .btn.play:focus-visible { background: var(--acc); color: #fff; }
+.featured-actions .hero-watch:hover .play-symbol, .featured-actions .hero-watch:focus-visible .play-symbol, .btn.play:hover .play-symbol, .btn.play:focus-visible .play-symbol { background: #fff; }
+.episode-cta { background: #fff; color: #000; border-radius: 99px; padding: 12px 22px; transition: background .2s var(--ease-glass), color .2s var(--ease-glass); }
+.episode-row:hover .episode-cta, .episode-row:focus-visible .episode-cta, .episode-cta:hover { background: var(--acc); color: #fff; }
+.episode-row:hover .episode-cta .play-symbol, .episode-row:focus-visible .episode-cta .play-symbol, .episode-cta:hover .play-symbol { background: #fff; }
+@media (max-width: 700px) {
+  .featured-actions .hero-watch { flex: 1 1 0; justify-content: center; }
+}
+
+/* Red accents: Play on hover, the + on My List, Share once clicked, the X on a muted speaker */
+.featured-actions .hero-watch:hover, .featured-actions .hero-watch:focus-visible, .btn.play:hover, .btn.play:focus-visible { background: var(--acc) !important; color: #fff !important; }
+.episode-row:hover .episode-cta, .episode-row:focus-visible .episode-cta, .episode-cta:hover { background: var(--acc) !important; color: #fff !important; }
+.my-list svg { color: var(--acc); }
+.my-list[aria-pressed="true"] svg { color: var(--acc); }
+.share-title .is-done, .share-title button:active { color: var(--acc); }
+.sound-toggle svg path[stroke] { stroke: #fc1c04; }
+
+/* Tabs: red underline on the selected tab, and a red-to-black fading line along the bar */
+.section-tabs { border-bottom: 0; background: linear-gradient(to right, var(--acc), #08080b 78%) bottom / 100% 1px no-repeat; }
+.section-tabs button { margin-bottom: 0; }
+.section-tabs button.on { border-bottom-color: var(--acc); }
+
+/* Card hover: no red ring or glow. The poster lifts, a red-to-black line wipes in along its bottom edge, and the title turns red. */
+.card:not(.resume-card):hover .poster, .card:not(.resume-card):focus-within .poster,
+.resume-card:hover .resume-art, .resume-card:focus-within .resume-art {
+  animation: none; border-color: var(--line); box-shadow: 0 26px 50px -22px #000f;
+}
+.card-art::after, .resume-card .resume-art::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px; z-index: 3; pointer-events: none;
+  background: linear-gradient(to right, var(--acc), #08080b); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-glass);
+}
+.resume-card .resume-art { position: relative; }
+.card:hover .card-art::after, .card:focus-within .card-art::after, .card:active .card-art::after,
+.resume-card:hover .resume-art::after, .resume-card:focus-within .resume-art::after { transform: scaleX(1); }
+.card .meta b { transition: color .25s var(--ease-glass); }
+.card:hover .meta b, .card:focus-within .meta b { color: var(--acc); }
+@media (prefers-reduced-motion: reduce) { .card-art::after, .resume-card .resume-art::after { transition: none; } }
+
+/* Correction: the buttons stay white on hover; only the play triangle turns red */
+.featured-actions .hero-watch:hover, .featured-actions .hero-watch:focus-visible, .btn.play:hover, .btn.play:focus-visible,
+.episode-row:hover .episode-cta, .episode-row:focus-visible .episode-cta, .episode-cta:hover { background: #fff !important; color: #000 !important; }
+.featured-actions .hero-watch:hover .play-symbol, .featured-actions .hero-watch:focus-visible .play-symbol, .btn.play:hover .play-symbol, .btn.play:focus-visible .play-symbol,
+.episode-row:hover .episode-cta .play-symbol, .episode-row:focus-visible .episode-cta .play-symbol, .episode-cta:hover .play-symbol,
+.episode-row:hover .episode-play .play-symbol, .episode-row:focus-visible .episode-play .play-symbol { background: var(--acc) !important; }
+.play-symbol { transition: background .2s var(--ease-glass); }
+
+/* Card hover: a red aura glowing from underneath the poster (no ring); the poster lifts and the title turns red */
+.card-art::after, .resume-card .resume-art::after { display: none; }
+.card-art, .resume-card .resume-art { isolation: isolate; }
+@keyframes under-glow { 0%, 100% { opacity: .85; transform: scaleX(1); } 50% { opacity: 1; transform: scaleX(1.06); } }
+.card-art::before, .resume-card .resume-art::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; left: 7%; right: 7%; bottom: -12px; height: 34px;
+  background: radial-gradient(ellipse at 50% 35%, #fc1c04f2 0%, #fc1c04a6 38%, #fc1c0440 68%, transparent 100%); filter: blur(11px);
+  opacity: 0; transition: opacity .35s var(--ease-glass);
+}
+.card:hover .card-art::before, .card:focus-within .card-art::before, .card:active .card-art::before,
+.resume-card:hover .resume-art::before, .resume-card:focus-within .resume-art::before { opacity: .9; animation: under-glow 3.4s ease-in-out .35s infinite; }
+@media (prefers-reduced-motion: reduce) { .card:hover .card-art::before, .card:focus-within .card-art::before { animation: none; } }
+
+/* Softer, rounder under-glow so it never reads as a line under the poster */
+.card-art::before, .resume-card .resume-art::before {
+  left: 14%; right: 14%; bottom: -26px; height: 56px; filter: blur(18px);
+  background: radial-gradient(ellipse at 50% 25%, #fc1c04cc 0%, #fc1c0480 40%, #fc1c0422 70%, transparent 100%);
+}
+.card-art::after, .resume-card .resume-art::after { display: none !important; content: none; }
+
+/* Logo: the same red glow from underneath, gentle at rest and stronger on hover */
+.nav .logo { position: relative; isolation: isolate; }
+.nav .logo::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; left: 4%; right: 4%; bottom: -14px; height: 30px;
+  background: radial-gradient(ellipse at 50% 25%, #fc1c04cc 0%, #fc1c0480 42%, transparent 100%); filter: blur(12px);
+  opacity: .55; transition: opacity .35s var(--ease-glass);
+}
+.nav .logo:hover::before, .nav .logo:focus-visible::before { opacity: 1; animation: under-glow 3.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .nav .logo:hover::before { animation: none; } }
+
+/* Living aura from underneath: swells, shrinks and drifts side to side the whole time it is shown. Nothing else changes on hover. */
+.card:hover .meta b, .card:focus-within .meta b { color: inherit; }
+@keyframes aura-alive {
+  0%   { opacity: .75; transform: translateX(-9%) scale(.92, .85); }
+  25%  { opacity: 1;   transform: translateX(2%)  scale(1.08, 1.15); }
+  50%  { opacity: .8;  transform: translateX(9%)  scale(.96, .9); }
+  75%  { opacity: 1;   transform: translateX(-3%) scale(1.1, 1.2); }
+  100% { opacity: .75; transform: translateX(-9%) scale(.92, .85); }
+}
+.card-art::before, .resume-card .resume-art::before { background: radial-gradient(ellipse at 50% 30%, #fc1c04e6 0%, #fc1c0494 40%, #fc1c0430 72%, transparent 100%); }
+.card:hover .card-art::before, .card:focus-within .card-art::before, .card:active .card-art::before,
+.resume-card:hover .resume-art::before, .resume-card:focus-within .resume-art::before { opacity: 1; animation: aura-alive 3.2s ease-in-out infinite; }
+.nav .logo::before { opacity: .8; animation: aura-alive 4.2s ease-in-out infinite; }
+.nav .logo:hover::before, .nav .logo:focus-visible::before { animation: aura-alive 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .card:hover .card-art::before, .card:focus-within .card-art::before, .nav .logo::before, .nav .logo:hover::before { animation: none; }
+}
+
+/* Restore the original card hover exactly: red ring and the living aura around the poster. No under-glow, no line, no red title. */
+.card-art::before, .card-art::after, .resume-card .resume-art::before, .resume-card .resume-art::after { content: none !important; display: none !important; animation: none !important; }
+.card:not(.resume-card):hover .poster, .card:not(.resume-card):focus-within .poster,
+.resume-card:hover .resume-art, .resume-card:focus-within .resume-art {
+  border-color: #fc1c0488;
+  animation: aura-in .35s var(--ease-glass) both, aura-breathe 3.4s ease-in-out .35s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card:not(.resume-card):hover .poster, .card:not(.resume-card):focus-within .poster,
+  .resume-card:hover .resume-art, .resume-card:focus-within .resume-art {
+    animation: none; box-shadow: 0 0 0 1px #fc1c0480, 0 4px 14px -4px #fc1c0480, 0 0 10px 0 #fc1c0440;
+  }
+}
+.card:hover .meta b, .card:focus-within .meta b { color: inherit; }
+
+/* Poster cards: New tag and rating number are white (the star stays red); a saved bookmark is solid red with no bubble */
+.card .new-tag, .card .poster-new, .card-art > .poster-new { color: #fff; }
+.card .score, .card-badges .score { color: #fff; }
+.card .score > span[aria-hidden="true"] { color: var(--acc); }
+.card .save.on, .card .save.on:hover, .card .save[aria-pressed="true"] { background: none !important; color: var(--acc) !important; box-shadow: none; border-radius: 0; }
+.card .save.on svg, .card .save[aria-pressed="true"] svg { fill: var(--acc); stroke: var(--acc); }
+.card .save { width: 38px; height: 38px; }
+.card .save svg { width: 21px; height: 21px; }
+
+.player-toolbar { display: contents; }
+
+/* Watch page: text title in the top bar, title logo in the info section */
+.player-title.is-text { display: block; min-width: 0; max-width: 100%; font-size: 20px; font-weight: 700; font-family: var(--font-display); }
+.player-title.is-text > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.watch-logo { flex-basis: 100%; }
+@media (max-width: 700px) { .player-bar .player-heading { max-width: 200px; } .player-title.is-text { font-size: 16px; } }
+
+/* Genre tiles: dark red-black tiles with a red line icon; same ring and living aura as the poster cards on hover */
+.genre-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.genre-tile {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; min-height: 104px; padding: 16px 18px; border-radius: 16px;
+  color: var(--fg); border: 1px solid var(--line);
+  background: radial-gradient(120% 140% at 0% 0%, #fc1c0430 0%, #fc1c0412 38%, transparent 70%), linear-gradient(160deg, #15090a, #0b0b0e);
+}
+.genre-tile svg { color: var(--acc); }
+.genre-tile span { font-family: var(--font-display); font-size: 17px; font-weight: 700; letter-spacing: -0.008em; }
+.genre-tile:hover, .genre-tile:focus-visible { border-color: #fc1c0488; animation: aura-in .35s var(--ease-glass) both, aura-breathe 3.4s ease-in-out .35s infinite; outline: none; }
+@media (prefers-reduced-motion: reduce) { .genre-tile:hover, .genre-tile:focus-visible { animation: none; box-shadow: 0 0 0 1px #fc1c0480, 0 4px 14px -4px #fc1c0480, 0 0 10px 0 #fc1c0440; } }
+@media (max-width: 700px) { .genre-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .genre-tile { min-height: 92px; } }
+
+/* Browse-by tiles (studios, services, franchises) */
+.brand-tiles { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 14px; scrollbar-width: none; scroll-snap-type: x proximity; }
+.brand-tiles::-webkit-scrollbar { display: none; }
+.brand-tile {
+  position: relative; flex: none; scroll-snap-align: start; display: grid; place-items: center; width: 220px; height: 124px; padding: 22px 26px; overflow: hidden;
+  border-radius: 16px; border: 1px solid var(--line);
+  background: radial-gradient(120% 140% at 0% 0%, #fc1c0430 0%, #fc1c0412 38%, transparent 70%), linear-gradient(160deg, #15090a, #0b0b0e);
+}
+.brand-logo { max-width: 100%; max-height: 62px; width: auto; height: auto; object-fit: contain; filter: brightness(0) invert(1); opacity: .92; }
+.brand-name { position: relative; z-index: 1; font-family: var(--font-display); font-size: 19px; font-weight: 800; text-align: center; line-height: 1.15; letter-spacing: -0.008em; }
+.brand-tile.is-franchise { width: 250px; }
+.brand-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+.brand-tile.is-franchise::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, #08080bf0 0%, #08080b66 55%, #08080b33 100%); }
+.brand-tile:hover, .brand-tile:focus-visible { border-color: #fc1c0488; animation: aura-in .35s var(--ease-glass) both, aura-breathe 3.4s ease-in-out .35s infinite; outline: none; }
+@media (prefers-reduced-motion: reduce) { .brand-tile:hover, .brand-tile:focus-visible { animation: none; box-shadow: 0 0 0 1px #fc1c0480, 0 4px 14px -4px #fc1c0480, 0 0 10px 0 #fc1c0440; } }
+@media (max-width: 700px) { .brand-tile { width: 164px; height: 100px; padding: 16px; } .brand-tile.is-franchise { width: 190px; } .brand-logo { max-height: 48px; } .brand-name { font-size: 16px; } }
+.brand-page > section { margin-top: 34px; }
+.brand-header { display: grid; gap: 14px; justify-items: start; margin: 18px 0 8px; }
+.brand-header-logo { max-height: 84px; max-width: min(320px, 70vw); width: auto; height: auto; object-fit: contain; filter: brightness(0) invert(1); }
+.brand-back { color: var(--mut); font-weight: 600; }
+.brand-back:hover { color: var(--fg); }
+
+/* Smaller, shorter, wider panels */
+.genre-tiles { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.genre-tile { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; min-height: 0; height: 64px; padding: 0 20px; border-radius: 14px; }
+.genre-tile svg { width: 24px; height: 24px; flex: none; }
+.genre-tile span { font-size: 16px; }
+.brand-tiles { gap: 12px; }
+.brand-tile { width: 270px; height: 84px; padding: 12px 24px; border-radius: 14px; }
+.brand-tile.is-franchise { width: 300px; }
+.brand-logo { max-height: 44px; }
+.brand-name { font-size: 17px; }
+@media (max-width: 700px) {
+  .genre-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .genre-tile { height: 56px; padding: 0 14px; gap: 10px; }
+  .genre-tile span { font-size: 15px; }
+  .brand-tile { width: 210px; height: 72px; padding: 10px 18px; }
+  .brand-tile.is-franchise { width: 230px; }
+  .brand-logo { max-height: 38px; }
+}
+
+/* History rows: the synopsis fills the space between the title and Resume */
+.h-item a > span:first-of-type { flex: none; max-width: min(340px, 32%); }
+.h-synopsis { flex: 1; min-width: 0; margin: 0 28px; color: var(--mut); font-size: 14px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 700px) { .h-synopsis { display: none; } .h-item a > span:first-of-type { max-width: none; flex: 1; } }
+@media (min-width: 701px) { .h-item a > span:first-of-type { flex: 0 0 300px; max-width: none; } }
+
+/* "Play from beginning": a white outlined pill */
+.btn.ghost.begin { border: 1.5px solid #fff; border-radius: 99px; padding: 0 26px; height: 52px; display: inline-flex; align-items: center; color: #fff; }
+.btn.ghost.begin:hover { color: #fff; background: #ffffff14; }
+
+/* Title page action row: Share and the speaker are flat, no circle */
+.title-actions .sound-toggle, .title-actions .icon-round, .title-actions .share-title button:not(.begin) {
+  background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 0; width: auto; height: auto; padding: 8px 6px; color: #fff;
+}
+.title-actions .sound-toggle:hover, .title-actions .icon-round:hover, .title-actions .share-title button:hover { background: none; color: var(--acc); }
+.title-actions .sound-toggle, .hero.detail .sound-toggle, .sound-toggle { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; width: auto; height: auto; padding: 8px 6px; }
+
+.reviews-score .red, .review-list .red { color: var(--acc); font-weight: 700; }

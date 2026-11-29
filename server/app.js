@@ -144,6 +144,53 @@ app.get("/api/discover/:type", wrap((q) => {
     "vote_average.gte": minRating, "vote_count.gte": 50,
   });
 }));
+// Browse-by tiles: studios and franchises (movies and TV), and streaming services / networks (TV).
+const BRANDS = {
+  studios: { source: "company", items: [
+    [2, "Walt Disney Pictures"], [3, "Pixar"], [420, "Marvel Studios"], [1, "Lucasfilm"], [25, "20th Century Studios"], [174, "Warner Bros."],
+    [128064, "DC Studios"], [33, "Universal Pictures"], [4, "Paramount"], [34, "Sony Pictures"], [41077, "A24"], [10342, "Studio Ghibli"],
+    [521, "DreamWorks Animation"], [1632, "Lionsgate"], [3172, "Blumhouse"], [923, "Legendary"],
+  ] },
+  networks: { source: "network", items: [
+    [213, "Netflix"], [49, "HBO"], [2739, "Disney+"], [2552, "Apple TV+"], [1024, "Prime Video"], [453, "Hulu"], [4330, "Paramount+"],
+    [3353, "Peacock"], [88, "FX"], [67, "Showtime"], [174, "AMC"], [1112, "Crunchyroll"],
+  ] },
+  franchises: { source: "collection", items: [
+    [10, "Star Wars"], [1241, "Harry Potter"], [119, "The Lord of the Rings"], [9485, "Fast & Furious"], [645, "James Bond"], [10194, "Toy Story"],
+    [328, "Jurassic Park"], [404609, "John Wick"], [87359, "Mission: Impossible"], [86311, "The Avengers"], [295, "Pirates of the Caribbean"],
+    [2344, "The Matrix"], [86066, "Despicable Me"], [8650, "Transformers"], [8091, "Alien"], [84, "Indiana Jones"],
+  ] },
+};
+app.get("/api/brands/:group", wrap(async (q) => {
+  const group = BRANDS[q.params.group];
+  if (!group) throw Object.assign(new Error("unknown group"), { status: 404 });
+  const rows = await Promise.all(group.items.map(async ([id, name]) => {
+    try {
+      const d = await tmdb(`/${group.source}/${id}`);
+      return { id, name, logo: d.logo_path ?? null, art: d.backdrop_path ?? d.poster_path ?? null };
+    } catch { return { id, name, logo: null, art: null }; }
+  }));
+  return { results: rows };
+}));
+app.get("/api/brand/:group/:id", wrap(async (q) => {
+  const group = BRANDS[q.params.group];
+  const entry = group?.items.find(([id]) => String(id) === q.params.id);
+  if (!group || !entry) throw Object.assign(new Error("unknown brand"), { status: 404 });
+  const [id, label] = entry;
+  const page = q.query.page;
+  if (group.source === "collection") {
+    const d = await tmdb(`/collection/${id}`);
+    const parts = (d.parts ?? []).filter((p) => p.poster_path).sort((x, y) => String(x.release_date || "9").localeCompare(String(y.release_date || "9")));
+    return { name: d.name || label, logo: null, art: d.backdrop_path ?? null, overview: d.overview ?? "", movies: parts, tv: [] };
+  }
+  const info = await tmdb(`/${group.source}/${id}`).catch(() => ({}));
+  const filter = group.source === "company" ? { with_companies: id } : { with_networks: id };
+  const [movies, tv] = await Promise.all([
+    group.source === "company" ? tmdb("/discover/movie", { ...filter, page, sort_by: "popularity.desc", include_adult: false }) : { results: [] },
+    tmdb("/discover/tv", { ...filter, page, sort_by: "popularity.desc", include_adult: false }),
+  ]);
+  return { name: info.name || label, logo: info.logo_path ?? null, art: null, overview: "", movies: movies.results, tv: tv.results };
+}));
 app.get("/api/search", wrap(async (q) => {
   const kind = q.query.type;
   const scoped = kind === "movie" || kind === "tv" || kind === "person";

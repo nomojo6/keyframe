@@ -82,12 +82,11 @@ export default function Player({ kind, id, trailer, entry, start = 0, onPlayback
         allow="autoplay; fullscreen; picture-in-picture" allowFullScreen
         referrerPolicy={isTrailer ? "strict-origin-when-cross-origin" : "no-referrer"} />
     </div>}
-    {(frameXtv || trailer) && <div className="player-tools">
+    {frameXtv && <div className="player-tools">
       {frameXtv && <>
         {offset > 0 && <span className="sub">Resume point {formatPosition(offset)}</span>}
         {!externalRestart && <button className="btn ghost" onClick={() => { onRestart?.(); setRestart((current) => current + 1); }}>Restart from beginning</button>}
       </>}
-      {trailer && <a className="youtube-link" href={`https://www.youtube.com/watch?v=${trailer}`} target="_blank" rel="noopener noreferrer">Watch trailer on YouTube</a>}
     </div>}
   </>;
 }
