@@ -11,11 +11,9 @@ const items: { to: string; label: string; end?: boolean; icon: ReactNode }[] = [
   { to: "/library", label: "My Library", icon: <path d="M6 4h12v16l-6-4-6 4z" /> },
 ];
 const home = items[0];
-const library = items[items.length - 1];
 const browseItems = items.slice(1, 4).map((item) => item.to === "/tv" ? { ...item, label: "TV" } : item);
-const icon = (path: ReactNode) => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{path}</svg>;
 
-function Browse({ dock }: { dock?: boolean }) {
+function Browse() {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
@@ -29,9 +27,8 @@ function Browse({ dock }: { dock?: boolean }) {
     document.addEventListener("keydown", key);
     return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", key); };
   }, [open]);
-  return <div className={`browse${dock ? " in-dock" : ""}${open ? " is-open" : ""}`} ref={root}>
+  return <div className={`browse${open ? " is-open" : ""}`} ref={root}>
     <button type="button" className={`browse-trigger${current ? " active" : ""}`} aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)}>
-      {dock && icon(<><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>)}
       <span>Browse</span>
       <svg className="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </button>
@@ -55,11 +52,11 @@ export default function Navbar() {
         <Link to="/" className="logo" aria-label="Keyframe home">
           <Logo tile />
         </Link>
-        <nav className="main-nav" aria-label="Main navigation"><Links list={[home]} /><Browse /></nav>
+        <nav className="main-nav" aria-label="Main navigation"><Links list={[home]} /><span className="nav-wide"><Links list={items.slice(1, 4)} /></span><span className="nav-compact"><Browse /></span></nav>
         <NavLink to="/library" className="nav-library">My Library</NavLink>
         <QuickSearch />
       </header>
-      <nav className="dock" aria-label="Main navigation"><Links list={[home]} /><Browse dock /><Links list={[library]} /></nav>
+      <nav className="dock" aria-label="Main navigation"><Links list={items} /></nav>
     </>
   );
 }

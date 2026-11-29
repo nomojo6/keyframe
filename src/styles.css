@@ -1051,3 +1051,11 @@ html { scrollbar-width: thin; scrollbar-color: #4a1a14 #08080b; }
   .featured-actions .hero-watch, .featured-actions .hero-details { flex: 1 1 0; min-width: 0; justify-content: center; gap: 10px; padding: 0 14px; font-size: 16px; white-space: nowrap; }
   .featured-actions .icon-round { flex: none; }
 }
+
+/* Header: full links on wide desktop, Browse dropdown on in-between widths, full dock on phones */
+.nav .nav-wide, .nav .nav-compact { display: contents; }
+.nav .nav-compact { display: none; }
+@media (min-width: 701px) and (max-width: 1059px) {
+  .nav .nav-wide { display: none; }
+  .nav .nav-compact { display: contents; }
+}
