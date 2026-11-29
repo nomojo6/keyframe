@@ -1,8 +1,9 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { get, Item, Page, titleOf } from "../lib/api";
 import Card from "../components/Card";
-import { addRecent, clearRecent, prefs } from "../lib/store";
+import RecentSearches from "../components/RecentSearches";
+import { addRecent } from "../lib/store";
 
 const categories = [
   ["all", "All"], ["movie", "Movies"], ["tv", "TV"], ["person", "People"],
@@ -47,7 +48,7 @@ function SearchResults({ query, filter, setFilter }: { query: string; filter: Se
       </select>
     </div>
     <p role="status" className="sub">{loading ? "Loading search results…" : `${shown.length} results shown`}</p>
-    {failed && <p className="empty">Search is temporarily unavailable. <button className="btn ghost" onClick={() => setRetry((current) => current + 1)}>Try again</button></p>}
+    {failed && <section className="empty"><h2>Unable to complete search</h2><button className="btn ghost" onClick={() => setRetry((current) => current + 1)}>Try again</button></section>}
     {!failed && !loading && !shown.length && <p className="empty">No matches for “{query}”. <Link to="/search">Clear search</Link></p>}
     <div className="grid" aria-busy={loading}>
       {loading && !items.length && Array.from({ length: 8 }, (_, index) => <div key={index} className="sk" />)}
@@ -59,12 +60,14 @@ function SearchResults({ query, filter, setFilter }: { query: string; filter: Se
 
 function SearchForm({ query, submit }: { query: string; submit: (query: string) => void }) {
   const [value, setValue] = useState(query);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (!query) input.current?.focus(); }, [query]);
   function search(event: FormEvent) {
     event.preventDefault();
     if (value.trim()) submit(value.trim());
   }
   return <form className="search-page-form filters" role="search" onSubmit={search}>
-    <input type="search" value={value} onChange={(event) => setValue(event.target.value)} onKeyDown={(event) => {
+    <input ref={input} type="search" value={value} onChange={(event) => setValue(event.target.value)} onKeyDown={(event) => {
       if (event.key === "Escape") setValue("");
     }} aria-label="Search movies, shows, and people" placeholder="Search movies, shows, and people" />
     <button type="submit" className="btn" disabled={!value.trim()}>Search</button>
@@ -80,7 +83,6 @@ export default function Search() {
   function changeSearch(nextQuery: string, nextFilter: SearchKind) {
     setParams(nextFilter === "all" ? { q: nextQuery } : { q: nextQuery, type: nextFilter });
   }
-  const { recent } = prefs.use();
   useEffect(() => {
     const previous = document.title;
     document.title = query ? `Search: ${query} · KeyFrame` : "Search · KeyFrame";
@@ -90,10 +92,7 @@ export default function Search() {
     <h1>{query ? `Results for “${query}”` : "Search"}</h1>
     <SearchForm key={query} query={query} submit={(value) => changeSearch(value, filter)} />
     {query ? <SearchResults key={`${query}/${filter}`} query={query} filter={filter} setFilter={(kind) => changeSearch(query, kind)} /> : <>
-      {!!recent.length && <section>
-        <h2>Recent searches</h2>
-        <div className="chips">{recent.map((term) => <Link key={term} to={`/search?q=${encodeURIComponent(term)}`}>{term}</Link>)} <button onClick={clearRecent}>Clear recent searches</button></div>
-      </section>}
+      <RecentSearches allowClear />
       <section>
         <h2>Try searching for</h2>
         <div className="chips">{suggestions.map((term) => <Link key={term} to={`/search?q=${encodeURIComponent(term)}`}>{term}</Link>)}</div>

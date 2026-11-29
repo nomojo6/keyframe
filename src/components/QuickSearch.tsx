@@ -1,14 +1,15 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { img, Item, kindOf, Page, titleOf, yearOf } from "../lib/api";
-import { addRecent, prefs } from "../lib/store";
+import RecentSearches from "./RecentSearches";
+import { addRecent } from "../lib/store";
 import { useFetch } from "../lib/useFetch";
 
 function SearchResults({ query, onSelect }: { query: string; onSelect: () => void }) {
-  const { data, loading, error } = useFetch<Page>(`/search?q=${encodeURIComponent(query)}`);
+  const { data, loading, error, retry } = useFetch<Page>(`/search?q=${encodeURIComponent(query)}`);
   if (loading) return <p role="status">Searching…</p>;
-  if (error) return <p role="status">Search results are temporarily unavailable.</p>;
-  if (!data?.results.length) return <p role="status">No matches for “{query}”.</p>;
+  if (error) return <p role="status">Quick search is temporarily unavailable. <button className="btn ghost" onClick={retry}>Try again</button></p>;
+  if (!data?.results.length) return <p role="status">No quick matches for “{query}”. Press Enter to search the catalogue.</p>;
   return <ul className="quick-results">
     {data.results.slice(0, 6).map((item: Item) => {
       const person = item.media_type === "person";
@@ -32,7 +33,6 @@ export default function QuickSearch() {
   const [value, setValue] = useState("");
   const [settled, setSettled] = useState("");
   const query = value.trim();
-  const { recent } = prefs.use();
   const navigate = useNavigate();
 
   function show() {
@@ -72,14 +72,22 @@ export default function QuickSearch() {
       <span>Search</span><kbd>{navigator.platform.includes("Mac") ? "⌘" : "Ctrl"} K</kbd>
     </button>
     <dialog ref={dialog} className="quick-dialog" aria-label="Search KeyFrame" onClose={() => setOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-      <div className="quick-panel">
+      <div className="quick-panel" onKeyDown={(event) => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        const links = [...event.currentTarget.querySelectorAll<HTMLAnchorElement>(".quick-results a, .recent-searches a")];
+        if (!links.length) return;
+        const index = links.indexOf(document.activeElement as HTMLAnchorElement);
+        const target = event.key === "ArrowDown" ? links[index + 1] : links[index < 0 ? links.length - 1 : index - 1];
+        event.preventDefault();
+        (target ?? field.current)?.focus();
+      }}>
         <form role="search" onSubmit={submit}>
           <input ref={field} type="search" value={value} onChange={(event) => setValue(event.target.value)} placeholder="Search movies, shows, and people" aria-label="Search titles and people" />
           <button type="button" className="icon" onClick={() => dialog.current?.close()} aria-label="Close search">×</button>
         </form>
         {open && (query
           ? settled === query && <SearchResults key={query} query={query} onSelect={() => { addRecent(query); dialog.current?.close(); }} />
-          : recent.length > 0 && <div className="quick-recent"><h2>Recent searches</h2><div className="chips">{recent.map((term) => <Link key={term} to={`/search?q=${encodeURIComponent(term)}`} onClick={() => dialog.current?.close()}>{term}</Link>)}</div></div>)}
+          : <RecentSearches onSelect={() => dialog.current?.close()} />)}
         {query && <button type="button" className="quick-all" onClick={() => { dialog.current?.close(); navigate(`/search?q=${encodeURIComponent(query)}`); }}>See all results <span aria-hidden="true">↵</span></button>}
       </div>
     </dialog>

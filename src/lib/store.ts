@@ -60,6 +60,10 @@ export function removeHistory(entry: Progress) {
 export function addRecent(q: string) {
   const p = prefs.get(); prefs.set({ ...p, recent: [q, ...p.recent.filter((r) => r !== q)].slice(0, 8) });
 }
+export function removeRecent(term: string) {
+  const current = prefs.get();
+  prefs.set({ ...current, recent: current.recent.filter((item) => item !== term) });
+}
 export const clearRecent = () => prefs.set({ ...prefs.get(), recent: [] });
 export const setTheme = (theme: "dark" | "light") => prefs.set({ ...prefs.get(), theme });
 
