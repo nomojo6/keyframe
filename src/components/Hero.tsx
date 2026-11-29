@@ -67,8 +67,8 @@ export default function Hero({ items }: { items: Item[] }) {
   const [trailerProgress, setTrailerProgress] = useState(0);
   useEffect(() => { setTrailerProgress(0); }, [i]);
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const collapsed = trailerPlaying && !detailsOpen;
-  useHideNav(trailerPlaying);
+  const idle = useHideNav(trailerPlaying);
+  const collapsed = trailerPlaying && (idle === null ? !detailsOpen : idle);
   const detailsRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (detailsRef.current) detailsRef.current.inert = collapsed; }, [collapsed]);
   useEffect(() => { if (!trailerPlaying) setDetailsOpen(false); }, [trailerPlaying]);
@@ -114,7 +114,7 @@ export default function Hero({ items }: { items: Item[] }) {
           fetchPriority={active === 0 ? "high" : "auto"} onLoad={() => setLoadedArt(artwork)} />
         <FeaturedTrailer item={it} enabled={!paused && pageVisible && !phone && inView} muted={!sound} onComplete={items.length > 1 ? requestAdvance : undefined} onPlaying={setTrailerPlaying} onExpect={setTrailerExpected} onProgress={setTrailerProgress} onFail={() => setTrailerExpected(false)} />
       </div>
-      <button type="button" className="trailer-tap" hidden={!trailerPlaying} aria-expanded={!collapsed}
+      <button type="button" className="trailer-tap" hidden={!trailerPlaying || idle !== null} aria-expanded={!collapsed}
         aria-label={collapsed ? "Show title details" : "Hide title details"} onClick={() => setDetailsOpen((open) => !open)} />
       <div className="featured-copy" key={titlePath}>
         <HeroHeading kind={kindOf(it)} id={it.id} title={titleOf(it)} />

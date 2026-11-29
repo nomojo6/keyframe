@@ -62,8 +62,8 @@ export default function Title() {
   const [trailerPlaying, setTrailerPlaying] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const detailsRef = useRef<HTMLDivElement>(null);
-  const collapsed = trailerPlaying && !detailsOpen;
-  useHideNav(trailerPlaying);
+  const idle = useHideNav(trailerPlaying);
+  const collapsed = trailerPlaying && (idle === null ? !detailsOpen : idle);
   useEffect(() => { if (!trailerPlaying) setDetailsOpen(false); }, [trailerPlaying]);
   useEffect(() => { if (detailsRef.current) detailsRef.current.inert = collapsed; }, [collapsed]);
   const pageVisible = usePageVisible();
@@ -133,7 +133,7 @@ export default function Title() {
   return (
     <>
       <section className="hero detail" id="title-details" ref={heroRef}>
-        <button type="button" className="trailer-tap" hidden={!trailerPlaying} aria-expanded={!collapsed}
+        <button type="button" className="trailer-tap" hidden={!trailerPlaying || idle !== null} aria-expanded={!collapsed}
           aria-label={collapsed ? "Show title details" : "Hide title details"} onClick={() => setDetailsOpen((open) => !open)} />
         <div className="detail-copy">
           <HeroHeading kind={kind} id={d.id} title={titleOf(d)} />
