@@ -1,3 +1,4 @@
+import { youtubeEmbed } from "../lib/youtube";
 import { useEffect, useId, useRef } from "react";
 
 export default function TrailerDialog({ video, onClose }: {
@@ -18,7 +19,7 @@ export default function TrailerDialog({ video, onClose }: {
         <button className="btn ghost" autoFocus onClick={() => dialog.current?.close()}>Close trailer</button>
       </header>
       <div className="player">
-        <iframe src={`https://www.youtube-nocookie.com/embed/${video.key}?autoplay=1&playsinline=1`}
+        <iframe src={youtubeEmbed(video.key, { autoplay: "1", playsinline: "1" })}
           title={video.name} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin" />
       </div>

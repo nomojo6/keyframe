@@ -1,4 +1,5 @@
 import { VideoSkeleton } from "../components/Skeleton";
+import { youtubeEmbed } from "../lib/youtube";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { img, Item, titleOf } from "../lib/api";
@@ -34,7 +35,7 @@ export default function Trailers() {
     {!loading && !error && !active && <p className="empty">No trailers are available right now. <Link to="/">Browse titles</Link></p>}
     {active && <section aria-label="Featured trailers">
       <div className="trailer-stage">
-        {playing ? <iframe title={active.video.name} src={`https://www.youtube-nocookie.com/embed/${active.video.key}?autoplay=1&playsinline=1`}
+        {playing ? <iframe title={active.video.name} src={youtubeEmbed(active.video.key, { autoplay: "1", playsinline: "1" })}
           allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
           : <>
             {active.backdrop_path && <img src={img(active.backdrop_path, "w1280")} alt="" fetchPriority="high" />}

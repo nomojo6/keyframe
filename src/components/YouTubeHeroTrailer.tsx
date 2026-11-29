@@ -1,3 +1,4 @@
+import { youtubeEmbed } from "../lib/youtube";
 import { useEffect, useRef, useState } from "react";
 
 export interface TitleVideos {
@@ -109,11 +110,11 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, muted = true }
       loadPlayer().then((api) => {
         if (!active) return;
         const iframe = document.createElement("iframe");
-        const query = new URLSearchParams({
+        const options = {
           enablejsapi: "1", origin: window.location.origin, controls: "0",
           playsinline: "1", disablekb: "1", rel: "0", fs: "0",
-        });
-        iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?${query}`;
+        };
+        iframe.src = youtubeEmbed(videoId, options);
         iframe.title = "Background trailer";
         iframe.tabIndex = -1;
         iframe.setAttribute("inert", "");

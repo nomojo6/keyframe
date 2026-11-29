@@ -1,4 +1,5 @@
 import { VideoSkeleton } from "./Skeleton";
+import { youtubeEmbed } from "../lib/youtube";
 import { useEffect, useRef, useState } from "react";
 import { useFetch } from "../lib/useFetch";
 import { formatPosition, frameXtvSource, playbackSample, reachedPlaybackEnd } from "../lib/playback";
@@ -19,7 +20,7 @@ export default function Player({ kind, id, trailer, entry, start = 0, onPlayback
   const source = data?.url ?? null;
   const frameXtv = frameXtvSource(source, restart || offset > 0 ? offset : undefined);
   const origin = frameXtv?.origin;
-  const src = frameXtv?.href || source || (trailer ? `https://www.youtube-nocookie.com/embed/${trailer}` : null);
+  const src = frameXtv?.href || source || (trailer ? youtubeEmbed(trailer) : null);
 
   useEffect(() => {
     if (!source) return;
@@ -32,6 +33,7 @@ export default function Player({ kind, id, trailer, entry, start = 0, onPlayback
     let persistedAt = 0;
     let persistedPercent = 0;
     let ended = false;
+    let captionsInitialized = false;
 
     function persist() {
       if (!pending) return;
@@ -45,6 +47,10 @@ export default function Player({ kind, id, trailer, entry, start = 0, onPlayback
       if (event.origin !== origin || !frameWindow || event.source !== frameWindow) return;
       const sample = playbackSample(event.data);
       if (!sample) return;
+      if (!captionsInitialized) {
+        captionsInitialized = true;
+        frameWindow.postMessage({ action: "setSubtitle", index: -1 }, event.origin);
+      }
       pending = sample;
       if (Date.now() - persistedAt >= 5000 || (sample.pct >= 98 && persistedPercent < 98)) persist();
       if (!ended && reachedPlaybackEnd(sample)) {
