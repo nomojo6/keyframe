@@ -1304,3 +1304,12 @@ h1, h2, h3, .logo, .meta b, .tagline, .footer-brand, .player-title { letter-spac
   }
 }
 .card:hover .meta b, .card:focus-within .meta b { color: inherit; }
+
+/* Poster cards: New tag and rating number are white (the star stays red); a saved bookmark is solid red with no bubble */
+.card .new-tag, .card .poster-new, .card-art > .poster-new { color: #fff; }
+.card .score, .card-badges .score { color: #fff; }
+.card .score > span[aria-hidden="true"] { color: var(--acc); }
+.card .save.on, .card .save.on:hover, .card .save[aria-pressed="true"] { background: none !important; color: var(--acc) !important; box-shadow: none; border-radius: 0; }
+.card .save.on svg, .card .save[aria-pressed="true"] svg { fill: var(--acc); stroke: var(--acc); }
+.card .save { width: 38px; height: 38px; }
+.card .save svg { width: 21px; height: 21px; }
