@@ -1,9 +1,19 @@
 import { useRef, useState } from "react";
+import { useFetch } from "../lib/useFetch";
 import { Link, useSearchParams } from "react-router-dom";
 import { img } from "../lib/api";
 import WatchProgress from "../components/WatchProgress";
 import { history, isComplete, Progress, progressKey, removeHistory, resumePath, watchlist } from "../lib/store";
 import Card from "../components/Card";
+
+/** One or two lines about the episode (shows) or the film, filling the empty middle of a history row. */
+function ResumeSynopsis({ item }: { item: Progress }) {
+  const season = useFetch<{ episodes: { episode_number: number; overview?: string }[] }>(item.kind === "tv" ? `/title/tv/${item.id}/season/${item.season ?? 1}` : null);
+  const title = useFetch<{ overview?: string }>(`/title/${item.kind}/${item.id}`);
+  const episode = item.kind === "tv" ? season.data?.episodes?.find((e) => e.episode_number === (item.episode ?? 1))?.overview : undefined;
+  const text = episode || title.data?.overview;
+  return text ? <span className="h-synopsis">{text}</span> : <span className="h-synopsis" aria-hidden="true" />;
+}
 
 function HistorySection({ title, entries }: { title: string; entries: Progress[] }) {
   if (!entries.length) return null;
@@ -14,6 +24,7 @@ function HistorySection({ title, entries }: { title: string; entries: Progress[]
         <Link to={resumePath(item)}>
           {item.poster && <img src={img(item.poster, "w92")} alt="" />}
           <span>{item.title}{item.season ? ` · S${item.season}E${item.episode}` : ""}<WatchProgress entry={item} /></span>
+          <ResumeSynopsis item={item} />
           <span className="resume-label">{isComplete(item) ? "Watch again" : "Resume"}</span>
         </Link>
         <button onClick={() => removeHistory(item)} aria-label={`Remove ${item.title}${item.season ? ` season ${item.season} episode ${item.episode}` : ""} from history`}>✕</button>
