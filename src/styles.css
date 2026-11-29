@@ -1005,3 +1005,21 @@ html { scrollbar-width: thin; scrollbar-color: #4a1a14 #08080b; }
   .dock .browse-menu { background: #121216f2; }
   .dock .browse-menu a { flex: none; justify-content: flex-start; padding: 13px 16px; }
 }
+
+/* Filter selects: Keyframe glass pills with a custom chevron (no native box) */
+.filters select, .catalogue-page select, .anime-catalogue select {
+  appearance: none; -webkit-appearance: none; color-scheme: dark; cursor: pointer;
+  height: 40px; padding: 0 40px 0 18px; border-radius: 99px; font: inherit; font-size: 14px; font-weight: 600; color: var(--fg);
+  background-color: var(--glass-1); border: 1px solid var(--line); box-shadow: var(--glass-hi);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23b8b8c2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center;
+  backdrop-filter: var(--blur-1); -webkit-backdrop-filter: var(--blur-1);
+  transition: background-color .2s var(--ease-glass), border-color .2s var(--ease-glass);
+}
+.filters select:hover, .catalogue-page select:hover, .anime-catalogue select:hover { background-color: #ffffff21; border-color: var(--line-2); }
+.filters select option, .catalogue-page select option, .anime-catalogue select option { background: #141418; color: #f2f2f5; font-weight: 500; }
+.filters select:disabled, .catalogue-page select:disabled, .anime-catalogue select:disabled { opacity: .6; cursor: default; }
+.catalogue-page .filters > button:not(.on), .anime-catalogue .filters > button:not(.on) { height: 40px; padding: 0 18px; font-size: 14px; font-weight: 600; }
+@media (max-width: 700px) {
+  .catalogue-page .filters select, .anime-catalogue .filters select { flex: 1 1 calc(50% - 6px); min-width: 0; }
+}
