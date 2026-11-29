@@ -72,7 +72,7 @@ Sources: [Search](https://framextv.cc/assets/SearchPage-BLI_qus2.js), [Share](ht
 | --- | --- | --- |
 | 49 | Search has an explicit clear-query control | Already present in quick search via native input |
 | 50 | Search has sorting | Added relevance, title and rating sorting for loaded results. |
-| 51 | Search shows previous and next pages | Compare with existing load-more behavior |
+| 51 | Search shows previous and next pages | Search now uses shareable page links. Catalogue grids retain Load more. |
 | 52 | Search indicates when results are loading | Already present in quick search |
 | 53 | Empty search suggests popular queries | Added example searches on the empty search screen. |
 | 54 | Search error includes a retry action | Added a retry button. |
@@ -149,7 +149,7 @@ Sources: [MediaCard](https://framextv.cc/assets/MediaCard-Bwn_Tnbk.js), [Discove
 113. Empty rails are removed from the layout. Already present.
 114. Discovery rails can render either a row or grid. KeyFrame already uses both, pending a user switch.
 115. Recommendation rails have dedicated left and right actions. Already present.
-116. Resume cards show a remaining-time label. Requires source playback telemetry.
+116. Resume cards show a remaining-time label. Added where frameXTV reports duration and progress.
 117. Resume cards show a progress bar. Added a progress bar and elapsed/total time on Continue Watching cards.
 118. Resume cards repeat the direct link on the title line. Keep a single clear card link.
 119. Resume cards have a text fallback when poster loading fails. Added through the shared card.
@@ -221,8 +221,8 @@ Sources: [DetailFacts](https://framextv.cc/assets/DetailFacts-uqLClETy.js), [Mov
 175. Details use responsive poster/backdrop art. The title page uses responsive poster/backdrop sources.
 176. Important title artwork gets elevated fetch priority. Already present for the first featured backdrop.
 177. Detail shows a production status label. Already present.
-178. Detail normalizes underscored status names for display. Pending if TMDB returns such values.
-179. Detail can show studios. Pending.
+178. Detail normalizes underscored status names for display. Added.
+179. Detail can show studios. Added where TMDB supplies production companies.
 180. Detail limits the number of visible genre labels. Keep KeyFrame's clickable genres and check wrapping.
 181. Longer synopses offer expansion. Added responsive Read more and Show less controls.
 182. Expansion is shown only when synopsis content overflows. The synopsis toggle appears only when the clamped text overflows.
@@ -234,7 +234,7 @@ Sources: [DetailFacts](https://framextv.cc/assets/DetailFacts-uqLClETy.js), [Mov
 188. Release checks can use a future calendar date. Known future dates are compared against the viewer’s local date.
 189. Episodic release checks can use the specific episode air date. TV playback and navigation check the selected episode’s air date.
 190. Season choices display the episode count beside the name. Already present.
-191. Season choices can use horizontal chips instead of a dropdown. Evaluate against menu compactness.
+191. Season choices can use horizontal chips instead of a dropdown. The playback episode picker uses chips and the main title page keeps its compact selector.
 192. The selected season can scroll into view. The active season scrolls into view inside the episode picker.
 193. Episode controls include the episode number in their accessible name. Already present in visible content.
 194. Episode play controls can use the episode's title. Already present.
@@ -271,8 +271,8 @@ Sources: [Watch](https://framextv.cc/assets/WatchPage-C9WDcP4H.js), [Progress](h
 220. Progress updates emit a change notification. Already present in-process via store subscriptions.
 221. Progress storage handles read failures. Already present.
 222. Progress storage handles write failures. Already present.
-223. Progress display can format short remaining times in minutes. Pending.
-224. Progress display handles hour-long remaining durations. Pending.
+223. Progress display can format short remaining times in minutes. Added.
+224. Progress display handles hour-long remaining durations. Added.
 225. Progress display supports hour and minute playback positions. Added H:MM:SS and M:SS formatting in history and resume labels.
 226. History separates completed and in-progress entries. History now has separate In progress and Completed sections.
 227. Completed entries use Watch Again rather than Resume. Added Watch again to completed entries.

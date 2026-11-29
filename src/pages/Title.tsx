@@ -106,6 +106,7 @@ export default function Title() {
   const runtime = rt && (rt >= 60 ? `${Math.floor(rt / 60)}h${rt % 60 ? ` ${rt % 60}m` : ""}` : `${rt}m`);
   const backdrop = img(d.backdrop_path, "w1280");
   const poster = img(d.poster_path, "w500");
+  const titleStatus = d.status?.replace(/_/g, " ");
   const original = d.original_title || d.original_name;
   const previousItems = earlier.data?.episodes ?? [];
   const previous: EpisodeChoice | undefined = selectedIndex > 0
@@ -142,7 +143,7 @@ export default function Title() {
           <HeroHeading kind={kind} id={d.id} title={titleOf(d)} />
           {original && original !== titleOf(d) && <p className="sub">{original}</p>}
           {d.tagline && <p className="sub"><i>{d.tagline}</i></p>}
-          <p className="sub title-meta"><RatingLink kind={kind} id={d.id} title={titleOf(d)} rating={d.vote_average} />{[yearOf(d), runtime, d.number_of_seasons && `${d.number_of_seasons} ${d.number_of_seasons === 1 ? "season" : "seasons"}`, d.status].filter(Boolean).join(" · ")}</p>
+          <p className="sub title-meta"><RatingLink kind={kind} id={d.id} title={titleOf(d)} rating={d.vote_average} />{[yearOf(d), runtime, d.number_of_seasons && `${d.number_of_seasons} ${d.number_of_seasons === 1 ? "season" : "seasons"}`, titleStatus].filter(Boolean).join(" · ")}</p>
           <p className="chips">{d.genres.map((g) => <Link key={g.id} to={`/${kind === "tv" ? "tv" : "movies"}?genre=${g.id}`}>{g.name}</Link>)}</p>
           {d.overview && <Synopsis text={d.overview} />}
           {director && <p className="sub">Director: {director}</p>}
@@ -216,6 +217,10 @@ export default function Title() {
               </button>))}</div>
           </section>
         )}
+        {!!d.production_companies?.length && <section className="title-studios">
+          <h2>Studios</h2>
+          <ul className="chips">{d.production_companies.map((company) => <li key={company.id}>{company.name}</li>)}</ul>
+        </section>}
         <section>
           <h2>Cast</h2>
           <div className="cast">{d.credits.cast.slice(0, 20).map((c) => <Link key={c.id} to={`/person/${c.id}`}>{c.profile_path ? <img loading="lazy" src={img(c.profile_path, "w185")} alt="" /> : <span className="ph">👤</span>}<b>{c.name}</b><small>{c.character}</small></Link>)}</div>

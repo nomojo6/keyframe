@@ -463,3 +463,6 @@ body:has(.episode-picker[open]) { overflow: hidden; }
 .episode-picker-seasons button { flex: none; }
 .episode-picker-seasons button[aria-pressed="true"] { border-color: var(--acc); }
 .episode-picker .eps button { border: 1px solid var(--line); }
+
+.title-studios ul { list-style: none; padding: 0; }
+.title-studios li { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; }

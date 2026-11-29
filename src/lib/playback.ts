@@ -36,3 +36,12 @@ export function formatPosition(seconds: number) {
 export function reachedPlaybackEnd(sample: NonNullable<ReturnType<typeof playbackSample>>) {
   return sample.duration >= 30 && sample.duration - sample.seconds <= 1;
 }
+
+
+export function formatRemaining(seconds: number) {
+  const minutes = Math.ceil(Math.max(0, seconds) / 60);
+  if (minutes < 60) return `${minutes} min left`;
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return remainder ? `${hours}h ${remainder}m left` : `${hours}h left`;
+}
