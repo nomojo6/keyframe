@@ -1,5 +1,4 @@
 import express from "express";
-import sharp from "sharp";
 import { MARK_SVG, WORDMARK_PNG } from "./brand.js";
 
 const app = express();
@@ -208,6 +207,7 @@ async function fetchImage(path, size) {
 }
 app.get("/api/share-image/:kind/:id", async (req, res) => {
   try {
+    const { default: sharp } = await import("sharp");
     if (!/^[1-9]\d*$/.test(req.params.id)) throw Object.assign(new Error("bad id"), { status: 400 });
     const kind = type(req.params.kind);
     const d = await tmdb(`/${kind}/${req.params.id}`);

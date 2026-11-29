@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/img/:path*", "destination": "https://image.tmdb.org/t/p/:path*" },
-    { "source": "/title/:kind/:id", "destination": "/api" },
+    { "source": "/title/:kind/:id", "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(bot|crawl|spider|preview|facebookexternalhit|slack|discord|whatsapp|telegram|twitter|linkedin|skype|embed|google).*" }], "destination": "/api" },
     { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/((?!api/|img/|assets/|sw.js|manifest.webmanifest|favicon.svg).*)", "destination": "/index.html" }
   ]
