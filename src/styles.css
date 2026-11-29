@@ -1098,3 +1098,14 @@ html[data-nav-hidden="true"] .nav { opacity: 0; pointer-events: none; }
 .nav .wordmark img { height: 20px; }
 .brand-lockup { gap: 12px; color: #fff; }
 .brand-lockup > svg { color: #fff; }
+
+/* Phone watch bar: Back on the left, title logo centred over the player, actions on the right */
+@media (max-width: 700px) {
+  .player-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+  .player-bar-left { display: contents; }
+  .player-bar .player-back { grid-column: 1; justify-self: start; }
+  .player-bar .player-heading { grid-column: 2; justify-self: center; min-width: 0; max-width: 190px; text-align: center; }
+  .player-bar .player-actions { grid-column: 3; justify-self: end; }
+  .player-bar .player-title { justify-content: center; }
+  .player-bar .player-title img { max-width: 100%; object-position: center; }
+}
