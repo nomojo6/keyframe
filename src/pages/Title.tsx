@@ -1,6 +1,6 @@
 import { HeroSkeleton, LoadingState, Skeleton } from "../components/Skeleton";
 import Rating from "../components/Rating";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Item, img, titleOf, yearOf } from "../lib/api";
 import { prefersQuietPreviews, usePageVisible } from "../lib/usePageVisible";
@@ -51,6 +51,12 @@ export default function Title() {
   const [activeTrailer, setActiveTrailer] = useState<{ key: string; name: string } | null>(null);
   const [trailerPaused] = useState(prefersQuietPreviews);
   const [trailerSound, setTrailerSound] = useState(false);
+  const [trailerPlaying, setTrailerPlaying] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsRef = useRef<HTMLDivElement>(null);
+  const collapsed = trailerPlaying && !detailsOpen;
+  useEffect(() => { if (!trailerPlaying) setDetailsOpen(false); }, [trailerPlaying]);
+  useEffect(() => { if (detailsRef.current) detailsRef.current.inert = collapsed; }, [collapsed]);
   const pageVisible = usePageVisible();
   const seasons = (d?.seasons ?? []).filter((item) => item.season_number > 0 && item.episode_count > 0)
     .sort((a, b) => a.season_number - b.season_number);
@@ -120,11 +126,17 @@ export default function Title() {
   return (
     <>
       <section className="hero detail" id="title-details">
+        <button type="button" className="trailer-tap" hidden={!trailerPlaying} aria-expanded={!collapsed}
+          aria-label={collapsed ? "Show title details" : "Hide title details"} onClick={() => setDetailsOpen((open) => !open)} />
         <div className="detail-copy">
           <HeroHeading kind={kind} id={d.id} title={titleOf(d)} />
-          <p className="detail-meta">{metaItems.map((item, index) => <span key={index}>{index > 0 && <i className="dot" aria-hidden="true" />}{item}</span>)}</p>
-          <p className="chips">{d.genres.map((g) => <Link key={g.id} to={`/${kind === "tv" ? "tv" : "movies"}?genre=${g.id}`}>{g.name}</Link>)}</p>
-          {d.overview && <Synopsis text={d.overview} />}
+          <div className={`featured-details${collapsed ? " is-collapsed" : ""}`} ref={detailsRef}>
+            <div>
+            <p className="detail-meta">{metaItems.map((item, index) => <span key={index}>{index > 0 && <i className="dot" aria-hidden="true" />}{item}</span>)}</p>
+            <p className="chips">{d.genres.map((g) => <Link key={g.id} to={`/${kind === "tv" ? "tv" : "movies"}?genre=${g.id}`}>{g.name}</Link>)}</p>
+            {d.overview && <Synopsis text={d.overview} />}
+            </div>
+          </div>
           <div className="title-actions">
             {!awaitingRelease && resume && <Link className="btn play" to={resumePath(resume)}>
               <span className="play-symbol" aria-hidden="true" />Resume{resume.season && resume.episode ? ` S${resume.season} E${resume.episode}` : ""}{resume.seconds ? ` · ${formatPosition(resume.seconds)}` : ""}
@@ -154,8 +166,8 @@ export default function Title() {
           <img src={backdrop || poster} alt="" fetchPriority="high" />
         </picture>}
         {heroEnabled && (heroTrailer?.url
-          ? <HeroTrailer src={heroTrailer.url} muted={!trailerSound} enabled />
-          : youtubeHero && <YouTubeHeroTrailer videoId={youtubeHero} muted={!trailerSound} />)}
+          ? <HeroTrailer src={heroTrailer.url} muted={!trailerSound} enabled onPlaying={setTrailerPlaying} />
+          : youtubeHero && <YouTubeHeroTrailer videoId={youtubeHero} muted={!trailerSound} onPlaying={setTrailerPlaying} />)}
       </section>
       {activeTrailer && <TrailerDialog video={activeTrailer} onClose={() => setActiveTrailer(null)} />}
       <div className="page title-body">

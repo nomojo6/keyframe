@@ -715,7 +715,7 @@ main#main-content > :first-child:not(.hero) { padding-top: calc(var(--nav-h) + 3
 
 /* Details page: the hero fills the first screen so the trailer reads as the whole page, with the tab bar peeking in below */
 .hero.detail { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; min-height: calc(100svh - 64px); padding: calc(var(--nav-h) + 40px) var(--gutter) clamp(48px, 9vh, 96px); }
-.hero.detail > div.detail-copy:first-child { max-width: 780px; display: grid; gap: clamp(10px, 2.2vh, 22px); justify-items: start; }
+.hero.detail > .detail-copy { max-width: 780px; display: grid; gap: clamp(10px, 2.2vh, 22px); justify-items: start; }
 .detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; font-size: 15px; font-weight: 500; }
 .detail-meta > span { display: inline-flex; align-items: center; gap: 14px; }
 .detail-meta .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--mut); }
@@ -759,7 +759,7 @@ main#main-content > :first-child:not(.hero) { padding-top: calc(var(--nav-h) + 3
 }
 @media (max-height: 700px) {
   .hero.detail { padding-top: calc(var(--nav-h) + 20px); padding-bottom: 40px; }
-  .hero.detail > div.detail-copy:first-child { gap: 10px; }
+  .hero.detail > .detail-copy { gap: 10px; }
   .hero.detail .synopsis-clamped { -webkit-line-clamp: 3; }
 }
 
@@ -900,3 +900,13 @@ html { scrollbar-width: thin; scrollbar-color: #4a1a14 #08080b; }
 
 /* "Scheduled for" notice sits on its own line with the buttons beneath it */
 .hero.detail .title-actions .release-notice { flex-basis: 100%; }
+
+/* Details hero: the info block (rating row, genres, synopsis) hides while the trailer plays; tapping the video brings it back */
+.hero.detail > .detail-copy { position: relative; z-index: 2; }
+.hero.detail .featured-details > div { display: grid; gap: var(--detail-gap); justify-items: start; }
+/* Stack the hero copy with margins (not grid gaps) so the info block can collapse to nothing without leaving a double gap */
+.hero.detail > .detail-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 0; --detail-gap: clamp(10px, 2.2vh, 22px); }
+.hero.detail .detail-copy > * + * { margin-top: var(--detail-gap); }
+.hero.detail .featured-details { transition: grid-template-rows .6s var(--ease-glass), opacity .4s var(--ease-glass), margin-top .6s var(--ease-glass); }
+.hero.detail .featured-details.is-collapsed { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .hero.detail .featured-details { transition: none; } }
