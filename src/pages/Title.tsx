@@ -5,12 +5,16 @@ import { prefersQuietPreviews, usePageVisible } from "../lib/usePageVisible";
 import { useFetch } from "../lib/useFetch";
 import { Rail } from "../components/Row";
 import HeroHeading from "../components/HeroHeading";
+import Synopsis from "../components/Synopsis";
+import TrailerDialog from "../components/TrailerDialog";
+import WatchProgress from "../components/WatchProgress";
+import { formatPosition } from "../lib/playback";
 import ShareTitle from "../components/ShareTitle";
 import UpNext from "../components/UpNext";
 import Player from "../components/Player";
 import HeroTrailer from "../components/HeroTrailer";
 import YouTubeHeroTrailer, { findTrailer } from "../components/YouTubeHeroTrailer";
-import { prefs, setAutoplayNext, toSaved, toggleWatchlist, watchlist } from "../lib/store";
+import { history, isComplete, resumePath, prefs, setAutoplayNext, toSaved, toggleWatchlist, watchlist } from "../lib/store";
 
 interface Detail extends Item {
   original_title?: string; original_name?: string; production_companies?: { id: number; name: string }[];
@@ -31,7 +35,8 @@ function unreleased(date?: string) {
 export default function Title() {
   const { kind: k, id } = useParams();
   const kind = k === "tv" ? "tv" : "movie";
-  const { data: d, error, loading } = useFetch<Detail>(`/title/${kind}/${id}`);
+  const valid = (k === "movie" || k === "tv") && !!id && /^[1-9]\d*$/.test(id);
+  const { data: d, error, loading, retry, status } = useFetch<Detail>(valid ? `/title/${kind}/${id}` : null);
   const [params] = useSearchParams();
   const start = Number(params.get("start"));
   const resumeSeason = Number(params.get("season") ?? 1);
@@ -42,6 +47,7 @@ export default function Title() {
   const [resumeEnabled, setResumeEnabled] = useState(true);
   const { autoplayNext = false } = prefs.use();
   const [playing, setPlaying] = useState(() => params.get("play") === "1");
+  const [activeTrailer, setActiveTrailer] = useState<{ key: string; name: string } | null>(null);
   const [trailerPaused, setTrailerPaused] = useState(prefersQuietPreviews);
   const [trailerSound, setTrailerSound] = useState(false);
   const pageVisible = usePageVisible();
@@ -49,7 +55,7 @@ export default function Title() {
   useEffect(() => {
     if (playing && d) player.current?.scrollIntoView({ block: "start" });
   }, [playing, d, season, ep]);
-  const eps = useFetch<Season>(kind === "tv" ? `/title/tv/${id}/season/${season}` : null);
+  const eps = useFetch<Season>(valid && kind === "tv" ? `/title/tv/${id}/season/${season}` : null);
   const episodeItems = eps.data?.episodes ?? [];
   const selectedIndex = episodeItems.findIndex((episode) => episode.episode_number === ep);
   const seasons = (d?.seasons ?? []).filter((item) => item.season_number > 0 && item.episode_count > 0)
@@ -60,20 +66,37 @@ export default function Title() {
     ? seasons[seasonIndex + 1]?.season_number : null;
   const earlier = useFetch<Season>(previousSeason ? `/title/tv/${id}/season/${previousSeason}` : null);
   const later = useFetch<Season>(nextSeason ? `/title/tv/${id}/season/${nextSeason}` : null);
-  const { data: heroTrailer } = useFetch<{ url: string | null }>(`/hero-trailer/${kind}/${id}`);
+  const { data: heroTrailer } = useFetch<{ url: string | null }>(valid ? `/hero-trailer/${kind}/${id}` : null);
   const list = watchlist.use();
+  const historyEntries = history.use();
   useEffect(() => {
     if (!d) return;
     const previous = document.title;
     document.title = `${titleOf(d)} · KeyFrame`;
     return () => { document.title = previous; };
   }, [d]);
-  if (loading) return <p className="empty">Loading…</p>;
-  if (error || !d) return <p className="empty">{error}</p>;
+  if (loading) return <p className="empty" role="status">Loading title…</p>;
+  if (error || !d) {
+    const missing = !valid || status === 404;
+    return <section className="page empty" aria-labelledby="title-recovery">
+      <h1 id="title-recovery">{missing ? (kind === "tv" ? "TV show not found" : "Movie not found") : "Title details are unavailable"}</h1>
+      <p>{missing ? "This title could not be found in the catalogue." : "The catalogue didn’t respond. Try again or search for something else."}</p>
+      <div className="title-actions recovery-actions">
+        {!missing && <button className="btn" onClick={retry}>Try again</button>}
+        <Link className="btn ghost" to="/search">Search catalogue</Link>
+        <Link className="btn ghost" to="/">Home</Link>
+      </div>
+    </section>;
+  }
   const saved = list.some((x) => x.id === d.id && x.kind === kind);
-  const trailer = (d.videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer") || d.videos.results.find((v) => v.site === "YouTube"))?.key;
+  const videos = d.videos.results.filter((video) => video.site === "YouTube" && /^[\w-]{11}$/.test(video.key));
   const youtubeHero = findTrailer(d);
-  const heroEnabled = !playing && !trailerPaused && pageVisible;
+  const mainTrailer = videos.find((video) => video.key === youtubeHero)
+    ?? videos.find((video) => video.type === "Teaser") ?? videos[0];
+  const trailer = mainTrailer?.key;
+  const heroEnabled = !playing && !activeTrailer && !trailerPaused && pageVisible;
+  const recent = historyEntries.find((item) => item.id === d.id && item.kind === kind);
+  const resume = recent && !isComplete(recent) && (recent.seconds || recent.episode) ? recent : null;
   const director = d.credits.crew.find((c) => c.job === "Director")?.name;
   const rt = d.runtime || d.episode_run_time?.[0];
   const runtime = rt && (rt >= 60 ? `${Math.floor(rt / 60)}h${rt % 60 ? ` ${rt % 60}m` : ""}` : `${rt}m`);
@@ -87,6 +110,12 @@ export default function Title() {
     : nextSeason && later.data?.episodes[0] ? { season: nextSeason, episode: later.data.episodes[0] } : undefined;
   const canAdvance = next && !unreleased(next.episode.air_date);
   const episodeKey = `${season}/${ep}`;
+
+  function openTrailer(video: { key: string; name: string }) {
+    setFinishedEpisode("");
+    setPlaying(false);
+    setActiveTrailer(video);
+  }
 
   function playEpisode(choice: EpisodeChoice) {
     setFinishedEpisode("");
@@ -104,15 +133,20 @@ export default function Title() {
           {d.tagline && <p className="sub"><i>{d.tagline}</i></p>}
           <p className="sub">{[(d.vote_average ?? 0) > 0 && `★ ${d.vote_average?.toFixed(1)}`, yearOf(d), runtime, d.number_of_seasons && `${d.number_of_seasons} ${d.number_of_seasons === 1 ? "season" : "seasons"}`, d.status].filter(Boolean).join(" · ")}</p>
           <p className="chips">{d.genres.map((g) => <Link key={g.id} to={`/${kind === "tv" ? "tv" : "movies"}?genre=${g.id}`}>{g.name}</Link>)}</p>
-          <p className="ov">{d.overview}</p>
+          {d.overview && <Synopsis text={d.overview} />}
           {director && <p className="sub">Director: {director}</p>}
           <div className="title-actions">
-          <button className={`btn ${playing ? "ghost" : "play"}`} onClick={() => { setFinishedEpisode(""); setPlaying((p) => !p); }}>
-            {playing ? "Close player" : <><span className="play-symbol" aria-hidden="true" />Play</>}
+          {!playing && resume && <Link className="btn play" to={resumePath(resume)}>
+            <span className="play-symbol" aria-hidden="true" />Resume{resume.season && resume.episode ? ` S${resume.season} E${resume.episode}` : ""}{resume.seconds ? ` · ${formatPosition(resume.seconds)}` : ""}
+          </Link>}
+          <button className={`btn ${playing || resume ? "ghost" : "play"}`} onClick={() => { setFinishedEpisode(""); if (!playing && resume) setResumeEnabled(false); setPlaying((p) => !p); }}>
+            {playing ? "Close player" : resume ? "Play from beginning" : <><span className="play-symbol" aria-hidden="true" />Play</>}
           </button>{" "}
           <button className="btn ghost" onClick={() => toggleWatchlist(toSaved(d, kind))}>{saved ? "✓ In watchlist" : "+ Watchlist"}</button>
+          {mainTrailer && <button className="btn ghost" onClick={() => openTrailer(mainTrailer)}>{mainTrailer.type === "Teaser" ? "Watch teaser" : "Watch trailer"}</button>}
           <ShareTitle path={`/title/${kind}/${d.id}`} title={titleOf(d)} />
           </div>
+          {!playing && !!resume?.duration && <div className="title-progress"><WatchProgress entry={resume} /></div>}
         </div>
         {heroEnabled && (heroTrailer?.url
           ? <HeroTrailer src={heroTrailer.url} muted={!trailerSound} enabled />
@@ -122,6 +156,7 @@ export default function Title() {
           {!trailerPaused && <button className="btn ghost" aria-pressed={trailerSound} onClick={() => setTrailerSound((current) => !current)}>Trailer sound</button>}
         </div>}
       </section>
+      {activeTrailer && <TrailerDialog video={activeTrailer} onClose={() => setActiveTrailer(null)} />}
       <div className="page">
         {playing && <div className="player-anchor" ref={player}>
           <Player key={`${kind}/${d.id}/${season}/${ep}`} kind={kind} id={d.id} trailer={trailer} onPlaybackEnd={kind === "tv" ? () => setFinishedEpisode(episodeKey) : undefined} onRestart={() => setFinishedEpisode("")} start={resumeEnabled && Number.isFinite(start) && start > 0 && (kind === "movie" || (season === resumeSeason && ep === resumeEpisode)) ? start : 0} entry={{ ...toSaved(d, kind), pct: 0, ...(kind === "tv" ? { season, episode: ep } : {}) }} />
@@ -145,7 +180,7 @@ export default function Title() {
             <h2>Episodes</h2>
             <select value={season} onChange={(e) => { setFinishedEpisode(""); setResumeEnabled(false); setSeason(+e.target.value); setEp(1); }} aria-label="Season">{d.seasons.filter((s) => s.season_number > 0).map((s) => <option key={s.season_number} value={s.season_number}>{s.name} ({s.episode_count})</option>)}</select>
             {eps.loading && <p role="status" className="sub">Loading episodes…</p>}
-            {eps.error && <p role="status" className="sub">Episodes are temporarily unavailable.</p>}
+            {eps.error && <p role="status" className="sub">Episodes are temporarily unavailable. <button className="btn ghost" onClick={eps.retry}>Try again</button></p>}
             {!eps.loading && !eps.error && !eps.data?.episodes.length && <p className="sub">No episodes listed for this season.</p>}
             <div className="eps">{episodeItems.map((e) => (
               <button key={e.episode_number} className={e.episode_number === ep ? "on" : ""} aria-pressed={e.episode_number === ep} disabled={unreleased(e.air_date)} onClick={() => playEpisode({ season, episode: e })}>
@@ -158,7 +193,9 @@ export default function Title() {
           <h2>Cast</h2>
           <div className="cast">{d.credits.cast.slice(0, 20).map((c) => <Link key={c.id} to={`/person/${c.id}`}>{c.profile_path ? <img loading="lazy" src={img(c.profile_path, "w185")} alt="" /> : <span className="ph">👤</span>}<b>{c.name}</b><small>{c.character}</small></Link>)}</div>
         </section>
-        {d.videos.results.filter((v) => v.site === "YouTube").length > 1 && <section><h2>Videos</h2><div className="chips">{d.videos.results.filter((v) => v.site === "YouTube").slice(0, 6).map((v) => <a key={v.key} href={`https://www.youtube.com/watch?v=${v.key}`} target="_blank" rel="noreferrer">{v.name}</a>)}</div></section>}
+        {videos.length > 1 && <section><h2>Videos</h2><div className="chips">{videos.slice(0, 6).map((video) => (
+          <button key={video.key} onClick={() => openTrailer(video)}>{video.name}</button>
+        ))}</div></section>}
         <Rail title="Recommended" items={d.recommendations.results} kind={kind} />
         <Rail title="More like this" items={d.similar.results} kind={kind} />
       </div>

@@ -204,16 +204,16 @@ Sources: [App shell](https://framextv.cc/assets/index-DvMX4GhI.js), [Search](htt
 
 Sources: [DetailFacts](https://framextv.cc/assets/DetailFacts-uqLClETy.js), [Movie detail](https://framextv.cc/assets/MovieDetailPage-DPlOUjOg.js), [TV detail](https://framextv.cc/assets/TVDetailPage-BwxteXn_.js), [Season selector](https://framextv.cc/assets/SeasonSelector-DyZnyDf8.js), [Release state](https://framextv.cc/assets/releaseState-C2N0ZwEQ.js).
 
-161. Title detail can open the trailer in a dialog. Pending.
-162. Trailer dialog labels itself with the trailer name. Pending.
-163. Trailer dialog supports Escape. Pending.
-164. Clicking outside the trailer dialog closes it. Pending.
-165. Trailer dialog stops clicks inside from dismissing it. Pending.
-166. Trailer dialog locks background scrolling while open. Pending.
-167. Trailer dialog focuses a close action. Pending.
-168. Trailer iframe can enter fullscreen. Already present in KeyFrame's inline fallback.
+161. Title detail can open the trailer in a dialog. Added the title trailer dialog.
+162. Trailer dialog labels itself with the trailer name. The dialog uses the selected video title as its accessible name.
+163. Trailer dialog supports Escape. Escape closes the native dialog.
+164. Clicking outside the trailer dialog closes it. Clicking the backdrop closes the dialog.
+165. Trailer dialog stops clicks inside from dismissing it. Clicks in the dialog content stay inside it.
+166. Trailer dialog locks background scrolling while open. Background scrolling is locked while the dialog is open.
+167. Trailer dialog focuses a close action. The dialog starts on Close trailer and restores focus after closing.
+168. Trailer iframe can enter fullscreen. Added fullscreen to the dedicated trailer iframe.
 169. Runtime is rendered as hours and minutes where applicable. Added hours and minutes formatting.
-170. Detail chooses a teaser when a trailer isn't available. KeyFrame has a broader YouTube fallback.
+170. Detail chooses a teaser when a trailer isn't available. The trailer action prefers a trailer, then a teaser.
 171. Detail distinguishes movie and series metadata. Already present.
 172. Details show the original title when it differs from the displayed title. Added a distinct original-title line when different.
 173. The tagline has a distinct line beneath the logo. Already present.
@@ -224,10 +224,10 @@ Sources: [DetailFacts](https://framextv.cc/assets/DetailFacts-uqLClETy.js), [Mov
 178. Detail normalizes underscored status names for display. Pending if TMDB returns such values.
 179. Detail can show studios. Pending.
 180. Detail limits the number of visible genre labels. Keep KeyFrame's clickable genres and check wrapping.
-181. Longer synopses offer expansion. Pending.
-182. Expansion is shown only when synopsis content overflows. Pending.
-183. Details display actual viewed progress when available. Progress now appears in Continue Watching and History. The title hero tracker remains pending.
-184. Details present a resume cue near the primary action. Pending.
+181. Longer synopses offer expansion. Added responsive Read more and Show less controls.
+182. Expansion is shown only when synopsis content overflows. The synopsis toggle appears only when the clamped text overflows.
+183. Details display actual viewed progress when available. The title hero now shows available progress alongside Continue Watching and History.
+184. Details present a resume cue near the primary action. Added a Resume action with the saved episode and timestamp where available.
 185. Unreleased title actions explain why playback is unavailable. Pending.
 186. The release explanation accommodates keyboard interaction. Pending.
 187. Release checks can use movie production status. Pending.
@@ -238,9 +238,9 @@ Sources: [DetailFacts](https://framextv.cc/assets/DetailFacts-uqLClETy.js), [Mov
 192. The selected season can scroll into view. Pending if chips are introduced.
 193. Episode controls include the episode number in their accessible name. Already present in visible content.
 194. Episode play controls can use the episode's title. Already present.
-195. Missing movie and TV details have type-specific recovery headings. Pending.
-196. Detail errors offer a retry. Pending.
-197. Detail errors offer a catalogue search exit. Pending.
+195. Missing movie and TV details have type-specific recovery headings. Added distinct movie and TV not-found headings.
+196. Detail errors offer a retry. Added a retry action for recoverable detail requests.
+197. Detail errors offer a catalogue search exit. Added Search catalogue and Home recovery links.
 198. Related titles appear after the main facts and actions. Already present.
 199. Recommendations distinguish related franchise titles in anime detail. Pending if AniList is added.
 200. Anime cast distinguishes characters and voice actors. Pending if AniList is added.

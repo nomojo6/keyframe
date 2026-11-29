@@ -43,3 +43,7 @@ Vercel preview: https://keyframe-fajmonifl-nomojo6s-projects.vercel.app/. The bu
 ## Up Next batch
 
 Vercel preview: https://keyframe-icece0kd3-nomojo6s-projects.vercel.app/. Vercel build passed. Live browser testing played the last seconds of The Wire S1E2 and checked that Up Next identified S1E3. Cancel dismissed the prompt, enabling autoplay advanced to S1E3 after ten seconds, and Play now advanced with autoplay off. Manual navigation crossed from S1E13 to S2E1 and back. Autoplay is off by default and saved in the browser, and its countdown pauses while the page is hidden. Completion uses the last second of valid frameXTV time telemetry as a signal. Other providers retain manual episode navigation. Unreleased-episode gating and hidden-tab countdown behavior were reviewed in code.
+
+## Title details batch
+
+Vercel preview: https://keyframe-5ou2s91rh-nomojo6s-projects.vercel.app/. The Vercel build passed. Browser tests verified the Fight Club trailer dialog, focus on Close trailer, background preview suppression and scroll lock, Escape dismissal and focus restoration. A live frameXTV session produced a Resume link from the title hero, and a nonexistent movie offered Search catalogue. Keyboard tests showed the Blade Runner 2099 synopsis expand to its full height and collapse again. Trailer-host playback and a transient upstream API failure were not induced during this test.
