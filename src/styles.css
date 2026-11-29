@@ -1289,3 +1289,18 @@ h1, h2, h3, .logo, .meta b, .tagline, .footer-brand, .player-title { letter-spac
 @media (prefers-reduced-motion: reduce) {
   .card:hover .card-art::before, .card:focus-within .card-art::before, .nav .logo::before, .nav .logo:hover::before { animation: none; }
 }
+
+/* Restore the original card hover exactly: red ring and the living aura around the poster. No under-glow, no line, no red title. */
+.card-art::before, .card-art::after, .resume-card .resume-art::before, .resume-card .resume-art::after { content: none !important; display: none !important; animation: none !important; }
+.card:not(.resume-card):hover .poster, .card:not(.resume-card):focus-within .poster,
+.resume-card:hover .resume-art, .resume-card:focus-within .resume-art {
+  border-color: #fc1c0488;
+  animation: aura-in .35s var(--ease-glass) both, aura-breathe 3.4s ease-in-out .35s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card:not(.resume-card):hover .poster, .card:not(.resume-card):focus-within .poster,
+  .resume-card:hover .resume-art, .resume-card:focus-within .resume-art {
+    animation: none; box-shadow: 0 0 0 1px #fc1c0480, 0 4px 14px -4px #fc1c0480, 0 0 10px 0 #fc1c0440;
+  }
+}
+.card:hover .meta b, .card:focus-within .meta b { color: inherit; }
