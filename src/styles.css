@@ -920,3 +920,50 @@ html { scrollbar-width: thin; scrollbar-color: #4a1a14 #08080b; }
 @media (prefers-reduced-motion: reduce) {
   .quick-panel input:focus, .quick-panel input:focus-visible, .search-page-form input:focus, .search-page-form input:focus-visible { animation: none; }
 }
+
+/* Under the player: title, rating, meta row and full synopsis on the left; Share, Restart, Details on the right */
+.watch-info { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 22px 40px; margin-top: 28px; }
+.watch-info-main { flex: 1 1 520px; min-width: 0; display: grid; gap: 14px; justify-items: start; }
+.watch-info-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.watch-info-title .rating-link { font-size: 18px; font-weight: 700; }
+.player-title.is-large { font-size: clamp(26px, 3vw, 40px); font-weight: 800; }
+.player-title.is-large img { max-height: 64px; max-width: min(360px, 70vw); }
+.watch-synopsis { margin: 0; max-width: 80ch; color: var(--mut); font-size: 16px; line-height: 1.7; }
+
+/* Phones: the title logo sits beside a short "Back" button on one row */
+.player-back .back-short { display: none; }
+@media (max-width: 700px) {
+  .player-back .back-long { display: none; }
+  .player-back .back-short { display: inline; }
+  .player-bar-left { flex-wrap: nowrap; gap: 12px; width: 100%; }
+  .player-heading { flex: 1; min-width: 0; }
+  .player-bar .player-title:not(.is-large) img { max-height: 40px; max-width: 100%; }
+}
+
+/* Phones: the header is one row (Back, logo, icon buttons) */
+@media (max-width: 700px) {
+  .player-bar { flex-wrap: nowrap; gap: 10px; }
+  .player-bar-left { width: auto; flex: 1 1 auto; }
+  .player-bar .player-actions { flex: none; flex-wrap: nowrap; gap: 8px; }
+  .player-bar .player-actions .btn { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  .player-bar .player-actions .btn-label { display: none; }
+  .player-bar .player-actions .theater-toggle { display: none; }
+}
+
+/* Phones: no theatre mode or YouTube link; the buttons under the synopsis are icons too */
+@media (max-width: 700px) {
+  .player-toolbar .theatre-button, .player-tools .youtube-link { display: none; }
+  .watch-info .player-actions { flex-wrap: nowrap; gap: 8px; }
+  .watch-info .player-actions .btn { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  .watch-info .player-actions .btn-label { display: none; }
+}
+
+/* The active dot stretches into a progress bar: trailer progress while a trailer plays, otherwise the time the title stays up */
+.featured .dots button { transition: width .45s var(--ease-glass); }
+.featured .dots button.on { width: clamp(72px, 12vw, 140px); }
+.featured .dots button.on::before { background: #ffffff42; }
+.dot-fill { position: absolute; left: 0; right: 0; top: 12px; bottom: 12px; border-radius: 99px; background: #ff4d33; transform-origin: left; pointer-events: none; }
+.dot-fill.dwell { animation: dot-dwell linear forwards; }
+.dot-fill.trailer { transition: transform .3s linear; }
+@keyframes dot-dwell { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .dot-fill.dwell { animation: none; transform: scaleX(1); } .featured .dots button { transition: none; } }

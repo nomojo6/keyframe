@@ -44,6 +44,7 @@ export default function TrailerDialog({ video, onClose }: {
     return () => {
       alive = false;
       stop?.();
+      try { player.current?.mute(); created?.pauseVideo(); } catch { /* the player may already be gone */ }
       player.current = null;
       created?.destroy();
     };
