@@ -45,7 +45,7 @@ export default function Title() {
         </div>
       </section>
       <div className="page">
-        {playing && <Player kind={kind} id={d.id} trailer={trailer} entry={{ ...toSaved(d, kind), pct: 0, ...(kind === "tv" ? { season, episode: ep } : {}) }} />}
+        {playing && <Player key={`${kind}:${d.id}:${season}:${ep}`} kind={kind} id={d.id} trailer={trailer} entry={{ ...toSaved(d, kind), pct: 0, ...(kind === "tv" ? { season, episode: ep } : {}) }} />}
         {kind === "tv" && d.seasons && (
           <section>
             <h2>Episodes</h2>

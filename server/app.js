@@ -3,6 +3,7 @@ import express from "express";
 const app = express();
 const KEY = process.env.TMDB_API_KEY || "";
 const PLAYER = process.env.LICENSED_PLAYER_URL_TEMPLATE || "";
+const FRAME_X_TV = process.env.PLAYBACK_PROVIDER === "framextv";
 const TMDB = "https://api.themoviedb.org/3";
 const cache = new Map();
 const TTL = 10 * 60 * 1000;
@@ -27,7 +28,7 @@ async function tmdb(p, params = {}) {
 const wrap = (fn) => (req, res) => fn(req, res).then((d) => res.json(d)).catch((e) => res.status(e.status || 500).json({ error: e.message }));
 const type = (t) => (t === "tv" ? "tv" : "movie");
 
-app.get("/api/config", (_q, res) => res.json({ hasKey: !!KEY, hasPlayer: !!PLAYER }));
+app.get("/api/config", (_q, res) => res.json({ hasKey: !!KEY, hasPlayer: FRAME_X_TV || !!PLAYER }));
 app.get("/api/trending/:type?", wrap((q) => tmdb(`/trending/${q.params.type || "all"}/${q.query.window === "day" ? "day" : "week"}`, { page: q.query.page })));
 app.get("/api/list/:type/:list", wrap((q) => {
   const t = type(q.params.type);
@@ -54,6 +55,22 @@ app.get("/api/title/tv/:id/season/:n", wrap((q) => tmdb(`/tv/${encodeURIComponen
 app.get("/api/person/:id", wrap((q) => tmdb(`/person/${encodeURIComponent(q.params.id)}`, { append_to_response: "combined_credits" })));
 // Only returns a URL when the operator configured a source they are licensed to use.
 app.get("/api/play/:type/:id", (q, res) => {
+  if (FRAME_X_TV) {
+    const { id, type: kind } = q.params;
+    const { season, episode } = q.query;
+    const isPositiveInteger = (value) => typeof value === "string" && /^[1-9][0-9]*$/.test(value);
+    if (!isPositiveInteger(id) || !["movie", "tv"].includes(kind)) {
+      return res.status(400).json({ error: "Invalid title type or TMDB ID" });
+    }
+    if (kind === "tv" && (!isPositiveInteger(season) || !isPositiveInteger(episode))) {
+      return res.status(400).json({ error: "A valid season and episode are required" });
+    }
+    const path = kind === "tv" ? `/embed/${id}/${season}/${episode}` : `/embed/${id}`;
+    const url = new URL(path, "https://framextv.cc");
+    url.searchParams.set("autoplay", "1");
+    url.searchParams.set("muted", "0");
+    return res.json({ url: url.href });
+  }
   if (!PLAYER) return res.json({ url: null });
   res.json({ url: PLAYER.replace("{type}", type(q.params.type)).replace("{id}", encodeURIComponent(q.params.id)) });
 });
