@@ -1241,3 +1241,33 @@ h1, h2, h3, .logo, .meta b, .tagline, .footer-brand, .player-title { letter-spac
 .episode-row:hover .episode-cta .play-symbol, .episode-row:focus-visible .episode-cta .play-symbol, .episode-cta:hover .play-symbol,
 .episode-row:hover .episode-play .play-symbol, .episode-row:focus-visible .episode-play .play-symbol { background: var(--acc) !important; }
 .play-symbol { transition: background .2s var(--ease-glass); }
+
+/* Card hover: a red aura glowing from underneath the poster (no ring); the poster lifts and the title turns red */
+.card-art::after, .resume-card .resume-art::after { display: none; }
+.card-art, .resume-card .resume-art { isolation: isolate; }
+@keyframes under-glow { 0%, 100% { opacity: .85; transform: scaleX(1); } 50% { opacity: 1; transform: scaleX(1.06); } }
+.card-art::before, .resume-card .resume-art::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; left: 7%; right: 7%; bottom: -12px; height: 34px;
+  background: radial-gradient(ellipse at 50% 35%, #fc1c04f2 0%, #fc1c04a6 38%, #fc1c0440 68%, transparent 100%); filter: blur(11px);
+  opacity: 0; transition: opacity .35s var(--ease-glass);
+}
+.card:hover .card-art::before, .card:focus-within .card-art::before, .card:active .card-art::before,
+.resume-card:hover .resume-art::before, .resume-card:focus-within .resume-art::before { opacity: .9; animation: under-glow 3.4s ease-in-out .35s infinite; }
+@media (prefers-reduced-motion: reduce) { .card:hover .card-art::before, .card:focus-within .card-art::before { animation: none; } }
+
+/* Softer, rounder under-glow so it never reads as a line under the poster */
+.card-art::before, .resume-card .resume-art::before {
+  left: 14%; right: 14%; bottom: -26px; height: 56px; filter: blur(18px);
+  background: radial-gradient(ellipse at 50% 25%, #fc1c04cc 0%, #fc1c0480 40%, #fc1c0422 70%, transparent 100%);
+}
+.card-art::after, .resume-card .resume-art::after { display: none !important; content: none; }
+
+/* Logo: the same red glow from underneath, gentle at rest and stronger on hover */
+.nav .logo { position: relative; isolation: isolate; }
+.nav .logo::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; left: 4%; right: 4%; bottom: -14px; height: 30px;
+  background: radial-gradient(ellipse at 50% 25%, #fc1c04cc 0%, #fc1c0480 42%, transparent 100%); filter: blur(12px);
+  opacity: .55; transition: opacity .35s var(--ease-glass);
+}
+.nav .logo:hover::before, .nav .logo:focus-visible::before { opacity: 1; animation: under-glow 3.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .nav .logo:hover::before { animation: none; } }
