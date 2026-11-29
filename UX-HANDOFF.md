@@ -39,3 +39,7 @@ Vercel preview: https://keyframe-o372p6yhr-nomojo6s-projects.vercel.app/. The bu
 ## Playback and progress batch
 
 Vercel preview: https://keyframe-fajmonifl-nomojo6s-projects.vercel.app/. The build passed. Live browser verification confirmed that Fight Club played near the requested 1:32 offset, restart requested 0:00, History recorded a live 1:35 position, and reopening History passed that saved timestamp to frameXTV. The Wire kept separate S1E1 and S1E2 entries, and Next episode did not inherit the prior episode's offset. Progress uses messages from the actual frameXTV iframe and is scoped to that origin and window. Other player providers keep episode-level History unless they supply a supported telemetry integration. Completion is inferred from reaching 98% and was not exercised end-to-end in the browser.
+
+## Up Next batch
+
+Vercel preview: https://keyframe-icece0kd3-nomojo6s-projects.vercel.app/. Vercel build passed. Live browser testing played the last seconds of The Wire S1E2 and checked that Up Next identified S1E3. Cancel dismissed the prompt, enabling autoplay advanced to S1E3 after ten seconds, and Play now advanced with autoplay off. Manual navigation crossed from S1E13 to S2E1 and back. Autoplay is off by default and saved in the browser, and its countdown pauses while the page is hidden. Completion uses the last second of valid frameXTV time telemetry as a signal. Other providers retain manual episode navigation. Unreleased-episode gating and hidden-tab countdown behavior were reviewed in code.

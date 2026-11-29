@@ -31,3 +31,8 @@ export function formatPosition(seconds: number) {
   const tail = String(whole % 60).padStart(2, "0");
   return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${tail}` : `${minutes}:${tail}`;
 }
+
+
+export function reachedPlaybackEnd(sample: NonNullable<ReturnType<typeof playbackSample>>) {
+  return sample.duration >= 30 && sample.duration - sample.seconds <= 1;
+}

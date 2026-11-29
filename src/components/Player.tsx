@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useFetch } from "../lib/useFetch";
-import { formatPosition, frameXtvSource, playbackSample } from "../lib/playback";
+import { formatPosition, frameXtvSource, playbackSample, reachedPlaybackEnd } from "../lib/playback";
 import { Progress, recordProgress } from "../lib/store";
 
-export default function Player({ kind, id, trailer, entry, start = 0 }: {
-  kind: "movie" | "tv"; id: number; trailer?: string; entry: Progress; start?: number;
+export default function Player({ kind, id, trailer, entry, start = 0, onPlaybackEnd, onRestart }: {
+  kind: "movie" | "tv"; id: number; trailer?: string; entry: Progress; start?: number; onPlaybackEnd?: () => void; onRestart?: () => void;
 }) {
   const iframe = useRef<HTMLIFrameElement>(null);
   const entryRef = useRef(entry);
   entryRef.current = entry;
+  const endCallback = useRef(onPlaybackEnd);
+  endCallback.current = onPlaybackEnd;
   const [restart, setRestart] = useState(0);
   const episodePath = kind === "tv" ? `/${entry.season}/${entry.episode}` : "";
   const { data, loading, error, retry } = useFetch<{ url: string | null }>(`/play/${kind}/${id}${episodePath}`);
@@ -27,6 +29,7 @@ export default function Player({ kind, id, trailer, entry, start = 0 }: {
     let pending: ReturnType<typeof playbackSample> = null;
     let persistedAt = 0;
     let persistedPercent = 0;
+    let ended = false;
 
     function persist() {
       if (!pending) return;
@@ -42,6 +45,11 @@ export default function Player({ kind, id, trailer, entry, start = 0 }: {
       if (!sample) return;
       pending = sample;
       if (Date.now() - persistedAt >= 5000 || (sample.pct >= 98 && persistedPercent < 98)) persist();
+      if (!ended && reachedPlaybackEnd(sample)) {
+        ended = true;
+        persist();
+        endCallback.current?.();
+      }
     }
 
     window.addEventListener("message", receive);
@@ -66,7 +74,7 @@ export default function Player({ kind, id, trailer, entry, start = 0 }: {
     {(frameXtv || trailer) && <div className="player-tools">
       {frameXtv && <>
         {offset > 0 && <span className="sub">Resume point {formatPosition(offset)}</span>}
-        <button className="btn ghost" onClick={() => setRestart((current) => current + 1)}>Restart from beginning</button>
+        <button className="btn ghost" onClick={() => { onRestart?.(); setRestart((current) => current + 1); }}>Restart from beginning</button>
       </>}
       {trailer && <a href={`https://www.youtube.com/watch?v=${trailer}`} target="_blank" rel="noopener noreferrer">Watch trailer on YouTube</a>}
     </div>}

@@ -310,3 +310,13 @@ h1, h2, h3, .logo, .meta b {
 .player-tools a { color: var(--acc); }
 .watch-progress { display: block; width: 100%; height: 4px; margin-top: 6px; accent-color: var(--acc); }
 .progress-caption { display: block; color: var(--mut); font-size: 12px; }
+
+#episodes { scroll-margin-top: 100px; }
+.episode-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; }
+.episode-options a { color: var(--acc); }
+.episode-options input { accent-color: var(--acc); }
+.up-next { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 0 0 22px; padding: 16px; border: 1px solid var(--line); background: var(--card); border-radius: var(--r); }
+.up-next > img { width: min(140px, 28vw); aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
+.up-next-content { flex: 1 1 190px; }
+.up-next-content h2, .up-next-content p { margin: 0 0 4px; }
+.up-next progress { width: 100%; height: 5px; accent-color: var(--acc); }

@@ -104,14 +104,14 @@ Sources: [Continue Watching card](https://framextv.cc/assets/ContinueWatchingCar
 | 73 | Playback error offers retry | Added for playback URL request failures |
 | 74 | Playback error offers an exit to details | Already present on title page |
 | 75 | Resume distinguishes continuing from restarting | Pending, requires reliable playback telemetry | | Added a restart control and saved timestamp resume for frameXTV. |
-| 76 | Watch screen offers previous episode | Pending | | Added previous-episode navigation within the selected season. |
-| 77 | Watch screen offers next episode | Pending | | Added next-episode navigation within the selected season. |
+| 76 | Watch screen offers previous episode | Pending | Previous episode now crosses to the last episode of the preceding season. |
+| 77 | Watch screen offers next episode | Pending | Next episode now crosses to the first episode of the following season. |
 | 78 | Watch screen labels the first-episode boundary | Pending |
 | 79 | Watch screen labels the final-episode boundary | Pending |
 | 80 | Watch screen offers a browsable episode selector | Already present below player |
-| 81 | Next episode can be cancelled during countdown | Pending, requires reliable end-of-playback events |
-| 82 | Autoplay can be disabled | Pending for episode transitions |
-| 83 | Up Next allows starting immediately | Pending |
+| 81 | Next episode can be cancelled during countdown | Pending, requires reliable end-of-playback events | | Added a cancellable countdown for supported frameXTV playback. |
+| 82 | Autoplay can be disabled | Pending for episode transitions | | Added a browser-local autoplay setting, off by default. |
+| 83 | Up Next allows starting immediately | Pending | | Added Play now to the Up Next panel. |
 | 84 | Shows keyboard shortcuts in a dismissible dialog | Pending |
 | 85 | TV details mark unreleased episodes | Pending | | Added a date-based availability label and disabled episode selection. |
 | 86 | TV details mark unavailable episodes | Pending |
@@ -259,8 +259,8 @@ Sources: [Watch](https://framextv.cc/assets/WatchPage-C9WDcP4H.js), [Progress](h
 208. The restart action labels its destination time. Added Restart from beginning to the frameXTV player tools.
 209. The episode drawer has a distinct close action. Pending if a drawer is introduced.
 210. The episode chooser identifies what is currently playing. Added the current season and episode near the player.
-211. The next-episode prompt shows countdown progress. Pending with end events.
-212. Autoplay-off prompts explicitly state that playback waits for the user. Pending.
+211. The next-episode prompt shows countdown progress. Added a 10-second progress indicator.
+212. Autoplay-off prompts explicitly state that playback waits for the user. Added an Autoplay is off message with a Play now button.
 213. Keyboard guide states that controls apply to desktop browsers. Pending.
 214. Keyboard guide advertises its own shortcut. Pending.
 215. A missing watch title offers recovery back to details. KeyFrame keeps playback within details.
