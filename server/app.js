@@ -251,7 +251,7 @@ app.get(["/api/share/:kind/:id", "/title/:kind/:id"], async (req, res) => {
       `<meta name="description" content="${esc(blurb)}" />`,
       `<meta property="og:site_name" content="Keyframe" />`,
       `<meta property="og:type" content="${kind === "tv" ? "video.tv_show" : "video.movie"}" />`,
-      `<meta property="og:title" content="${esc(`Watch ${name}${year ? ` (${year})` : ""}`)}" />`,
+      `<meta property="og:title" content="${esc(`Watch ${name} on Keyframe`)}" />`,
       `<meta property="og:description" content="${esc("Watch it on Keyframe, save it to your list and pick up where you left off. Rewind. Pause. Play. Repeat.")}" />`,
       `<meta property="og:url" content="${esc(`${origin}/title/${kind}/${req.params.id}`)}" />`,
       art ? `<meta property="og:image" content="${esc(`${origin}/api/share-image/${kind}/${req.params.id}`)}" />\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />` : "",
