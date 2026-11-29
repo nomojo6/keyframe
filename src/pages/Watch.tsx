@@ -128,15 +128,17 @@ export default function Watch() {
             </div>
           </div>
           <div className="player-actions">
-            <button className="btn ghost" onClick={() => toggleWatchlist(toSaved(d, kind))}>{saved ? "✓ In List" : "Add to List"}</button>
+            <button className="btn ghost" aria-pressed={saved} onClick={() => toggleWatchlist(toSaved(d, kind))}>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h12v16l-6-4-6 4z" /></svg>
+              {saved ? "In List" : "Add to List"}
+            </button>
             <ShareTitle path={detailsPath} title={titleOf(d)} />
-            <button className="btn ghost" aria-pressed={theatre} onClick={() => setTheatre((current) => !current)}>Theater</button>
+            <button className="btn ghost" aria-pressed={theatre} onClick={() => setTheatre((current) => !current)}>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M8 21h8M12 18v3" /></svg>
+              Theater
+            </button>
           </div>
         </header>
-        <div className="watching-strip">
-          <span className="watching-label"><span className="watching-dot" aria-hidden="true" />You’re watching</span>
-          <span className="watching-title">{titleOf(d)}{kind === "tv" ? ` · S${season} E${ep}` : ""}</span>
-        </div>
         <Player key={`${kind}/${d.id}/${season}/${ep}`} kind={kind} id={d.id} trailer={trailer}
           onPlaybackEnd={kind === "tv" ? () => setFinishedEpisode(episodeKey) : undefined}
           onRestart={() => setFinishedEpisode("")}

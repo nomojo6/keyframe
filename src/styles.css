@@ -501,7 +501,7 @@ body:has(.episode-picker[open]) { overflow: hidden; }
 .filters a[aria-current="page"] { background: var(--acc); color: #fff; }
 .filters a span { opacity: .75; font-size: 12px; }
 
-/* Player chrome: top bar (back, logo title, badge, meta, actions), "You're watching" strip, bottom bar */
+/* Player chrome: top bar (back, logo title, badge, meta, actions) and bottom bar */
 .player-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0 14px; }
 .player-bar-left { display: flex; align-items: center; gap: 16px; min-width: 0; flex-wrap: wrap; }
 .player-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
@@ -511,12 +511,8 @@ body:has(.episode-picker[open]) { overflow: hidden; }
 .player-badge { border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
 .player-meta { margin: 0; width: 100%; color: var(--mut); font-size: 13px; }
 .player-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.player-actions .btn { border-radius: 99px; }
+.player-actions .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding-inline: 22px; border-radius: 99px; font-size: 16px; }
 .player-back { white-space: nowrap; }
-.watching-strip { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; background: #000; border: 1px solid var(--line); border-bottom: 0; border-radius: 14px 14px 0 0; }
-.watching-label { display: inline-flex; align-items: center; gap: 8px; color: var(--mut); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.watching-dot { width: 7px; height: 7px; border-radius: 50%; background: #fc1c04; }
-.watching-title { font-weight: 700; font-size: 16px; }
 .player-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 2px 0; flex-wrap: wrap; }
 
 /* Details page: section tabs, season pills, episode rows (matches framextv episode list) */
@@ -575,7 +571,7 @@ a.episode-row:hover .episode-cta { background: #ffffffd8; }
   --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 body { font-family: var(--font-body); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-h1, h2, h3, .logo, .meta b, .wordmark, .tagline, .footer-brand, .player-title, .watching-title { font-family: var(--font-display); letter-spacing: -0.02em; }
+h1, h2, h3, .logo, .meta b, .wordmark, .tagline, .footer-brand, .player-title { font-family: var(--font-display); letter-spacing: -0.02em; }
 h1, .hero h1 { font-weight: 800; }
 h2, h3 { font-weight: 700; }
 .wordmark { font-weight: 700; }
@@ -613,7 +609,6 @@ select, input { border-radius: 99px; background: var(--glass-1); border: 1px sol
 .quick-dialog, .trailer-dialog, .confirm-dialog { background: var(--glass-3); backdrop-filter: var(--blur-3); -webkit-backdrop-filter: var(--blur-3); border: 1px solid var(--line-2); border-radius: 28px; box-shadow: var(--glass-hi), 0 30px 80px #0009; }
 .quick-dialog[open], .trailer-dialog[open], .confirm-dialog[open] { animation: fx-pop .3s var(--ease-glass) both; }
 .quick-dialog::backdrop, .trailer-dialog::backdrop, .confirm-dialog::backdrop { background: #08080bb3; backdrop-filter: blur(6px); }
-.watching-strip { background: var(--glass-3); backdrop-filter: var(--blur-2); box-shadow: var(--glass-hi); }
 
 /* Motion */
 @keyframes fx-page { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -881,10 +876,7 @@ html { scrollbar-width: thin; scrollbar-color: #4a1a14 #08080b; }
 .not-found-mark { display: grid; place-items: center; width: 108px; height: 108px; border-radius: 30px; background: var(--acc); color: #000; box-shadow: var(--glass-hi), 0 24px 60px -20px color-mix(in srgb, var(--acc) 70%, transparent); animation: aura-breathe 3.4s ease-in-out infinite; }
 .not-found .title-actions { justify-content: center; margin-top: 10px; }
 
-/* Player: the live dot is brand red and breathes */
-.watching-dot { background: var(--acc); animation: watching-pulse 2s ease-in-out infinite; }
-@keyframes watching-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 60%, transparent); } 50% { box-shadow: 0 0 0 5px transparent; } }
-@media (prefers-reduced-motion: reduce) { .watching-dot, .not-found-mark { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .not-found-mark { animation: none; } }
 
 /* Trailer pop-up stage: the frame is taller than the visible area and cropped, hiding YouTube's title bar and controls */
 .trailer-controls { display: flex; flex-wrap: wrap; gap: 8px; }
