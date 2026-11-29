@@ -9,15 +9,15 @@ export function progressKey(entry: Pick<Progress, "kind" | "id" | "season" | "ep
   return entry.kind === "tv" ? `tv/${entry.id}/${entry.season ?? 1}/${entry.episode ?? 1}` : `movie/${entry.id}`;
 }
 
+export function watchPath(kind: Kind, id: number, season?: number, episode?: number) {
+  return kind === "tv" && season && episode ? `/watch/tv/${id}/${season}/${episode}` : `/watch/${kind}/${id}`;
+}
+
 export function resumePath(entry: Progress) {
-  const query = new URLSearchParams({ play: "1" });
-  if (entry.kind === "tv" && entry.season && entry.episode) {
-    query.set("season", String(entry.season));
-    query.set("episode", String(entry.episode));
-  }
+  const base = watchPath(entry.kind, entry.id, entry.season, entry.episode);
   const seconds = entry.seconds ?? 0;
-  if (!isComplete(entry) && Number.isFinite(seconds) && seconds >= 1) query.set("start", String(Math.floor(seconds)));
-  return `/title/${entry.kind}/${entry.id}?${query}`;
+  if (!isComplete(entry) && Number.isFinite(seconds) && seconds >= 1) return `${base}?start=${Math.floor(seconds)}`;
+  return base;
 }
 
 function mk<T>(key: string, init: T) {

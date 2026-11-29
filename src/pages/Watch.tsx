@@ -1,0 +1,174 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { img, titleOf, yearOf } from "../lib/api";
+import { useFetch } from "../lib/useFetch";
+import { usePageVisible } from "../lib/usePageVisible";
+import { futureRelease, movieAwaitingRelease, releaseNotice } from "../lib/release";
+import { findTrailer } from "../components/YouTubeHeroTrailer";
+import { VideoSkeleton } from "../components/Skeleton";
+import Player from "../components/Player";
+import PlaybackShortcuts from "../components/PlaybackShortcuts";
+import UpNext from "../components/UpNext";
+import EpisodePicker, { Episode, SeasonData } from "../components/EpisodePicker";
+import ShareTitle from "../components/ShareTitle";
+import type { Detail } from "./Title";
+import { prefs, setAutoplayNext, toSaved, toggleWatchlist, watchlist, watchPath } from "../lib/store";
+
+interface EpisodeChoice { season: number; episode: Episode }
+
+function PlayerTitle({ kind, id, title }: { kind: "movie" | "tv"; id: number; title: string }) {
+  const { data } = useFetch<{ path: string | null }>(`/title-logo/${kind}/${id}`);
+  const [loaded, setLoaded] = useState("");
+  const source = img(data?.path, "w500");
+  const showLogo = !!source && loaded === source;
+  return <span className={`player-title${showLogo ? " has-logo" : ""}`}>
+    <span>{title}</span>
+    {source && <img src={source} alt="" aria-hidden="true" onLoad={() => setLoaded(source)} />}
+  </span>;
+}
+
+export default function Watch() {
+  const { kind: k, id, season: seasonParam, episode: episodeParam } = useParams();
+  const navigate = useNavigate();
+  const kind = k === "tv" ? "tv" : "movie";
+  const valid = (k === "movie" || k === "tv") && !!id && /^[1-9]\d*$/.test(id);
+  const { data: d, error, loading, retry, status } = useFetch<Detail>(valid ? `/title/${kind}/${id}` : null);
+  const [params] = useSearchParams();
+  const season = Math.max(1, Number.parseInt(seasonParam ?? "", 10) || 1);
+  const ep = Math.max(1, Number.parseInt(episodeParam ?? "", 10) || 1);
+  const start = Number(params.get("start"));
+  const [finishedEpisode, setFinishedEpisode] = useState("");
+  const { autoplayNext = false } = prefs.use();
+  const [pickingEpisode, setPickingEpisode] = useState(false);
+  const [theatre, setTheatre] = useState(false);
+  const player = useRef<HTMLDivElement>(null);
+  const pageVisible = usePageVisible();
+  const list = watchlist.use();
+  const eps = useFetch<SeasonData>(valid && kind === "tv" ? `/title/tv/${id}/season/${season}` : null);
+  const episodeItems = eps.data?.episodes ?? [];
+  const selectedIndex = episodeItems.findIndex((episode) => episode.episode_number === ep);
+  const releaseDate = kind === "movie" ? d?.release_date : (episodeItems[selectedIndex]?.air_date || d?.first_air_date);
+  const awaitingRelease = kind === "movie" ? movieAwaitingRelease(releaseDate, d?.status) : futureRelease(releaseDate);
+  const seasons = (d?.seasons ?? []).filter((item) => item.season_number > 0 && item.episode_count > 0)
+    .sort((a, b) => a.season_number - b.season_number);
+  const seasonIndex = seasons.findIndex((item) => item.season_number === season);
+  const previousSeason = selectedIndex === 0 && seasonIndex > 0 ? seasons[seasonIndex - 1].season_number : null;
+  const nextSeason = selectedIndex >= 0 && selectedIndex === episodeItems.length - 1 && seasonIndex >= 0
+    ? seasons[seasonIndex + 1]?.season_number : null;
+  const earlier = useFetch<SeasonData>(previousSeason ? `/title/tv/${id}/season/${previousSeason}` : null);
+  const later = useFetch<SeasonData>(nextSeason ? `/title/tv/${id}/season/${nextSeason}` : null);
+  const episodeKey = `${season}/${ep}`;
+
+  useEffect(() => {
+    if (!d) return;
+    const previous = document.title;
+    document.title = `${kind === "tv" ? `${titleOf(d)} S${season} E${ep}` : titleOf(d)} · Keyframe`;
+    return () => { document.title = previous; };
+  }, [d, kind, season, ep]);
+
+  if (loading || (kind === "tv" && eps.loading && !awaitingRelease)) return <div className="page"><VideoSkeleton label="Loading player" /></div>;
+  if (error || !d) {
+    const missing = !valid || status === 404;
+    return <section className="page empty" aria-labelledby="watch-recovery">
+      <h1 id="watch-recovery">{missing ? "Nothing to play here" : "The player is unavailable"}</h1>
+      <p>{missing ? "This title could not be found in the catalogue." : "The catalogue didn’t respond. Try again."}</p>
+      <div className="title-actions recovery-actions">
+        {!missing && <button className="btn" onClick={retry}>Try again</button>}
+        <Link className="btn ghost" to="/">Home</Link>
+      </div>
+    </section>;
+  }
+
+  const detailsPath = `/title/${kind}/${d.id}`;
+  const saved = list.some((x) => x.id === d.id && x.kind === kind);
+  const videos = d.videos.results.filter((video) => video.site === "YouTube" && /^[\w-]{11}$/.test(video.key));
+  const youtubeHero = findTrailer(d);
+  const mainTrailer = videos.find((video) => video.key === youtubeHero)
+    ?? videos.find((video) => video.type === "Teaser") ?? videos[0];
+  const trailer = mainTrailer?.key;
+  const previousItems = earlier.data?.episodes ?? [];
+  const previous: EpisodeChoice | undefined = selectedIndex > 0
+    ? { season, episode: episodeItems[selectedIndex - 1] }
+    : previousSeason && previousItems.length ? { season: previousSeason, episode: previousItems[previousItems.length - 1] } : undefined;
+  const nextEpisode = selectedIndex >= 0 ? episodeItems[selectedIndex + 1] : undefined;
+  const next: EpisodeChoice | undefined = nextEpisode ? { season, episode: nextEpisode }
+    : nextSeason && later.data?.episodes[0] ? { season: nextSeason, episode: later.data.episodes[0] } : undefined;
+  const canAdvance = next && !futureRelease(next.episode.air_date) ? next : undefined;
+  const canGoBack = previous && !futureRelease(previous.episode.air_date) ? previous : undefined;
+  const resumeStart = Number.isFinite(start) && start > 0 ? start : 0;
+
+  function playEpisode(choice: EpisodeChoice) {
+    setFinishedEpisode("");
+    navigate(watchPath(kind, d!.id, choice.season, choice.episode.episode_number));
+  }
+
+  function fullscreen() {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    else void player.current?.querySelector(".player")?.requestFullscreen?.().catch(() => {});
+  }
+
+  if (awaitingRelease) {
+    return <section className="page empty" aria-labelledby="watch-release">
+      <h1 id="watch-release">{titleOf(d)}</h1>
+      <p className="release-notice">{releaseNotice(releaseDate)}</p>
+      <Link className="btn ghost" to={detailsPath}>Back to details</Link>
+    </section>;
+  }
+
+  return (
+    <div className="page">
+      <div className={`player-anchor${theatre ? " theatre" : ""}`} ref={player}>
+        <header className="player-bar">
+          <div className="player-bar-left">
+            <Link className="btn ghost player-back" to={detailsPath}>← Back to details</Link>
+            <div className="player-heading">
+              <PlayerTitle kind={kind} id={d.id} title={titleOf(d)} />
+              <span className="player-badge">{kind === "tv" ? "Series" : "Film"}</span>
+              <p className="player-meta">{[yearOf(d), d.genres.map((g) => g.name).join(" / ")].filter(Boolean).join(" · ")}</p>
+            </div>
+          </div>
+          <div className="player-actions">
+            <button className="btn ghost" onClick={() => toggleWatchlist(toSaved(d, kind))}>{saved ? "✓ In List" : "Add to List"}</button>
+            <ShareTitle path={detailsPath} title={titleOf(d)} />
+            <button className="btn ghost" aria-pressed={theatre} onClick={() => setTheatre((current) => !current)}>Theater</button>
+          </div>
+        </header>
+        <div className="watching-strip">
+          <span className="watching-label"><span className="watching-dot" aria-hidden="true" />You’re watching</span>
+          <span className="watching-title">{titleOf(d)}{kind === "tv" ? ` · S${season} E${ep}` : ""}</span>
+        </div>
+        <Player key={`${kind}/${d.id}/${season}/${ep}`} kind={kind} id={d.id} trailer={trailer}
+          onPlaybackEnd={kind === "tv" ? () => setFinishedEpisode(episodeKey) : undefined}
+          onRestart={() => setFinishedEpisode("")}
+          start={resumeStart}
+          entry={{ ...toSaved(d, kind), pct: 0, ...(kind === "tv" ? { season, episode: ep } : {}) }} />
+        <div className="player-footer">
+          <span className="sub">{kind === "tv" ? `Season ${season} · Episode ${ep}` : "Feature film"}</span>
+          <div className="player-actions">
+            <button className="btn ghost" onClick={fullscreen}>Fullscreen</button>
+          </div>
+        </div>
+        <PlaybackShortcuts theatre={theatre} onTheatre={() => setTheatre((current) => !current)} onFullscreen={fullscreen}
+          onPrevious={canGoBack ? () => playEpisode(canGoBack) : undefined}
+          onNext={canAdvance ? () => playEpisode(canAdvance) : undefined} />
+        {kind === "tv" && selectedIndex >= 0 && <nav className="episode-nav" aria-label="Episode playback">
+          <button className="btn ghost" disabled={!canGoBack} onClick={() => canGoBack && playEpisode(canGoBack)}>{!previous && !previousSeason ? "First episode" : "Previous episode"}</button>
+          <span>Now playing · S{season} E{ep}</span>
+          <button className="btn ghost" disabled={!canAdvance} onClick={() => canAdvance && playEpisode(canAdvance)}>{!next && !nextSeason ? "Final episode" : "Next episode"}</button>
+        </nav>}
+        {kind === "tv" && <div className="episode-options">
+          <button className="btn ghost" aria-haspopup="dialog" onClick={() => setPickingEpisode(true)}>Browse episodes</button>
+          <Link className="btn ghost" to={detailsPath}>Back to details</Link>
+          <label><input type="checkbox" checked={autoplayNext} onChange={(event) => setAutoplayNext(event.target.checked)} /> Autoplay next episode</label>
+        </div>}
+        {(earlier.error || later.error) && <p className="sub">An adjacent season is unavailable. <button className="btn ghost" onClick={() => { if (earlier.error) earlier.retry(); if (later.error) later.retry(); }}>Try again</button></p>}
+        {kind === "tv" && finishedEpisode === episodeKey && (next && canAdvance
+          ? <UpNext key={episodeKey} title={next.episode.name} season={next.season} episode={next.episode.episode_number}
+            still={next.episode.still_path} autoplay={autoplayNext} visible={pageVisible} onPlay={() => playEpisode(next)} onCancel={() => setFinishedEpisode("")} />
+          : !later.loading && !later.error && <p className="sub" role="status">{next ? "The next episode hasn’t aired yet." : "You’re caught up."}</p>)}
+      </div>
+      {pickingEpisode && <EpisodePicker id={d.id} seasons={seasons} currentSeason={season} currentEpisode={ep}
+        onClose={() => setPickingEpisode(false)} onSelect={(targetSeason, episode) => playEpisode({ season: targetSeason, episode })} />}
+    </div>
+  );
+}

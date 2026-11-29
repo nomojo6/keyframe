@@ -10,6 +10,7 @@ import Reviews from "./pages/Reviews";
 import Anime from "./pages/Anime";
 import Trailers from "./pages/Trailers";
 import Title from "./pages/Title";
+import Watch from "./pages/Watch";
 import Person from "./pages/Person";
 import Library from "./pages/Library";
 import { prefs } from "./lib/store";
@@ -33,7 +34,9 @@ export default function App() {
           <Route path="/trailers" element={<Trailers />} />
           <Route path="/search" element={<Search />} />
           <Route path="/title/:kind/:id/reviews" element={<Reviews />} />
-          <Route path="/title/:kind/:id" element={<Title key={loc.pathname + loc.search} />} />
+          <Route path="/title/:kind/:id" element={<Title key={loc.pathname} />} />
+          <Route path="/watch/:kind/:id" element={<Watch key={loc.pathname + loc.search} />} />
+          <Route path="/watch/:kind/:id/:season/:episode" element={<Watch key={loc.pathname + loc.search} />} />
           <Route path="/person/:id" element={<Person />} />
           <Route path="/library" element={<Library />} />
           <Route path="*" element={<section className="empty"><h1>Page not found</h1><p>Find a title through search or return to the catalogue.</p><Link className="btn" to="/">Back to Home</Link> <Link className="btn ghost" to="/movies">Browse movies</Link> <Link className="btn ghost" to="/search">Search</Link></section>} />
