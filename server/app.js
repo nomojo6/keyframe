@@ -215,14 +215,15 @@ app.get(["/api/share/:kind/:id", "/title/:kind/:id"], async (req, res) => {
     const name = d.title || d.name;
     const year = (d.release_date || d.first_air_date || "").slice(0, 4);
     const heading = `${name}${year ? ` (${year})` : ""} - Keyframe`;
-    const blurb = (d.overview || "Watch on Keyframe.").slice(0, 200);
+    const full = d.overview || "Watch on Keyframe.";
+    const blurb = full.length <= 200 ? full : `${full.slice(0, 200).replace(/\s+\S*$/, "")}…`;
     const art = d.backdrop_path || d.poster_path;
     const tags = [
       `<title>${esc(heading)}</title>`,
       `<meta name="description" content="${esc(blurb)}" />`,
       `<meta property="og:site_name" content="Keyframe" />`,
       `<meta property="og:type" content="${kind === "tv" ? "video.tv_show" : "video.movie"}" />`,
-      `<meta property="og:title" content="${esc(heading)}" />`,
+      `<meta property="og:title" content="${esc(`${name}${year ? ` (${year})` : ""}`)}" />`,
       `<meta property="og:description" content="${esc(blurb)}" />`,
       `<meta property="og:url" content="${esc(`${origin}/title/${kind}/${req.params.id}`)}" />`,
       art ? `<meta property="og:image" content="${esc(`${origin}/img/w780${art}`)}" />` : "",
