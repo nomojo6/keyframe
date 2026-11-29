@@ -9,7 +9,6 @@ const items: { to: string; label: string; end?: boolean; icon: ReactNode }[] = [
   { to: "/movies", label: "Movies", icon: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4" /></> },
   { to: "/tv", label: "TV Shows", icon: <><rect x="2" y="7" width="20" height="13" rx="2" /><path d="m17 2-5 5-5-5" /></> },
   { to: "/anime", label: "Anime", icon: <path d="m12 3 2.2 5.6L20 10l-4.4 3.8L17 20l-5-3.2L7 20l1.4-6.2L4 10l5.8-1.4z" /> },
-  { to: "/trailers", label: "Trailers", icon: <><circle cx="12" cy="12" r="9" /><path d="m10 8.5 6 3.5-6 3.5z" /></> },
   { to: "/library", label: "My Library", icon: <path d="M6 4h12v16l-6-4-6 4z" /> },
 ];
 

@@ -9,7 +9,6 @@ export default function Footer() {
       <Link to="/movies">Movies</Link>
       <Link to="/tv">TV shows</Link>
       <Link to="/anime">Anime</Link>
-        <Link to="/trailers">Trailers</Link>
       <Link to="/search">Search</Link>
       <Link to="/library">Watchlist</Link>
       <Link to="/library?view=history">History</Link>
