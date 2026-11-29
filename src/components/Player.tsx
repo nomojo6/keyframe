@@ -5,8 +5,10 @@ import { useFetch } from "../lib/useFetch";
 import { formatPosition, frameXtvSource, playbackSample, reachedPlaybackEnd } from "../lib/playback";
 import { Progress, recordProgress, setContinueWatching } from "../lib/store";
 
-export default function Player({ kind, id, trailer, entry, start = 0, onPlaybackEnd, onRestart }: {
+export default function Player({ kind, id, trailer, entry, start = 0, onPlaybackEnd, onRestart, restartSignal = 0, externalRestart = false }: {
   kind: "movie" | "tv"; id: number; trailer?: string; entry: Progress; start?: number; onPlaybackEnd?: () => void; onRestart?: () => void;
+  /** Bump this number to restart from the beginning (used when the page owns the Restart button). */
+  restartSignal?: number; externalRestart?: boolean;
 }) {
   const iframe = useRef<HTMLIFrameElement>(null);
   const entryRef = useRef(entry);
@@ -14,6 +16,7 @@ export default function Player({ kind, id, trailer, entry, start = 0, onPlayback
   const endCallback = useRef(onPlaybackEnd);
   endCallback.current = onPlaybackEnd;
   const [restart, setRestart] = useState(0);
+  useEffect(() => { if (restartSignal) setRestart((current) => current + 1); }, [restartSignal]);
   const episodePath = kind === "tv" ? `/${entry.season}/${entry.episode}` : "";
   const { data, loading, error, retry } = useFetch<{ url: string | null }>(`/play/${kind}/${id}${episodePath}`);
   const offset = restart ? 0 : start;
@@ -82,9 +85,9 @@ export default function Player({ kind, id, trailer, entry, start = 0, onPlayback
     {(frameXtv || trailer) && <div className="player-tools">
       {frameXtv && <>
         {offset > 0 && <span className="sub">Resume point {formatPosition(offset)}</span>}
-        <button className="btn ghost" onClick={() => { onRestart?.(); setRestart((current) => current + 1); }}>Restart from beginning</button>
+        {!externalRestart && <button className="btn ghost" onClick={() => { onRestart?.(); setRestart((current) => current + 1); }}>Restart from beginning</button>}
       </>}
-      {trailer && <a href={`https://www.youtube.com/watch?v=${trailer}`} target="_blank" rel="noopener noreferrer">Watch trailer on YouTube</a>}
+      {trailer && <a className="youtube-link" href={`https://www.youtube.com/watch?v=${trailer}`} target="_blank" rel="noopener noreferrer">Watch trailer on YouTube</a>}
     </div>}
   </>;
 }

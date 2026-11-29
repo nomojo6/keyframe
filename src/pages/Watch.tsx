@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { img, titleOf, yearOf } from "../lib/api";
+import { img, titleOf } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import { usePageVisible } from "../lib/usePageVisible";
 import { futureRelease, movieAwaitingRelease, releaseNotice } from "../lib/release";
@@ -11,19 +11,19 @@ import PlaybackShortcuts from "../components/PlaybackShortcuts";
 import UpNext from "../components/UpNext";
 import EpisodePicker, { Episode, SeasonData } from "../components/EpisodePicker";
 import ShareTitle from "../components/ShareTitle";
+import Rating from "../components/Rating";
+import { formatMinutes } from "../lib/details";
 import type { Detail } from "./Title";
+import { useTitleLogo } from "../lib/logos";
 import { prefs, setAutoplayNext, toSaved, toggleWatchlist, watchlist, watchPath } from "../lib/store";
 
 interface EpisodeChoice { season: number; episode: Episode }
 
-function PlayerTitle({ kind, id, title }: { kind: "movie" | "tv"; id: number; title: string }) {
-  const { data } = useFetch<{ path: string | null }>(`/title-logo/${kind}/${id}`);
-  const [loaded, setLoaded] = useState("");
-  const source = img(data?.path, "w500");
-  const showLogo = !!source && loaded === source;
-  return <span className={`player-title${showLogo ? " has-logo" : ""}`}>
+function PlayerTitle({ kind, id, title, large = false }: { kind: "movie" | "tv"; id: number; title: string; large?: boolean }) {
+  const logo = useTitleLogo(kind, id);
+  return <span className={`player-title${logo.showLogo ? " has-logo" : ""}${logo.pending ? " is-pending" : ""}${large ? " is-large" : ""}`}>
     <span>{title}</span>
-    {source && <img src={source} alt="" aria-hidden="true" onLoad={() => setLoaded(source)} />}
+    {logo.source && <img ref={logo.imageRef} src={logo.source} alt="" aria-hidden="true" onLoad={logo.onLoad} onError={logo.onError} />}
   </span>;
 }
 
@@ -41,6 +41,7 @@ export default function Watch() {
   const { autoplayNext = false } = prefs.use();
   const [pickingEpisode, setPickingEpisode] = useState(false);
   const [theatre, setTheatre] = useState(false);
+  const [restartSignal, setRestartSignal] = useState(0);
   const player = useRef<HTMLDivElement>(null);
   const pageVisible = usePageVisible();
   const list = watchlist.use();
@@ -95,7 +96,22 @@ export default function Watch() {
     : nextSeason && later.data?.episodes[0] ? { season: nextSeason, episode: later.data.episodes[0] } : undefined;
   const canAdvance = next && !futureRelease(next.episode.air_date) ? next : undefined;
   const canGoBack = previous && !futureRelease(previous.episode.air_date) ? previous : undefined;
+  const current = selectedIndex >= 0 ? episodeItems[selectedIndex] : undefined;
+  const releaseYear = (kind === "tv" ? current?.air_date || d.first_air_date : d.release_date)?.slice(0, 4);
+  const infoItems = [
+    releaseYear || null,
+    kind === "tv" ? `S${season} · E${ep}${current?.name ? ` · ${current.name}` : ""}` : null,
+    formatMinutes(kind === "tv" ? current?.runtime || d.episode_run_time?.[0] : d.runtime),
+    kind === "movie" ? "Feature Film" : null,
+    d.genres.length ? d.genres.map((genre) => genre.name).join(" · ") : null,
+  ].filter(Boolean);
+  const synopsis = (kind === "tv" && current?.overview) || d.overview;
   const resumeStart = Number.isFinite(start) && start > 0 ? start : 0;
+
+  function restartFromBeginning() {
+    setFinishedEpisode("");
+    setRestartSignal((current) => current + 1);
+  }
 
   function playEpisode(choice: EpisodeChoice) {
     setFinishedEpisode("");
@@ -120,34 +136,49 @@ export default function Watch() {
       <div className={`player-anchor${theatre ? " theatre" : ""}`} ref={player}>
         <header className="player-bar">
           <div className="player-bar-left">
-            <Link className="btn ghost player-back" to={detailsPath}>← Back to details</Link>
+            <Link className="btn ghost player-back" to={detailsPath} aria-label="Back to details">← <span className="back-long">Back to details</span><span className="back-short">Back</span></Link>
             <div className="player-heading">
               <PlayerTitle kind={kind} id={d.id} title={titleOf(d)} />
-              <span className="player-badge">{kind === "tv" ? "Series" : "Film"}</span>
-              <p className="player-meta">{[yearOf(d), d.genres.map((g) => g.name).join(" / ")].filter(Boolean).join(" · ")}</p>
             </div>
           </div>
           <div className="player-actions">
-            <button className="btn ghost" onClick={() => toggleWatchlist(toSaved(d, kind))}>{saved ? "✓ In List" : "Add to List"}</button>
+            <button className="btn ghost" aria-pressed={saved} aria-label={saved ? "In List" : "Add to List"} onClick={() => toggleWatchlist(toSaved(d, kind))}>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h12v16l-6-4-6 4z" /></svg>
+              <span className="btn-label">{saved ? "In List" : "Add to List"}</span>
+            </button>
             <ShareTitle path={detailsPath} title={titleOf(d)} />
-            <button className="btn ghost" aria-pressed={theatre} onClick={() => setTheatre((current) => !current)}>Theater</button>
+            <button className="btn ghost theater-toggle" aria-pressed={theatre} onClick={() => setTheatre((current) => !current)}>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M8 21h8M12 18v3" /></svg>
+              Theater
+            </button>
           </div>
         </header>
-        <div className="watching-strip">
-          <span className="watching-label"><span className="watching-dot" aria-hidden="true" />You’re watching</span>
-          <span className="watching-title">{titleOf(d)}{kind === "tv" ? ` · S${season} E${ep}` : ""}</span>
-        </div>
         <Player key={`${kind}/${d.id}/${season}/${ep}`} kind={kind} id={d.id} trailer={trailer}
           onPlaybackEnd={kind === "tv" ? () => setFinishedEpisode(episodeKey) : undefined}
-          onRestart={() => setFinishedEpisode("")}
+          onRestart={() => setFinishedEpisode("")} restartSignal={restartSignal} externalRestart
           start={resumeStart}
           entry={{ ...toSaved(d, kind), pct: 0, ...(kind === "tv" ? { season, episode: ep } : {}) }} />
-        <div className="player-footer">
-          <span className="sub">{kind === "tv" ? `Season ${season} · Episode ${ep}` : "Feature film"}</span>
-          <div className="player-actions">
-            <button className="btn ghost" onClick={fullscreen}>Fullscreen</button>
+        <section className="watch-info">
+          <div className="watch-info-main">
+            <div className="watch-info-title">
+              <PlayerTitle kind={kind} id={d.id} title={titleOf(d)} large />
+              <Rating title={titleOf(d)} rating={d.vote_average} />
+            </div>
+            <p className="detail-meta">{infoItems.map((item, index) => <span key={index}>{index > 0 && <i className="dot" aria-hidden="true" />}{item}</span>)}</p>
+            {synopsis && <p className="watch-synopsis">{synopsis}</p>}
           </div>
-        </div>
+          <div className="player-actions">
+            <ShareTitle path={detailsPath} title={titleOf(d)} />
+            <button className="btn ghost" aria-label="Restart" onClick={restartFromBeginning}>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>
+              <span className="btn-label">Restart</span>
+            </button>
+            <Link className="btn ghost" to={detailsPath} aria-label="Details">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" /><path d="M12 11v6M12 7.5v.5" /></svg>
+              <span className="btn-label">Details</span>
+            </Link>
+          </div>
+        </section>
         <PlaybackShortcuts theatre={theatre} onTheatre={() => setTheatre((current) => !current)} onFullscreen={fullscreen}
           onPrevious={canGoBack ? () => playEpisode(canGoBack) : undefined}
           onNext={canAdvance ? () => playEpisode(canAdvance) : undefined} />

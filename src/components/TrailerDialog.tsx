@@ -1,6 +1,7 @@
-import { keepCaptionsOff, youtubeEmbed } from "../lib/youtube";
+import { keepCaptionsOff, silenceCaptions, youtubeEmbed } from "../lib/youtube";
 import { useEffect, useId, useRef, useState } from "react";
 import { loadPlayer, Player } from "./YouTubeHeroTrailer";
+import { report } from "../lib/report";
 
 /**
  * Trailer pop-up with Keyframe's own chrome. The YouTube frame is taller than the visible stage and the
@@ -30,22 +31,21 @@ export default function TrailerDialog({ video, onClose }: {
     if (!element) return;
     let alive = true;
     let created: Player | undefined;
-    let stop = keepCaptionsOff(element);
-    const again = () => { stop(); stop = keepCaptionsOff(element); };
-    element.addEventListener("load", again);
+    let stop: (() => void) | undefined;
     loadPlayer().then((api) => {
       if (!alive) return;
       created = new api.Player(element, { events: {
-        onReady: ({ target }) => { player.current = target; target.playVideo(); },
+        onReady: ({ target }) => { player.current = target; target.playVideo(); stop = keepCaptionsOff(target); },
+        onApiChange: ({ target }) => silenceCaptions(target),
         onStateChange: ({ data }) => setState(data),
-        onError: () => setApiFailed(true),
+        onError: ({ data }) => { report("trailer-dialog-error", { videoId: video.key, code: data }); setApiFailed(true); },
         onAutoplayBlocked: () => setState(-1),
       } });
     }).catch(() => setApiFailed(true));
     return () => {
       alive = false;
-      element.removeEventListener("load", again);
-      stop();
+      stop?.();
+      try { player.current?.mute(); created?.pauseVideo(); } catch { /* the player may already be gone */ }
       player.current = null;
       created?.destroy();
     };

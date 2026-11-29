@@ -1,14 +1,9 @@
-import { useState } from "react";
-import { img } from "../lib/api";
-import { useFetch } from "../lib/useFetch";
+import { useTitleLogo } from "../lib/logos";
 
 export default function HeroHeading({ kind, id, title }: { kind: "movie" | "tv"; id: number; title: string }) {
-  const { data } = useFetch<{ path: string | null }>(`/title-logo/${kind}/${id}`);
-  const [loaded, setLoaded] = useState("");
-  const source = img(data?.path, "w500");
-  const showLogo = !!source && loaded === source;
-  return <h1 className={`hero-heading${showLogo ? " has-logo" : ""}`}>
+  const logo = useTitleLogo(kind, id);
+  return <h1 className={`hero-heading${logo.showLogo ? " has-logo" : ""}${logo.pending ? " is-pending" : ""}`}>
     <span>{title}</span>
-    {source && <img src={source} alt="" aria-hidden="true" onLoad={() => setLoaded(source)} />}
+    {logo.source && <img ref={logo.imageRef} src={logo.source} alt="" aria-hidden="true" onLoad={logo.onLoad} onError={logo.onError} />}
   </h1>;
 }

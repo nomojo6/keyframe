@@ -1,4 +1,5 @@
 import { HeroSkeleton, LoadingState, Skeleton } from "../components/Skeleton";
+import { useHideNav } from "../lib/useHideNav";
 import Rating from "../components/Rating";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -15,8 +16,11 @@ import { formatPosition } from "../lib/playback";
 import ShareTitle from "../components/ShareTitle";
 import { SoundIcon } from "../components/Hero";
 import NewTag from "../components/NewTag";
-import TitleDetails, { TitleCast } from "../components/TitleDetails";
+import TitleDetails, { TitleCast, TitleVideos } from "../components/TitleDetails";
 import TitleReviews from "../components/TitleReviews";
+import { usePhone } from "../lib/useMediaQuery";
+import { useInView } from "../lib/useInView";
+import { loadLogo } from "../lib/logos";
 import { SeasonData, SeasonSummary } from "../components/EpisodePicker";
 import HeroTrailer from "../components/HeroTrailer";
 import YouTubeHeroTrailer, { findTrailer } from "../components/YouTubeHeroTrailer";
@@ -51,10 +55,15 @@ export default function Title() {
   const [activeTrailer, setActiveTrailer] = useState<{ key: string; name: string } | null>(null);
   const [trailerPaused] = useState(prefersQuietPreviews);
   const [trailerSound, setTrailerSound] = useState(false);
+  const phone = usePhone();
+  useEffect(() => { if (valid && id) void loadLogo(kind, Number(id)); }, [valid, kind, id]);
+  const [heroRef, heroInView] = useInView<HTMLElement>();
+  useEffect(() => { if (!heroInView) setTrailerSound(false); }, [heroInView]);
   const [trailerPlaying, setTrailerPlaying] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const detailsRef = useRef<HTMLDivElement>(null);
-  const collapsed = trailerPlaying && !detailsOpen;
+  const idle = useHideNav(trailerPlaying);
+  const collapsed = trailerPlaying && (idle === null ? !detailsOpen : idle);
   useEffect(() => { if (!trailerPlaying) setDetailsOpen(false); }, [trailerPlaying]);
   useEffect(() => { if (detailsRef.current) detailsRef.current.inert = collapsed; }, [collapsed]);
   const pageVisible = usePageVisible();
@@ -94,16 +103,12 @@ export default function Title() {
   const tabs = [
     kind === "tv" && !!seasons.length && { id: "episodes", label: "Episodes" },
     (!!d.similar.results.length || !!d.recommendations.results.length) && { id: "more", label: "More like this" },
-    !!d.credits.cast.length && { id: "cast", label: "Cast" },
-    { id: "reviews", label: "Reviews" },
     { id: "details", label: "Details" },
   ].filter((item): item is { id: string; label: string } => !!item);
   const activeTab = tabs.find((item) => item.id === tab)?.id ?? tabs[0]?.id;
   const videos = d.videos.results.filter((video) => video.site === "YouTube" && /^[\w-]{11}$/.test(video.key));
   const youtubeHero = findTrailer(d);
-  const mainTrailer = videos.find((video) => video.key === youtubeHero)
-    ?? videos.find((video) => video.type === "Teaser") ?? videos[0];
-  const heroEnabled = !activeTrailer && !trailerPaused && pageVisible;
+  const heroEnabled = !activeTrailer && !trailerPaused && pageVisible && !phone && heroInView;
   const recent = historyEntries.find((item) => item.id === d.id && item.kind === kind);
   const resume = recent && !isComplete(recent) && (recent.seconds || recent.episode) ? recent : null;
   const rt = d.runtime || d.episode_run_time?.[0];
@@ -125,8 +130,8 @@ export default function Title() {
 
   return (
     <>
-      <section className="hero detail" id="title-details">
-        <button type="button" className="trailer-tap" hidden={!trailerPlaying} aria-expanded={!collapsed}
+      <section className="hero detail" id="title-details" ref={heroRef}>
+        <button type="button" className="trailer-tap" hidden={!trailerPlaying || idle !== null} aria-expanded={!collapsed}
           aria-label={collapsed ? "Show title details" : "Hide title details"} onClick={() => setDetailsOpen((open) => !open)} />
         <div className="detail-copy">
           <HeroHeading kind={kind} id={d.id} title={titleOf(d)} />
@@ -149,12 +154,8 @@ export default function Title() {
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{saved ? <path d="m5 12 5 5 9-10" /> : <path d="M12 5v14M5 12h14" />}</svg>
               My List
             </button>
-            {mainTrailer && <button className="btn ghost" onClick={() => openTrailer(mainTrailer)}>
-              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="6" width="14" height="12" rx="2.5" /><path d="m16 10 6-3v10l-6-3z" /></svg>
-              {mainTrailer.type === "Teaser" ? "Teaser" : "Trailer"}
-            </button>}
             <ShareTitle path={`/title/${kind}/${d.id}`} title={titleOf(d)} iconOnly />
-            {(heroTrailer?.url || youtubeHero) && <>
+            {(heroTrailer?.url || youtubeHero) && !phone && <>
               {!trailerPaused && <button type="button" className="sound-toggle" onClick={() => setTrailerSound((current) => !current)}
                 aria-label={trailerSound ? "Mute trailer" : "Unmute trailer"} title={trailerSound ? "Mute trailer" : "Unmute trailer"}><SoundIcon on={trailerSound} /></button>}
             </>}
@@ -205,8 +206,8 @@ export default function Title() {
                   <span className="episode-chip">E{e.episode_number}</span>
                 </span>
                 <span className="episode-info">
-                  <b>{e.episode_number}. {e.name}</b>
-                  <small><NewTag date={e.air_date} />{future ? "Not released yet · " : ""}{e.air_date}{e.vote_average ? ` · ★ ${e.vote_average.toFixed(1)}` : ""}{e.runtime ? ` · ${e.runtime}m` : ""}</small>
+                  <span className="episode-heading"><b>{e.episode_number}. {e.name}</b><NewTag date={e.air_date} className="ep-new-title" /></span>
+                  <small><NewTag date={e.air_date} className="ep-new-meta" />{future ? "Not released yet · " : ""}{e.air_date}{e.vote_average ? ` · ★ ${e.vote_average.toFixed(1)}` : ""}{e.runtime ? ` · ${e.runtime}m` : ""}</small>
                   {e.overview && <span className="episode-overview">{e.overview}</span>}
                 </span>
                 {!future && <span className="episode-cta"><span className="play-symbol" aria-hidden="true" />Play</span>}
@@ -221,9 +222,12 @@ export default function Title() {
           <Rail title="Recommended" items={d.recommendations.results} kind={kind} />
           <Rail title="More like this" items={d.similar.results} kind={kind} />
         </div>}
-        {activeTab === "cast" && <TitleCast d={d} />}
-        {activeTab === "reviews" && <TitleReviews kind={kind} id={d.id} />}
-        {activeTab === "details" && <TitleDetails d={d} kind={kind} videos={videos} onTrailer={openTrailer} />}
+        {activeTab === "details" && <div className="details-stack" role="tabpanel" aria-labelledby="tab-details">
+          <TitleDetails d={d} kind={kind} />
+          {!!d.credits.cast.length && <TitleCast d={d} />}
+          <TitleReviews kind={kind} id={d.id} />
+          {!phone && <TitleVideos videos={videos} onTrailer={openTrailer} />}
+        </div>}
       </div>
     </>
   );

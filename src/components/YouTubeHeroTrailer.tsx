@@ -1,4 +1,5 @@
-import { keepCaptionsOff, youtubeEmbed } from "../lib/youtube";
+import { keepCaptionsOff, silenceCaptions, youtubeEmbed } from "../lib/youtube";
+import { report } from "../lib/report";
 import { useEffect, useRef, useState } from "react";
 
 export interface TitleVideos {
@@ -18,7 +19,10 @@ export interface Player {
   isMuted(): boolean;
   playVideo(): void;
   pauseVideo(): void;
+  stopVideo?(): void;
+  unloadModule?(module: string): void;
   getCurrentTime(): number;
+  getDuration?(): number;
   destroy(): void;
 }
 
@@ -26,8 +30,9 @@ interface YouTubeAPI {
   Player: new (iframe: HTMLIFrameElement, options: { events: {
     onReady: (event: { target: Player }) => void;
     onStateChange: (event: { data: number; target: Player }) => void;
-    onError: () => void;
+    onError: (event: { data?: number }) => void;
     onAutoplayBlocked: () => void;
+    onApiChange?: (event: { target: Player }) => void;
   } }) => Player;
 }
 
@@ -71,7 +76,11 @@ export function loadPlayer() {
   return loading;
 }
 
-export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, muted = true }: { videoId: string; onComplete?: () => void; onPlaying?: (playing: boolean) => void; muted?: boolean }) {
+export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, onProgress, onFail, muted = true }: { videoId: string; onComplete?: () => void; onPlaying?: (playing: boolean) => void; onProgress?: (fraction: number) => void; onFail?: () => void; muted?: boolean }) {
+  const progressCallback = useRef(onProgress);
+  progressCallback.current = onProgress;
+  const failCallback = useRef(onFail);
+  failCallback.current = onFail;
   const readyPlayer = useRef<Player | null>(null);
   const revealed = useRef(false);
   const muteSetting = useRef(muted);
@@ -96,6 +105,12 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, mut
     let watchdog: number | undefined;
     let revealTimer: number | undefined;
     let stopCaptions: (() => void) | undefined;
+    let progressTimer: number | undefined;
+    /** Silence and stop the video before its frame is removed, so no audio can outlive the page. */
+    function quiet() {
+      try { player?.mute(); player?.stopVideo?.(); } catch { /* the player may already be gone */ }
+    }
+    window.addEventListener("pagehide", quiet);
 
     function hide() {
       window.clearInterval(revealTimer);
@@ -104,20 +119,25 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, mut
       setVisible(false);
     }
 
-    function finish() {
+    /** Only a trailer that really ended completes; a failure (blocked autoplay, error, timeout) just goes quiet. */
+    function finish(ended = false) {
       if (!active) return;
       active = false;
       clearTimeout(watchdog);
       stopCaptions?.();
+      window.clearInterval(progressTimer);
       hide();
       readyPlayer.current = null;
+      quiet();
       player?.destroy();
       container?.replaceChildren();
-      onComplete?.();
+      if (ended) onComplete?.();
+      else failCallback.current?.();
     }
+    const failed = (reason = "unknown") => { report("trailer-failed", { videoId, reason }); finish(false); };
 
     const delay = window.setTimeout(() => {
-      watchdog = window.setTimeout(finish, 10000);
+      watchdog = window.setTimeout(() => failed("no-start"), 10000);
       loadPlayer().then((api) => {
         if (!active) return;
         const iframe = document.createElement("iframe");
@@ -132,17 +152,25 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, mut
         iframe.allow = "autoplay; encrypted-media";
         iframe.referrerPolicy = "strict-origin-when-cross-origin";
         container.append(iframe);
-        stopCaptions = keepCaptionsOff(iframe);
         player = new api.Player(iframe, { events: {
           onReady: ({ target }) => {
             if (!active) return;
             readyPlayer.current = target;
             target.mute();
             target.playVideo();
+            stopCaptions?.();
+            stopCaptions = keepCaptionsOff(target);
           },
+          onApiChange: ({ target }) => silenceCaptions(target),
           onStateChange: ({ data, target }) => {
             if (!active) return;
-            if (data === 1) { stopCaptions?.(); stopCaptions = keepCaptionsOff(iframe); }
+            window.clearInterval(progressTimer);
+            if (data === 1) {
+              progressTimer = window.setInterval(() => {
+                const total = target.getDuration?.() ?? 0;
+                if (total > 0) progressCallback.current?.(Math.min(1, target.getCurrentTime() / total));
+              }, 250);
+            }
             if (data === 1 && !revealed.current) {
               clearTimeout(watchdog);
               window.clearInterval(revealTimer);
@@ -155,29 +183,31 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, mut
                 if (!muteSetting.current) target.unMute();
                 setVisible(true);
               }, 200);
-              watchdog = window.setTimeout(finish, 15000);
+              watchdog = window.setTimeout(() => failed("stalled"), 15000);
             }
             if (data === 2 || data === 3) {
               hide();
               clearTimeout(watchdog);
-              watchdog = window.setTimeout(finish, 15000);
+              watchdog = window.setTimeout(() => failed("stalled"), 15000);
             }
-            if (data === 0) finish();
+            if (data === 0) finish(true);
           },
-          onError: finish,
-          onAutoplayBlocked: finish,
+          onError: (event: { data?: number }) => failed(`player-error-${event?.data ?? "?"}`),
+          onAutoplayBlocked: () => failed("autoplay-blocked"),
         } });
-      }).catch(finish);
+      }).catch(() => failed("api-load"));
     }, startDelay);
 
     return () => {
       clearTimeout(delay);
       clearTimeout(watchdog);
       window.clearInterval(revealTimer);
+      window.clearInterval(progressTimer);
       stopCaptions?.();
+      window.removeEventListener("pagehide", quiet);
       revealed.current = false;
       readyPlayer.current = null;
-      if (active) player?.destroy();
+      if (active) { quiet(); player?.destroy(); }
       active = false;
       container.replaceChildren();
     };

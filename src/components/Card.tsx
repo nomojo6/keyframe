@@ -59,8 +59,8 @@ export default function Card({ item, kind, to, progress, onDismiss }: { item: It
         </Link>
         <div className="card-badges">
           <Rating className="score" title={titleOf(item)} rating={item.vote_average} />
-          <NewTag date={item.release_date || item.first_air_date} />
         </div>
+        <NewTag className="poster-new" date={item.release_date || item.first_air_date} />
         <button className={`save ${saved ? "on" : ""}`} onClick={() => toggleWatchlist(toSaved(item, k))} aria-label={`Save ${titleOf(item)} to watchlist`} aria-pressed={saved}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
             <path d="M6 4h12v16l-6-4-6 4z" strokeLinejoin="round" />

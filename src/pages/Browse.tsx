@@ -15,9 +15,20 @@ const sorts = [
   ["vote_count.desc", "Most voted"],
 ];
 const descriptions: Record<CatalogueKind, string> = {
-  movie: "Browse popular, top-rated and upcoming movies from TMDB.",
-  tv: "Browse popular, top-rated and currently airing TV shows from TMDB.",
+  movie: "Browse popular, top-rated and upcoming movies.",
+  tv: "Browse popular, top-rated and currently airing TV shows.",
 };
+const chipPaths: Record<string, string> = {
+  discover: "M12 3l2.2 5.6L20 10l-4.4 3.8L17 20l-5-3.2L7 20l1.4-6.2L4 10l5.8-1.4z",
+  popular: "M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z",
+  top_rated: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
+  now_playing: "M8 5l11 7-11 7z",
+  upcoming: "M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z",
+  series: "M4 7h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM8 3l4 4 4-4",
+};
+export const ChipIcon = ({ name }: { name: string }) => name === "on_the_air" || name === "airing_today"
+  ? <span className="live-dot" aria-hidden="true" />
+  : <svg className="chip-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={chipPaths[name] ?? chipPaths.discover} /></svg>;
 const years = Array.from({ length: 27 }, (_, index) => new Date().getFullYear() + 1 - index);
 
 function CatalogueResults({ apiPath, criteria, kind, label, page, pathTo }: {
@@ -85,8 +96,8 @@ export default function Browse({ kind }: { kind: CatalogueKind }) {
       <h1>{title}</h1>
       <p className="sub">{descriptions[kind]}</p>
       <div className="filters" role="group" aria-label={`${label} collections`}>
-        <button className={!collection ? "on" : ""} aria-pressed={!collection} onClick={() => set("collection", "")}>Discover</button>
-        {Object.entries(collections).map(([key, name]) => <button key={key} className={key === collection ? "on" : ""} aria-pressed={key === collection} onClick={() => set("collection", key)}>{name}</button>)}
+        <button className={!collection ? "on" : ""} aria-pressed={!collection} onClick={() => set("collection", "")}><ChipIcon name="discover" />Discover</button>
+        {Object.entries(collections).map(([key, name]) => <button key={key} className={key === collection ? "on" : ""} aria-pressed={key === collection} onClick={() => set("collection", key)}><ChipIcon name={key} />{name}</button>)}
       </div>
     </div>
     {!filtered && Object.entries(collections).map(([key, name]) => (

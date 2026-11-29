@@ -1,6 +1,31 @@
 import express from "express";
+import { MARK_SVG, WORDMARK_PNG } from "./brand.js";
 
 const app = express();
+app.set("trust proxy", 1);
+
+// Best-effort per-IP rate limiting (per server instance; on serverless each warm instance counts separately).
+function limit(max, windowMs = 60_000) {
+  const hits = new Map();
+  return (req, res, next) => {
+    const now = Date.now();
+    const key = req.ip || "unknown";
+    const entry = hits.get(key);
+    if (!entry || now - entry.start > windowMs) hits.set(key, { start: now, n: 1 });
+    else if (++entry.n > max) {
+      res.set("Retry-After", String(Math.ceil((entry.start + windowMs - now) / 1000)));
+      return res.status(429).json({ error: "Too many requests" });
+    }
+    if (hits.size > 5000) for (const [k, v] of hits) if (now - v.start > windowMs) hits.delete(k);
+    next();
+  };
+}
+app.use("/api", limit(240));
+app.post("/api/report", limit(20), express.json({ type: () => true, limit: "4kb" }), (req, res) => {
+  const { kind, detail, page, w } = req.body || {};
+  console.error("[client-report]", JSON.stringify({ kind: String(kind).slice(0, 40), detail, page: String(page).slice(0, 120), w, ua: String(req.get("user-agent") || "").slice(0, 160) }).slice(0, 900));
+  res.status(204).end();
+});
 const KEY = process.env.TMDB_API_KEY || "";
 const PLAYER = process.env.LICENSED_PLAYER_URL_TEMPLATE || "";
 const heroTrailers = new Map();
@@ -42,21 +67,49 @@ app.get("/api/hero-trailer/:kind/:id", (req, res) => {
   const { kind, id } = req.params;
   res.json({ url: heroTrailers.get(`${kind}/${id}`) ?? null });
 });
+// undefined means "could not find out"; null means "this title has no logo".
+async function logoPath(kind, id) {
+  try {
+    const images = await tmdb(`/${kind}/${id}/images`, { include_image_language: "en,null" });
+    const logos = images.logos ?? [];
+    const logo = logos.find((image) => image.iso_639_1 === "en") ?? logos.find((image) => !image.iso_639_1);
+    return logo?.file_path ?? null;
+  } catch {
+    return undefined;
+  }
+}
+// Attach each featured title's logo to the list so the hero can draw it without a second round trip.
+async function withLogos(data, kindOf, limit = 6) {
+  const featured = (data.results ?? []).filter((item) => item.backdrop_path && kindOf(item)).slice(0, limit);
+  await Promise.all(featured.map(async (item) => {
+    const logo = await logoPath(kindOf(item), item.id);
+    if (logo !== undefined) item.logo_path = logo;
+  }));
+  return data;
+}
 app.get("/api/title-logo/:kind/:id", wrap(async (req) => {
   const { kind, id } = req.params;
   if (!/^(movie|tv)$/.test(kind) || !/^[1-9]\d*$/.test(id)) {
     throw Object.assign(new Error("Invalid title"), { status: 400 });
   }
-  const images = await tmdb(`/${kind}/${id}/images`, { include_image_language: "en,null" });
-  const logos = images.logos ?? [];
-  const logo = logos.find((image) => image.iso_639_1 === "en") ?? logos.find((image) => !image.iso_639_1);
-  return { path: logo?.file_path ?? null };
+  const path = await logoPath(kind, id);
+  if (path === undefined) throw Object.assign(new Error("Logo lookup unavailable"), { status: 502 });
+  return { path };
 }));
-app.get("/api/trending/:type?", wrap((q) => tmdb(`/trending/${q.params.type || "all"}/${q.query.window === "day" ? "day" : "week"}`, { page: q.query.page })));
+app.get("/api/trending/:type?", wrap(async (q) => {
+  const fixed = q.params.type === "tv" ? "tv" : q.params.type === "movie" ? "movie" : null;
+  const data = await tmdb(`/trending/${q.params.type || "all"}/${q.query.window === "day" ? "day" : "week"}`, { page: q.query.page });
+  return withLogos(data, (item) => fixed ?? (item.media_type === "tv" || item.media_type === "movie" ? item.media_type : null));
+}));
 app.get("/api/list/:type/:list", wrap((q) => {
   const t = type(q.params.type);
   const allowed = t === "tv" ? ["popular", "top_rated", "on_the_air", "airing_today"] : ["popular", "top_rated", "now_playing", "upcoming"];
   if (!allowed.includes(q.params.list)) throw Object.assign(new Error("bad list"), { status: 400 });
+  if (t === "movie" && q.params.list === "upcoming") {
+    // TMDB's own "upcoming" list includes titles that are already out, so list only films releasing after today.
+    const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+    return tmdb("/discover/movie", { page: q.query.page, sort_by: "popularity.desc", include_adult: false, "primary_release_date.gte": tomorrow, with_release_type: "2|3" });
+  }
   return tmdb(`/${t}/${q.params.list}`, { page: q.query.page });
 }));
 app.get("/api/genres/:type", wrap((q) => tmdb(`/genre/${type(q.params.type)}/list`)));
@@ -80,7 +133,7 @@ app.get("/api/anime/:type", wrap(async (req) => {
     filters[`${date}.lte`] = `${requestedYear}-${last}`;
   }
   const data = await tmdb(`/discover/${kind}`, filters);
-  return { ...data, results: data.results.map((item) => ({ ...item, media_type: kind })) };
+  return withLogos({ ...data, results: data.results.map((item) => ({ ...item, media_type: kind })) }, () => kind);
 }));
 app.get("/api/discover/:type", wrap((q) => {
   const { genre, sort, year, page, minRating } = q.query;
@@ -142,6 +195,79 @@ app.get("/api/play/:type/:id/:season?/:episode?", (q, res) => {
     : "https://framextv.cc/embed/{id}?autoplay=1&muted=1");
   res.json({ url: template.replaceAll("{type}", kind).replaceAll("{id}", id)
     .replaceAll("{season}", season || "").replaceAll("{episode}", episode || "") });
+});
+
+// Title pages: serve the app shell with this title's own link-preview tags (title, blurb, backdrop).
+// 1200x630 link-preview image: darkened backdrop with the title logo over it (plain backdrop if no logo).
+const TMDB_IMG = "https://image.tmdb.org/t/p";
+async function fetchImage(path, size) {
+  const r = await fetch(`${TMDB_IMG}/${size}${path}`);
+  if (!r.ok) throw new Error(`image ${r.status}`);
+  return Buffer.from(await r.arrayBuffer());
+}
+app.get("/api/share-image/:kind/:id", async (req, res) => {
+  try {
+    const { default: sharp } = await import("sharp");
+    if (!/^[1-9]\d*$/.test(req.params.id)) throw Object.assign(new Error("bad id"), { status: 400 });
+    const kind = type(req.params.kind);
+    const d = await tmdb(`/${kind}/${req.params.id}`);
+    const base = d.backdrop_path || d.poster_path;
+    if (!base) throw Object.assign(new Error("no artwork"), { status: 404 });
+    const logo = await logoPath(kind, req.params.id);
+    const layers = [{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#08080b" stop-opacity="0"/><stop offset="1" stop-color="#08080b" stop-opacity=".92"/></linearGradient></defs><rect width="1200" height="630" fill="url(#g)"/></svg>`) }];
+    // Brand lockup (mark + wordmark), bottom right, over the bottom shade.
+    const mark = await sharp(MARK_SVG).resize(42, 42).png().toBuffer();
+    const word = await sharp(WORDMARK_PNG).resize({ height: 36 }).png().toBuffer();
+    const wordWidth = (await sharp(word).metadata()).width || 120;
+    const rightEdge = 1200 - 40;
+    layers.push({ input: word, left: rightEdge - wordWidth, top: 630 - 44 - 36 });
+    layers.push({ input: mark, left: rightEdge - wordWidth - 16 - 42, top: 630 - 44 - 36 / 2 - 21 });
+    if (logo) {
+      const mark = await sharp(await fetchImage(logo, "w500")).resize({ width: 520, height: 190, fit: "inside" }).png().toBuffer();
+      const { height } = await sharp(mark).metadata();
+      layers.push({ input: mark, left: 56, top: 630 - 56 - (height || 190) });
+    }
+    const out = await sharp(await fetchImage(base, "w1280")).resize(1200, 630, { fit: "cover", position: "attention" }).composite(layers).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+    res.set("Cache-Control", "public, s-maxage=86400, stale-while-revalidate=604800").type("jpeg").send(out);
+  } catch (error) {
+    res.status(error.status || 502).type("text/plain").send("Preview image unavailable");
+  }
+});
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+app.get(["/api/share/:kind/:id", "/title/:kind/:id"], async (req, res) => {
+  const origin = process.env.INDEX_ORIGIN || `${req.get("x-forwarded-proto") || req.protocol}://${req.get("host")}`;
+  let html;
+  try {
+    const shell = await fetch(`${origin}/index.html`);
+    if (!shell.ok) throw new Error(`shell ${shell.status}`);
+    html = await shell.text();
+  } catch (error) {
+    return res.status(502).type("text/plain").send(`Keyframe is temporarily unavailable (${error.message}).`);
+  }
+  try {
+    const kind = type(req.params.kind);
+    if (!/^[1-9]\d*$/.test(req.params.id)) throw new Error("bad id");
+    const d = await tmdb(`/${kind}/${req.params.id}`);
+    const name = d.title || d.name;
+    const year = (d.release_date || d.first_air_date || "").slice(0, 4);
+    const heading = `${name}${year ? ` (${year})` : ""} - Keyframe`;
+    const full = d.overview || "Watch on Keyframe.";
+    const blurb = full.length <= 200 ? full : `${full.slice(0, 200).replace(/\s+\S*$/, "")}…`;
+    const art = d.backdrop_path || d.poster_path;
+    const tags = [
+      `<title>${esc(heading)}</title>`,
+      `<meta name="description" content="${esc(blurb)}" />`,
+      `<meta property="og:site_name" content="Keyframe" />`,
+      `<meta property="og:type" content="${kind === "tv" ? "video.tv_show" : "video.movie"}" />`,
+      `<meta property="og:title" content="${esc(`Watch ${name} on Keyframe`)}" />`,
+      `<meta property="og:description" content="${esc("Watch it on Keyframe with no ads or popups. Save it to your list and pick up where you left off.")}" />`,
+      `<meta property="og:url" content="${esc(`${origin}/title/${kind}/${req.params.id}`)}" />`,
+      art ? `<meta property="og:image" content="${esc(`${origin}/api/share-image/${kind}/${req.params.id}`)}" />\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />` : "",
+      `<meta name="twitter:card" content="${art ? "summary_large_image" : "summary"}" />`,
+    ].join("\n    ");
+    html = html.replace(/<title>[\s\S]*?<\/title>/, "").replace(/<meta name="description"[^>]*>/, "").replace("</head>", `    ${tags}\n  </head>`);
+  } catch { /* fall back to the plain shell: the page still works, it just shares generically */ }
+  res.set("Cache-Control", "public, s-maxage=600, stale-while-revalidate=86400").type("html").send(html);
 });
 
 export default app;

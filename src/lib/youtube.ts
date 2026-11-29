@@ -6,20 +6,26 @@ export function youtubeEmbed(videoId: string, options?: Record<string, string>) 
   return `${ORIGIN}/embed/${encodeURIComponent(videoId)}?${query}`;
 }
 
+interface CaptionControls { unloadModule?: (module: string) => void }
+
+/** Turn captions off through the player's own API. Safe to call any time; it never throws. */
+export function silenceCaptions(player: CaptionControls) {
+  for (const module of ["captions", "cc"]) {
+    try { player.unloadModule?.(module); } catch { /* the player may not be ready for it yet */ }
+  }
+}
+
 /**
- * Keep telling a YouTube embed (loaded with enablejsapi=1) to leave captions off while it starts up.
- * YouTube can turn captions on by itself from the viewer's own YouTube settings, so the commands are
- * repeated every 400ms for a few seconds rather than sent once. Returns a function that stops them.
+ * YouTube can switch captions on by itself from the viewer's own YouTube settings, so ask for them off
+ * a few times as the player starts up (only after it reports ready, and only through its API).
+ * Returns a function that stops the retries.
  */
-export function keepCaptionsOff(frame: HTMLIFrameElement, seconds = 12) {
-  const commands = [
-    { event: "command", func: "unloadModule", args: ["captions"] },
-    { event: "command", func: "unloadModule", args: ["cc"] },
-    { event: "command", func: "setOption", args: ["captions", "track", {}] },
-  ].map((command) => JSON.stringify(command));
-  const send = () => { for (const command of commands) frame.contentWindow?.postMessage(command, ORIGIN); };
-  send();
-  const timer = window.setInterval(send, 400);
-  const stop = window.setTimeout(() => window.clearInterval(timer), seconds * 1000);
-  return () => { window.clearInterval(timer); window.clearTimeout(stop); };
+export function keepCaptionsOff(player: CaptionControls, attempts = 8) {
+  silenceCaptions(player);
+  let count = 0;
+  const timer = window.setInterval(() => {
+    silenceCaptions(player);
+    if (++count >= attempts) window.clearInterval(timer);
+  }, 700);
+  return () => window.clearInterval(timer);
 }

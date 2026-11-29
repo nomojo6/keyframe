@@ -9,9 +9,12 @@ export default function Footer() {
       <Link to="/movies">Movies</Link>
       <Link to="/tv">TV shows</Link>
       <Link to="/anime">Anime</Link>
-      <Link to="/search">Search</Link>
       <Link to="/library">Watchlist</Link>
       <Link to="/library?view=history">History</Link>
     </nav>
+    <p className="footer-legal">
+      <span>This product uses the TMDB API but is not endorsed or certified by <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer">TMDB</a>.</span>
+      <span><Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link></span>
+    </p>
   </footer>;
 }
