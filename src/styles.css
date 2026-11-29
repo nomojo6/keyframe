@@ -589,3 +589,92 @@ a.episode-row:hover .episode-cta { background: #ffffffd8; }
   .episode-play { width: 36px; height: 36px; }
   .episode-info b { font-size: 16px; }
 }
+
+/* ==========================================================================
+   Identity layer: type, tokens, glass surfaces, buttons, cards, dialogs, motion.
+   Derived from the partner design system (see docs/design-system.md).
+   ========================================================================== */
+:root {
+  --bg: #08080b; --fg: #f6f5f3; --mut: #aaa8b2; --card: #121218; --surface: #101015;
+  --line: #ffffff14; --line-2: #ffffff26;
+  --glass-1: #ffffff12; --glass-2: #10101675; --glass-3: #0f0f15d1; --glass-hi: inset 0 1px 0 #ffffff1c;
+  --blur-1: blur(14px) saturate(150%); --blur-2: blur(24px) saturate(170%); --blur-3: blur(40px) saturate(160%);
+  --ease-glass: cubic-bezier(.25, 1, .5, 1);
+  --r: 16px; --nav-h: 4.5rem; --dock-h: 4.5rem;
+  --font-display: "Bricolage Grotesque", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+:root[data-theme=light] {
+  --surface: #fff; --line: #14141c14; --line-2: #14141c26;
+  --glass-1: #14141c0a; --glass-2: #ffffffb8; --glass-3: #fffffff0; --glass-hi: inset 0 1px 0 #ffffffcc;
+}
+body { font-family: var(--font-body); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+h1, h2, h3, .logo, .meta b, .wordmark, .tagline, .footer-brand, .player-title, .watching-title { font-family: var(--font-display); letter-spacing: -0.02em; }
+h1, .hero h1 { font-weight: 800; }
+h2, h3 { font-weight: 700; }
+.wordmark { font-weight: 700; }
+::selection { background: color-mix(in srgb, var(--acc) 35%, transparent); }
+:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--acc); }
+
+/* Glass navigation */
+.nav { background: var(--glass-2); backdrop-filter: var(--blur-2); -webkit-backdrop-filter: var(--blur-2); border-bottom: 1px solid var(--line); box-shadow: var(--glass-hi); min-height: var(--nav-h); }
+.main-nav a svg { display: none; }
+.main-nav a { font-weight: 600; }
+.dock { display: none; }
+
+/* Buttons: white primary, glass secondary */
+.btn { font-weight: 700; transition: background .2s var(--ease-glass), transform .2s var(--ease-glass), border-color .2s var(--ease-glass); }
+.btn:active { transform: scale(.97); }
+:root:root .btn.play, .btn:not(.ghost):not(.play) { background: #fff; color: #0a0a0c; border: 1px solid transparent; box-shadow: 0 10px 30px -12px #0009; }
+:root:root .btn.play:hover, :root:root .btn.play:focus-visible, .btn:not(.ghost):not(.play):hover { background: #e6e6eb; border-color: transparent; box-shadow: 0 10px 30px -12px #0009; }
+.btn.play .play-symbol { background: #0a0a0c; }
+:root[data-theme=light] .btn.play, :root[data-theme=light] .btn:not(.ghost):not(.play) { background: #14141c; color: #fff; }
+:root[data-theme=light] .btn.play .play-symbol { background: #fff; }
+.btn.ghost { background: var(--glass-1); backdrop-filter: var(--blur-1); -webkit-backdrop-filter: var(--blur-1); border: 1px solid var(--line); box-shadow: var(--glass-hi); color: var(--fg); }
+.btn.ghost:hover { background: #ffffff21; }
+.featured .btn.ghost, .featured-actions .hero-details { background: var(--glass-1); border: 1px solid var(--line); box-shadow: var(--glass-hi); }
+
+/* Pills and tabs: glass chips, white when selected */
+.filters button, .filters a, .chips a, .chips button, .season-pills button { background: var(--glass-1); backdrop-filter: var(--blur-1); -webkit-backdrop-filter: var(--blur-1); border: 1px solid var(--line); box-shadow: var(--glass-hi); transition: background .2s var(--ease-glass), color .2s var(--ease-glass); }
+.filters button:hover, .filters a:hover, .chips a:hover, .chips button:hover, .season-pills button:hover { background: #ffffff21; }
+:root:root .filters .on, .filters a[aria-current="page"], .season-pills button[aria-pressed="true"] { background: #fff; color: #0a0a0c; border-color: #fff; }
+:root[data-theme=light] .filters .on, :root[data-theme=light] .filters a[aria-current="page"], :root[data-theme=light] .season-pills button[aria-pressed="true"] { background: #14141c; color: #fff; border-color: #14141c; }
+select, input { border-radius: 99px; background: var(--glass-1); border: 1px solid var(--line); }
+
+/* Cards: rounded posters with a hairline edge and soft depth */
+.poster { border: 1px solid #ffffff17; border-radius: var(--r); box-shadow: 0 24px 50px -22px #000c; transition: transform .35s var(--ease-glass), box-shadow .35s var(--ease-glass); }
+.card:hover .poster, .trailer-tile:hover .poster { transform: translateY(-4px); box-shadow: 0 30px 60px -20px #000e; }
+.resume-art, .episode-thumb { border: 1px solid #ffffff17; box-shadow: 0 24px 50px -22px #000c; }
+
+/* Dialogs and sheets: strong glass */
+.quick-dialog, .trailer-dialog, .confirm-dialog { background: var(--glass-3); backdrop-filter: var(--blur-3); -webkit-backdrop-filter: var(--blur-3); border: 1px solid var(--line-2); border-radius: 28px; box-shadow: var(--glass-hi), 0 30px 80px #0009; }
+.quick-dialog[open], .trailer-dialog[open], .confirm-dialog[open] { animation: fx-pop .3s var(--ease-glass) both; }
+.quick-dialog::backdrop, .trailer-dialog::backdrop, .confirm-dialog::backdrop { background: #08080bb3; backdrop-filter: blur(6px); }
+.watching-strip { background: var(--glass-3); backdrop-filter: var(--blur-2); box-shadow: var(--glass-hi); }
+
+/* Motion */
+@keyframes fx-page { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fx-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fx-pop { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes fx-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fx-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.sk, .placeholder { background: linear-gradient(100deg, #ffffff0a 30%, #ffffff17 50%, #ffffff0a 70%) 0 0 / 200% 100%; animation: fx-shimmer 1.6s linear infinite; }
+main#main-content > * { animation: fx-page .4s var(--ease-glass) both; }
+.featured-copy { animation: fx-rise .7s var(--ease-glass) both; }
+@media (prefers-reduced-motion: reduce) {
+  main#main-content > *, .featured-copy, .sk, .placeholder { animation: none; }
+  .poster, .btn { transition: none; }
+  .card:hover .poster, .trailer-tile:hover .poster { transform: none; }
+}
+
+/* Phones: navigation moves to a floating glass dock */
+@media (max-width: 700px) {
+  .nav .main-nav { display: none; }
+  .nav { flex-wrap: nowrap; padding: 10px var(--gutter); }
+  .dock { display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; height: var(--dock-h); padding: 6px; gap: 2px; align-items: stretch; border-radius: 26px; background: var(--glass-3); backdrop-filter: var(--blur-3); -webkit-backdrop-filter: var(--blur-3); border: 1px solid var(--line-2); box-shadow: var(--glass-hi), 0 18px 50px #0009; }
+  .dock a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 20px; color: var(--mut); font-size: 10.5px; font-weight: 700; letter-spacing: 0; transition: background .2s var(--ease-glass), color .2s var(--ease-glass); }
+  .dock a svg { display: block; width: 22px; height: 22px; }
+  .dock a span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .dock a.active { color: var(--fg); background: var(--glass-1); box-shadow: var(--glass-hi); }
+  body { padding-bottom: calc(var(--dock-h) + 28px + env(safe-area-inset-bottom, 0px)); }
+}
