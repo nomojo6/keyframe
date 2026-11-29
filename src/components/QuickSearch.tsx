@@ -72,9 +72,8 @@ export default function QuickSearch() {
   }
 
   return <>
-    <button type="button" className="quick-trigger" onClick={show} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /></svg>
-      <span>Search titles</span><kbd>{navigator.platform.includes("Mac") ? "⌘" : "Ctrl"} K</kbd>
+    <button type="button" className="quick-trigger" onClick={show} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" aria-label="Search titles" title="Search (Ctrl or ⌘ + K)">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2" /><path d="m15.4 15.4 5 5" /></svg>
     </button>
     <dialog ref={dialog} className="quick-dialog" aria-label="Search Keyframe" onClose={() => setOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="quick-panel" onKeyDown={(event) => {

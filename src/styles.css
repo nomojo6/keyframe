@@ -1071,7 +1071,6 @@ html[data-nav-hidden="true"] .nav { opacity: 0; pointer-events: none; }
 .legal h2 { margin-top: 28px; font-size: 18px; }
 .legal p { color: var(--mut); line-height: 1.65; }
 .legal a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 700px) { .site-footer { padding-bottom: calc(var(--dock-h, 76px) + 36px); } }
 
 /* Details tab: About (synopsis + facts), then Cast, then Reviews */
 .details-stack { display: grid; gap: 56px; }
@@ -1119,7 +1118,7 @@ html[data-nav-hidden="true"] .nav { opacity: 0; pointer-events: none; }
 
 /* Header without the surrounding bubble: links sit directly on the page over a soft top fade */
 .nav { background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.nav::before { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -12px calc(50% - 50vw) -34px; background: linear-gradient(to bottom, #08080bf5 0%, #08080bf2 62%, transparent 100%); }
+.nav::before { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -12px calc(50% - 50vw) -34px; background: linear-gradient(to bottom, #08080b 0%, #08080b 60%, transparent 100%); }
 
 /* No bubbles: navigation, chips, filters and season pickers are flat text; the selected one is marked by an underline */
 .nav .main-nav a.active, .nav .nav-library.active, .browse.is-open .browse-trigger { background: none; border-color: transparent; box-shadow: none; }
@@ -1141,7 +1140,26 @@ html[data-nav-hidden="true"] .nav { opacity: 0; pointer-events: none; }
 }
 @media (max-width: 700px) {
   .filters > button, .filters > a, .season-pills > button { flex: none; justify-content: flex-start; text-align: left; }
-  .dock::before { inset: -64px calc(50% - 50vw) calc(-10px - env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, #08080bf7 0%, #08080bf5 68%, transparent 100%); }
+  .dock::before { inset: -64px calc(50% - 50vw) calc(-10px - env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, #08080b 0%, #08080b 66%, transparent 100%); }
 }
 .catalogue-page .filters > button:not(.on), .anime-catalogue .filters > button:not(.on) { height: auto; padding: 8px 2px; }
 .catalogue-page .filters > button, .anime-catalogue .filters > button { height: auto; padding: 8px 2px; font-size: 14px; font-weight: 600; }
+
+/* Search is just a thick magnifying-glass icon */
+.nav .quick-trigger { min-width: 0; width: 44px; height: 44px; padding: 0; justify-content: center; margin-left: 0; color: var(--fg); }
+.nav .quick-trigger:hover { color: var(--acc); }
+.nav .quick-trigger svg { width: 24px; height: 24px; }
+
+/* Compact footer */
+.site-footer { gap: 8px 24px; padding-top: 18px; padding-bottom: 18px; margin-top: 20px; }
+.footer-brand .brand-lockup { gap: 9px; }
+.footer-brand .brand-lockup > svg { height: 20px; width: auto; }
+.footer-brand .wordmark img { height: 18px; }
+.site-footer nav a { font-size: 14px; }
+.footer-legal { margin-top: 2px; padding-top: 12px; font-size: 12px; }
+@media (max-width: 700px) {
+  .site-footer { padding-top: 16px; padding-bottom: 6px; margin-top: 12px; gap: 6px 16px; }
+  .site-footer .tagline { display: none; }
+  .site-footer nav { gap: 6px 16px; }
+  .footer-legal { gap: 4px 16px; padding-top: 10px; font-size: 11.5px; }
+}
