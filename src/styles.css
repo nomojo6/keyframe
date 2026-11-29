@@ -384,3 +384,17 @@ body:has(.trailer-dialog[open]) { overflow: hidden; }
 .shortcut-list > div { display: grid; grid-template-columns: 32px 1fr; align-items: center; margin-bottom: 10px; }
 .shortcut-list dd { margin: 0; }
 .shortcut-list kbd { display: inline-block; border: 1px solid var(--line); border-radius: 4px; min-width: 23px; padding: 2px 4px; text-align: center; }
+
+.poster-loading { position: absolute; inset: 0; width: 100%; }
+.poster-fade { opacity: 0; transition: opacity 230ms ease; }
+.poster-fade.ready { opacity: 1; }
+.resume-overlay { position: absolute; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--acc); border-radius: 50%; background: #080809e0; opacity: 0; }
+.card:hover .resume-overlay, .card:focus-within .resume-overlay { opacity: 1; }
+.featured-skeleton { position: absolute; inset: 0; background: linear-gradient(110deg, #0a0a0a 25%, #232023 50%, #0a0a0a 75%); background-size: 200% 100%; animation: sh 1.5s infinite; }
+.featured-art img:not(.art-ready) { opacity: 0; animation: none; }
+.detail-art { position: absolute; inset: 0; z-index: -3; overflow: hidden; pointer-events: none; }
+.detail-art img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+@media (prefers-reduced-motion: reduce) {
+  .featured-skeleton { animation: none; }
+  .poster-fade { transition: none; }
+}

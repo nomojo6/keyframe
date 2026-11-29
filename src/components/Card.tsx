@@ -7,13 +7,21 @@ import { Progress, toSaved, toggleWatchlist, watchlist } from "../lib/store";
 
 export default function Card({ item, kind, to, progress, onDismiss }: { item: Item; kind?: "movie" | "tv"; to?: string; progress?: Progress; onDismiss?: () => void }) {
   const list = watchlist.use();
+  const [loadedImage, setLoadedImage] = useState("");
   const [failedImage, setFailedImage] = useState("");
   const source = img(item.media_type === "person" ? item.profile_path : item.poster_path);
   const showImage = source && source !== failedImage;
+  const label = titleOf(item);
+  const poster = showImage ? <>
+    {loadedImage !== source && <span className="poster-loading sk" aria-hidden="true" />}
+    <img className={loadedImage === source ? "poster-fade ready" : "poster-fade"}
+      loading="lazy" decoding="async" src={source} alt=""
+      onLoad={() => setLoadedImage(source)} onError={() => setFailedImage(source)} />
+  </> : <span aria-hidden="true">{label}</span>;
   if (item.media_type === "person") {
     return (
       <Link className="card" to={`/person/${item.id}`}>
-        <div className="poster">{showImage ? <img loading="lazy" decoding="async" src={source} alt="" onError={() => setFailedImage(source)} /> : <span>{item.name}</span>}</div>
+        <div className="poster">{poster}</div>
         <div className="meta"><b>{item.name}</b><small>{item.known_for_department}</small></div>
       </Link>
     );
@@ -24,7 +32,8 @@ export default function Card({ item, kind, to, progress, onDismiss }: { item: It
     <div className="card">
       <Link to={to ?? `/title/${k}/${item.id}`}>
         <div className="poster">
-          {showImage ? <img loading="lazy" decoding="async" src={source} alt="" onError={() => setFailedImage(source)} /> : <span aria-hidden="true">{titleOf(item)}</span>}
+          {poster}
+          {progress && <span className="resume-overlay" aria-hidden="true"><span className="play-symbol" /></span>}
         </div>
         <div className="meta"><b>{titleOf(item)}</b><small>{[yearOf(item), progress?.season && progress.episode ? `S${progress.season}E${progress.episode}` : k === "tv" ? "TV" : "Movie"].filter(Boolean).join(" · ")}</small>{progress && <WatchProgress entry={progress} />}</div>
       </Link>

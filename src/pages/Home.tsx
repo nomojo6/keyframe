@@ -24,12 +24,20 @@ function Hero({ items }: { items: Item[] }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(prefersQuietPreviews);
   const [sound, setSound] = useState(false);
+  const [loadedArt, setLoadedArt] = useState("");
   const pageVisible = usePageVisible();
   const [hovering, setHovering] = useState(false);
   const [focused, setFocused] = useState(false);
   const [advancePending, setAdvancePending] = useState(false);
   const active = items.length ? i % items.length : 0;
   const it = items[active];
+  const upcomingArt = items.length > 1 ? img(items[(active + 1) % items.length].backdrop_path, "w1280") : "";
+  useEffect(() => {
+    if (!upcomingArt || !pageVisible || prefersQuietPreviews()) return;
+    const image = new Image();
+    image.fetchPriority = "low";
+    image.src = upcomingArt;
+  }, [upcomingArt, pageVisible]);
   const requestAdvance = useCallback(() => setAdvancePending(true), []);
   useEffect(() => {
     if (!advancePending || hovering || focused || paused || !pageVisible || items.length < 2) return;
@@ -43,6 +51,7 @@ function Hero({ items }: { items: Item[] }) {
     setI(index);
   }
   if (!it) return null;
+  const artwork = img(it.backdrop_path, "w1280");
   const titlePath = `/title/${kindOf(it)}/${it.id}`;
   return (
     <section className="hero featured" aria-label="Featured titles"
@@ -51,7 +60,9 @@ function Hero({ items }: { items: Item[] }) {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}>
       <div className="featured-art" key={titlePath} aria-hidden="true">
-        <img src={img(it.backdrop_path, "w1280")} alt="" fetchPriority={active === 0 ? "high" : "auto"} />
+        {loadedArt !== artwork && <div className="featured-skeleton" />}
+        <img className={loadedArt === artwork ? "art-ready" : ""} src={artwork} alt=""
+          fetchPriority={active === 0 ? "high" : "auto"} onLoad={() => setLoadedArt(artwork)} />
         <FeaturedTrailer item={it} enabled={!paused && pageVisible} muted={!sound} onComplete={items.length > 1 ? requestAdvance : undefined} />
       </div>
       <div className="featured-copy" key={titlePath}>

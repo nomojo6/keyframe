@@ -103,6 +103,8 @@ export default function Title() {
   const director = d.credits.crew.find((c) => c.job === "Director")?.name;
   const rt = d.runtime || d.episode_run_time?.[0];
   const runtime = rt && (rt >= 60 ? `${Math.floor(rt / 60)}h${rt % 60 ? ` ${rt % 60}m` : ""}` : `${rt}m`);
+  const backdrop = img(d.backdrop_path, "w1280");
+  const poster = img(d.poster_path, "w500");
   const original = d.original_title || d.original_name;
   const previousItems = earlier.data?.episodes ?? [];
   const previous: EpisodeChoice | undefined = selectedIndex > 0
@@ -115,7 +117,7 @@ export default function Title() {
   const canGoBack = previous && !futureRelease(previous.episode.air_date);
   function fullscreen() {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-    else void player.current?.querySelector(".player")?.requestFullscreen().catch(() => {});
+    else void player.current?.querySelector(".player")?.requestFullscreen?.().catch(() => {});
   }
   const episodeKey = `${season}/${ep}`;
 
@@ -134,7 +136,7 @@ export default function Title() {
   }
   return (
     <>
-      <section className="hero detail" style={{ backgroundImage: `url(${img(d.backdrop_path, "w1280") || img(d.poster_path, "w500")})` }}>
+      <section className="hero detail">
         <div>
           <HeroHeading kind={kind} id={d.id} title={titleOf(d)} />
           {original && original !== titleOf(d) && <p className="sub">{original}</p>}
@@ -157,6 +159,10 @@ export default function Title() {
           </div>
           {!playing && !!resume?.duration && <div className="title-progress"><WatchProgress entry={resume} /></div>}
         </div>
+        {(backdrop || poster) && <picture className="detail-art" aria-hidden="true">
+          {poster && backdrop && <source media="(max-width: 540px)" srcSet={poster} />}
+          <img src={backdrop || poster} alt="" fetchPriority="high" />
+        </picture>}
         {heroEnabled && (heroTrailer?.url
           ? <HeroTrailer src={heroTrailer.url} muted={!trailerSound} enabled />
           : youtubeHero && <YouTubeHeroTrailer videoId={youtubeHero} muted={!trailerSound} />)}
