@@ -53,6 +53,24 @@ app.get("/api/title-logo/:kind/:id", wrap(async (req) => {
   return { path: logo?.file_path ?? null };
 }));
 app.get("/api/trending/:type?", wrap((q) => tmdb(`/trending/${q.params.type || "all"}/${q.query.window === "day" ? "day" : "week"}`, { page: q.query.page })));
+app.get("/api/trailer-feed", wrap(async () => {
+  const trending = await tmdb("/trending/all/week");
+  const candidates = trending.results.filter((item) => !item.adult && (item.media_type === "movie" || item.media_type === "tv")).slice(0, 8);
+  const items = await Promise.allSettled(candidates.map(async (item) => {
+    const response = await tmdb(`/${item.media_type}/${item.id}/videos`);
+    const videos = response.results.filter((video) => video.site === "YouTube" && /^[\w-]{11}$/.test(video.key));
+    const trailer = videos.find((video) => video.type === "Trailer" && video.official)
+      ?? videos.find((video) => video.type === "Trailer")
+      ?? videos.find((video) => video.type === "Teaser" && video.official);
+    if (!trailer) return null;
+    return { ...item, video: { key: trailer.key, name: trailer.name } };
+  }));
+  const ready = items.flatMap((item) => item.status === "fulfilled" && item.value ? [item.value] : []);
+  if (items.length && items.every((item) => item.status === "rejected")) {
+    throw Object.assign(new Error("Trailer lookup unavailable"), { status: 502 });
+  }
+  return { items: ready };
+}));
 app.get("/api/list/:type/:list", wrap((q) => {
   const t = type(q.params.type);
   const allowed = t === "tv" ? ["popular", "top_rated", "on_the_air", "airing_today"] : ["popular", "top_rated", "now_playing", "upcoming"];

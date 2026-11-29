@@ -6,6 +6,7 @@ export default function Footer() {
     <nav aria-label="Footer navigation">
       <Link to="/movies">Movies</Link>
       <Link to="/tv">TV shows</Link>
+      <Link to="/trailers">Trailers</Link>
       <Link to="/search">Search</Link>
       <Link to="/library">Watchlist</Link>
       <Link to="/library?view=history">History</Link>
