@@ -104,9 +104,8 @@ export default function Title() {
   const runtime = rt && (rt >= 60 ? `${Math.floor(rt / 60)}h${rt % 60 ? ` ${rt % 60}m` : ""}` : `${rt}m`);
   const backdrop = img(d.backdrop_path, "w1280");
   const poster = img(d.poster_path, "w500");
-  const original = d.original_title || d.original_name;
   const metaItems = [
-    <Rating key="rating" title={titleOf(d)} rating={d.vote_average} />,
+    d.vote_average && d.vote_average > 0 ? <Rating key="rating" title={titleOf(d)} rating={d.vote_average} /> : null,
     yearOf(d) || null,
     kind === "tv" ? "Series" : "Movie",
     kind === "tv" ? (d.number_of_seasons ? `${d.number_of_seasons} ${d.number_of_seasons === 1 ? "season" : "seasons"}` : null) : runtime || null,
@@ -122,10 +121,7 @@ export default function Title() {
     <>
       <section className="hero detail" id="title-details">
         <div className="detail-copy">
-          <span className="detail-badge">{kind === "tv" ? "Series" : "Film"}</span>
           <HeroHeading kind={kind} id={d.id} title={titleOf(d)} />
-          {original && original !== titleOf(d) && <p className="sub">{original}</p>}
-          {d.tagline && <p className="detail-tagline">{d.tagline}</p>}
           <p className="detail-meta">{metaItems.map((item, index) => <span key={index}>{index > 0 && <i className="dot" aria-hidden="true" />}{item}</span>)}</p>
           <p className="chips">{d.genres.map((g) => <Link key={g.id} to={`/${kind === "tv" ? "tv" : "movies"}?genre=${g.id}`}>{g.name}</Link>)}</p>
           {d.overview && <Synopsis text={d.overview} />}

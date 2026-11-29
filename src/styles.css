@@ -716,8 +716,6 @@ main#main-content > :first-child:not(.hero) { padding-top: calc(var(--nav-h) + 3
 /* Details page: the hero fills the first screen so the trailer reads as the whole page, with the tab bar peeking in below */
 .hero.detail { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; min-height: calc(100svh - 64px); padding: calc(var(--nav-h) + 40px) var(--gutter) clamp(48px, 9vh, 96px); }
 .hero.detail > div.detail-copy:first-child { max-width: 780px; display: grid; gap: clamp(10px, 2.2vh, 22px); justify-items: start; }
-.detail-badge { display: inline-flex; padding: 7px 16px; border-radius: 99px; border: 1px solid var(--line-2); background: var(--glass-1); backdrop-filter: var(--blur-1); -webkit-backdrop-filter: var(--blur-1); box-shadow: var(--glass-hi); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-.detail-tagline { margin: 0; font-family: var(--font-display); font-style: italic; font-size: 16px; color: var(--mut); }
 .detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; font-size: 15px; font-weight: 500; }
 .detail-meta > span { display: inline-flex; align-items: center; gap: 14px; }
 .detail-meta .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--mut); }
@@ -899,3 +897,6 @@ html { scrollbar-width: thin; scrollbar-color: #4a1a14 #08080b; }
 .cover-play .play-symbol { background: #fff; width: 20px; height: 23px; margin-left: 5px; }
 .trailer-cover:hover .cover-play { background: #ffffff55; transform: scale(1.05); }
 .trailer-stage:fullscreen { border-radius: 0; }
+
+/* "Scheduled for" notice sits on its own line with the buttons beneath it */
+.hero.detail .title-actions .release-notice { flex-basis: 100%; }
