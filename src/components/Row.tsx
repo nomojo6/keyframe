@@ -1,25 +1,42 @@
-import { useRef } from "react";
+import { LoadingState, PosterSkeletons } from "./Skeleton";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Item, Page } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
+import type { Progress } from "../lib/store";
 import Card from "./Card";
 
-export function Rail({ title, items, kind }: { title: string; items: Item[]; kind?: "movie" | "tv" }) {
+export function Rail({ title, items, kind, linkTo, more, progress, onDismiss }: { more?: string; progress?: Progress[]; onDismiss?: (index: number) => void; title: string; items: Item[]; kind?: "movie" | "tv"; linkTo?: (item: Item, index: number) => string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  useEffect(() => {
+    const rail = ref.current;
+    if (!rail) return;
+    function update() {
+      if (!rail) return;
+      setEdges({ left: rail.scrollLeft > 1, right: rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 1 });
+    }
+    update();
+    const resize = new ResizeObserver(update);
+    resize.observe(rail);
+    rail.addEventListener("scroll", update, { passive: true });
+    return () => { resize.disconnect(); rail.removeEventListener("scroll", update); };
+  }, [items.length]);
   if (!items.length) return null;
-  const by = (d: number) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.85, behavior: "smooth" });
+  const by = (d: number) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.85, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   return (
     <section className="row">
-      <h2>{title}</h2>
-      <button className="arrow l" onClick={() => by(-1)} aria-label="Scroll left">‹</button>
-      <div className="rail" ref={ref}>{items.map((i) => <Card key={`${i.media_type}${i.id}`} item={i} kind={kind} />)}</div>
-      <button className="arrow r" onClick={() => by(1)} aria-label="Scroll right">›</button>
+      <div className="rail-heading"><h2>{title}</h2>{more && <Link to={more} aria-label={`See all: ${title}`}>See all <span aria-hidden="true">›</span></Link>}</div>
+      {edges.left && <button className="arrow l" onClick={() => by(-1)} aria-label={`Scroll ${title} left`}>‹</button>}
+      <div className="rail" ref={ref}>{items.map((i, index) => <Card key={`${i.media_type}${i.id}`} item={i} kind={kind} to={linkTo?.(i, index)} progress={progress?.[index]} onDismiss={onDismiss ? () => onDismiss(index) : undefined} />)}</div>
+      {edges.right && <button className="arrow r" onClick={() => by(1)} aria-label={`Scroll ${title} right`}>›</button>}
     </section>
   );
 }
 
-export default function Row({ title, path, kind }: { title: string; path: string; kind?: "movie" | "tv" }) {
-  const { data, error, loading } = useFetch<Page>(path);
-  if (loading) return <section className="row"><h2>{title}</h2><div className="rail">{Array.from({ length: 8 }, (_, i) => <div key={i} className="card sk" />)}</div></section>;
-  if (error) return <section className="row"><h2>{title}</h2><p className="empty">{error}</p></section>;
-  return <Rail title={title} items={data?.results ?? []} kind={kind} />;
+export default function Row({ title, path, kind, more }: { more?: string; title: string; path: string; kind?: "movie" | "tv" }) {
+  const { data, error, loading, retry } = useFetch<Page>(path);
+  if (loading) return <section className="row"><h2>{title}</h2><LoadingState label={`Loading ${title}`}><PosterSkeletons layout="rail" /></LoadingState></section>;
+  if (error) return <section className="row"><h2>{title}</h2><p className="empty">This collection is temporarily unavailable. <button className="btn ghost" onClick={retry}>Try again</button></p></section>;
+  return <Rail title={title} items={data?.results ?? []} kind={kind} more={more} />;
 }

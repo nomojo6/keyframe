@@ -1,24 +1,28 @@
-import { FormEvent, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
+import QuickSearch from "./QuickSearch";
 import { prefs, setTheme } from "../lib/store";
 
 export default function Navbar() {
-  const [q, setQ] = useState("");
-  const nav = useNavigate();
   const { theme } = prefs.use();
-  const submit = (e: FormEvent) => { e.preventDefault(); if (q.trim()) { nav(`/search?q=${encodeURIComponent(q.trim())}`); } };
   return (
     <header className="nav">
-      <Link to="/" className="logo">▶ Keyframe</Link>
-      <nav>
+      <Link to="/" className="logo">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+          <path d="M12 2 21 7v10l-9 5-9-5V7z" stroke="currentColor" strokeWidth="1.4" />
+          <path d="M12 2v20" stroke="currentColor" opacity=".4" />
+          <circle cx="12" cy="12" r="2.6" fill="currentColor" />
+        </svg>
+        Keyframe
+      </Link>
+      <nav aria-label="Main navigation">
         <NavLink to="/" end>Home</NavLink>
         <NavLink to="/movies">Movies</NavLink>
         <NavLink to="/tv">TV Shows</NavLink>
+        <NavLink to="/anime">Anime</NavLink>
+        <NavLink to="/trailers">Trailers</NavLink>
         <NavLink to="/library">My Library</NavLink>
       </nav>
-      <form onSubmit={submit} role="search">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search titles, people…" aria-label="Search" />
-      </form>
+      <QuickSearch />
       <button className="icon" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle theme">{theme === "dark" ? "☀" : "☾"}</button>
     </header>
   );

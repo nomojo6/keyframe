@@ -1,23 +1,67 @@
-import { Link } from "react-router-dom";
+import { useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { img } from "../lib/api";
-import { history, removeHistory, watchlist } from "../lib/store";
+import WatchProgress from "../components/WatchProgress";
+import { history, isComplete, Progress, progressKey, removeHistory, resumePath, watchlist } from "../lib/store";
 import Card from "../components/Card";
+
+function HistorySection({ title, entries }: { title: string; entries: Progress[] }) {
+  if (!entries.length) return null;
+  return <section className="history-section">
+    <h2>{title} <span className="sub">({entries.length})</span></h2>
+    <div className="hist">{entries.map((item) => (
+      <div key={progressKey(item)} className="h-item">
+        <Link to={resumePath(item)}>
+          {item.poster && <img src={img(item.poster, "w92")} alt="" />}
+          <span>{item.title}{item.season ? ` · S${item.season}E${item.episode}` : ""}<WatchProgress entry={item} /></span>
+          <span className="resume-label">{isComplete(item) ? "Watch again" : "Resume"}</span>
+        </Link>
+        <button onClick={() => removeHistory(item)} aria-label={`Remove ${item.title}${item.season ? ` season ${item.season} episode ${item.episode}` : ""} from history`}>✕</button>
+      </div>
+    ))}</div>
+  </section>;
+}
 
 export default function Library() {
   const list = watchlist.use();
   const hist = history.use();
-  return (
-    <div className="page">
-      <h1>My Watchlist</h1>
-      {!list.length && <p className="empty">Nothing saved yet. Use the + on any title.</p>}
-      <div className="grid">{list.map((s) => <Card key={`${s.kind}${s.id}`} kind={s.kind} item={{ id: s.id, media_type: s.kind, title: s.title, name: s.title, poster_path: s.poster }} />)}</div>
-      <h1>History</h1>
-      {!hist.length && <p className="empty">Titles you open the player for show up here.</p>}
-      <div className="hist">{hist.map((h) => (
-        <div key={`${h.kind}${h.id}`} className="h-item">
-          <Link to={`/title/${h.kind}/${h.id}`}>{h.poster && <img src={img(h.poster, "w92")} alt="" />}<span>{h.title}{h.season ? ` · S${h.season}E${h.episode}` : ""}</span></Link>
-          <button onClick={() => removeHistory(h.id, h.kind)} aria-label="Remove">✕</button>
-        </div>))}</div>
-    </div>
-  );
+  const [params] = useSearchParams();
+  const showHistory = params.get("view") === "history";
+  const [filter, setFilter] = useState<"all" | "movie" | "tv">("all");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const visible = list.filter((title) => filter === "all" || title.kind === filter);
+  const listName = showHistory ? "history" : "watchlist";
+
+  return <div className="page">
+    <h1>My Library</h1>
+    <nav className="library-nav" aria-label="Library">
+      <Link to="/library" aria-current={!showHistory ? "page" : undefined}>Watchlist<span>{list.length}</span></Link>
+      <Link to="/library?view=history" aria-current={showHistory ? "page" : undefined}>History<span>{hist.length}</span></Link>
+    </nav>
+    <p className="sub">Your watchlist and history are saved in this browser.</p>
+    {(showHistory ? hist.length : list.length) > 0 && <button className="btn ghost" onClick={() => dialog.current?.showModal()}>Clear {listName}</button>}
+    {!showHistory && <>
+      {list.length > 0 && <div className="filters" role="group" aria-label="Watchlist categories">
+        {([["all", "All"], ["movie", "Movies"], ["tv", "TV"]] as const).map(([value, label]) => (
+          <button key={value} className={filter === value ? "on" : ""} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
+        ))}
+      </div>}
+      {!list.length && <div className="empty"><p>Save movies and shows with the bookmark button.</p><Link className="btn ghost" to="/movies">Browse movies</Link> <Link className="btn ghost" to="/tv">Browse TV</Link></div>}
+      {list.length > 0 && !visible.length && <p className="empty">No saved titles in this category.</p>}
+      <div className="grid">{visible.map((item) => <Card key={`${item.kind}/${item.id}`} kind={item.kind} item={{ id: item.id, media_type: item.kind, title: item.title, poster_path: item.poster }} />)}</div>
+    </>}
+    {showHistory && <>
+      {!hist.length && <div className="empty"><p>Titles you open the player for show up here.</p><Link className="btn ghost" to="/">Discover something to watch</Link></div>}
+      <HistorySection title="In progress" entries={hist.filter((item) => !isComplete(item))} />
+      <HistorySection title="Completed" entries={hist.filter(isComplete)} />
+    </>}
+    <dialog ref={dialog} className="confirm-dialog" aria-labelledby="clear-library-heading">
+      <h2 id="clear-library-heading">Clear {listName}?</h2>
+      <p>{showHistory ? "This removes viewing history and episode resume points saved in this browser." : "This removes every saved title from your watchlist in this browser."}</p>
+      <div className="title-actions">
+        <button className="btn ghost" autoFocus onClick={() => dialog.current?.close()}>Cancel</button>
+        <button className="btn" onClick={() => { if (showHistory) history.set([]); else watchlist.set([]); dialog.current?.close(); }}>Clear {listName}</button>
+      </div>
+    </dialog>
+  </div>;
 }

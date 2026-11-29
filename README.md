@@ -11,16 +11,22 @@ node --env-file=.env --run dev   # web on :5173, API on :3001
 ```
 
 ## Playback
-Set `PLAYBACK_PROVIDER=framextv` to enable full-title playback through frameXTV.
-Movies use `/embed/{tmdbId}` and TV episodes use `/embed/{tmdbId}/{season}/{episode}`
-on `https://framextv.cc`. Keyframe requests autoplay with sound. Browsers may
-require a user gesture before starting playback with sound.
+Keyframe embeds frameXTV using the TMDB ID for films and the TMDB ID, season number,
+and episode number for TV episodes. Playback starts muted when autoplay is available.
+Title pages also link to the YouTube trailer when one is available.
 
-The operator confirmed they obtained all permissions and licenses required to use
-the frameXTV integration and its content in this project.
+For background previews, set `HERO_TRAILER_URLS` on Vercel to a JSON object
+mapping title IDs to direct video URLs, for example
+`{"movie/550":"https://media.example.com/trailers/550.mp4","tv/171802":"https://media.example.com/trailers/171802.mp4"}`.
+Use licensed HTTPS video files without subtitles or graphics burned into the footage.
+Titles without a configured file use an available YouTube trailer or their artwork. The movie and episode player
+continues to use frameXTV.
 
-With `PLAYBACK_PROVIDER` unset, Keyframe uses `LICENSED_PLAYER_URL_TEMPLATE`
-when configured and falls back to available trailers.
+The project owner confirmed that the frameXTV content used in Keyframe is licensed and
+approved and that they obtained the permissions required for this integration.
+
+To use another licensed player, set `LICENSED_PLAYER_URL_TEMPLATE`. The API supports
+`{type}`, `{id}`, `{season}`, and `{episode}` placeholders.
 
 ## Deploy
 Import `nomojo6/keyframe` in Vercel, with the repository root as the project root.

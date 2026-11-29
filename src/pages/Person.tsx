@@ -1,3 +1,4 @@
+import { ReadingSkeleton } from "../components/Skeleton";
 import { useParams } from "react-router-dom";
 import { Item, img } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
@@ -8,7 +9,7 @@ interface P { name: string; biography: string; birthday?: string; place_of_birth
 export default function Person() {
   const { id } = useParams();
   const { data, error, loading } = useFetch<P>(`/person/${id}`);
-  if (loading) return <p className="empty">Loading…</p>;
+  if (loading) return <div className="page"><ReadingSkeleton label="Loading person" photo /></div>;
   if (error || !data) return <p className="empty">{error}</p>;
   const seen = new Set<string>();
   const credits = data.combined_credits.cast.filter((c) => c.poster_path && !seen.has(`${c.media_type}${c.id}`) && seen.add(`${c.media_type}${c.id}`)).sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0)).slice(0, 40);

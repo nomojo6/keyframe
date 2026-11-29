@@ -1,0 +1,173 @@
+import { youtubeEmbed } from "../lib/youtube";
+import { useEffect, useRef, useState } from "react";
+
+export interface TitleVideos {
+  videos?: { results: { key: string; site: string; type: string; official?: boolean }[] };
+}
+
+export function findTrailer(title?: TitleVideos) {
+  const trailers = title?.videos?.results.filter(
+    (video) => video.site === "YouTube" && video.type === "Trailer" && /^[\w-]{11}$/.test(video.key),
+  );
+  return (trailers?.find((video) => video.official) ?? trailers?.[0])?.key;
+}
+
+interface Player {
+  mute(): void;
+  unMute(): void;
+  playVideo(): void;
+  getCurrentTime(): number;
+  destroy(): void;
+}
+
+interface YouTubeAPI {
+  Player: new (iframe: HTMLIFrameElement, options: { events: {
+    onReady: (event: { target: Player }) => void;
+    onStateChange: (event: { data: number; target: Player }) => void;
+    onError: () => void;
+    onAutoplayBlocked: () => void;
+  } }) => Player;
+}
+
+let loading: Promise<YouTubeAPI> | undefined;
+const artworkPlaybackLead = 7;
+
+function loadPlayer() {
+  const browser = window as Window & { YT?: YouTubeAPI; onYouTubeIframeAPIReady?: () => void };
+  if (browser.YT?.Player) return Promise.resolve(browser.YT);
+  if (loading) return loading;
+
+  loading = new Promise<YouTubeAPI>((resolve, reject) => {
+    const script = document.createElement("script");
+    const previous = browser.onYouTubeIframeAPIReady;
+    const cleanup = () => {
+      clearTimeout(timeout);
+      browser.onYouTubeIframeAPIReady = previous;
+    };
+    const fail = () => {
+      cleanup();
+      script.remove();
+      loading = undefined;
+      reject(new Error("YouTube player unavailable"));
+    };
+    const timeout = window.setTimeout(fail, 7500);
+    browser.onYouTubeIframeAPIReady = () => {
+      if (browser.YT?.Player) {
+        cleanup();
+        resolve(browser.YT);
+      } else fail();
+      previous?.();
+    };
+    script.onerror = fail;
+    script.src = "https://www.youtube.com/iframe_api";
+    script.async = true;
+    document.head.append(script);
+  });
+  return loading;
+}
+
+export default function YouTubeHeroTrailer({ videoId, onComplete, muted = true }: { videoId: string; onComplete?: () => void; muted?: boolean }) {
+  const readyPlayer = useRef<Player | null>(null);
+  const revealed = useRef(false);
+  const muteSetting = useRef(muted);
+  useEffect(() => {
+    muteSetting.current = muted;
+    if (muted || !revealed.current) readyPlayer.current?.mute();
+    else readyPlayer.current?.unMute();
+  }, [muted]);
+  const host = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const container = host.current;
+    if (!container) return;
+    setVisible(false);
+    let active = true;
+    let player: Player | undefined;
+    let watchdog: number | undefined;
+    let revealTimer: number | undefined;
+
+    function hide() {
+      window.clearInterval(revealTimer);
+      revealed.current = false;
+      readyPlayer.current?.mute();
+      setVisible(false);
+    }
+
+    function finish() {
+      if (!active) return;
+      active = false;
+      clearTimeout(watchdog);
+      hide();
+      readyPlayer.current = null;
+      player?.destroy();
+      container?.replaceChildren();
+      onComplete?.();
+    }
+
+    const delay = window.setTimeout(() => {
+      watchdog = window.setTimeout(finish, 10000);
+      loadPlayer().then((api) => {
+        if (!active) return;
+        const iframe = document.createElement("iframe");
+        const options = {
+          enablejsapi: "1", origin: window.location.origin, controls: "0",
+          playsinline: "1", disablekb: "1", rel: "0", fs: "0",
+        };
+        iframe.src = youtubeEmbed(videoId, options);
+        iframe.title = "Background trailer";
+        iframe.tabIndex = -1;
+        iframe.setAttribute("inert", "");
+        iframe.allow = "autoplay; encrypted-media";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        container.append(iframe);
+        player = new api.Player(iframe, { events: {
+          onReady: ({ target }) => {
+            if (!active) return;
+            readyPlayer.current = target;
+            target.mute();
+            target.playVideo();
+          },
+          onStateChange: ({ data, target }) => {
+            if (!active) return;
+            if (data === 1 && !revealed.current) {
+              clearTimeout(watchdog);
+              window.clearInterval(revealTimer);
+              const startedAt = target.getCurrentTime() || 0;
+              revealTimer = window.setInterval(() => {
+                if (target.getCurrentTime() - startedAt < artworkPlaybackLead) return;
+                window.clearInterval(revealTimer);
+                clearTimeout(watchdog);
+                revealed.current = true;
+                if (!muteSetting.current) target.unMute();
+                setVisible(true);
+              }, 200);
+              watchdog = window.setTimeout(finish, 15000);
+            }
+            if (data === 2 || data === 3) {
+              hide();
+              clearTimeout(watchdog);
+              watchdog = window.setTimeout(finish, 15000);
+            }
+            if (data === 0) finish();
+          },
+          onError: finish,
+          onAutoplayBlocked: finish,
+        } });
+      }).catch(finish);
+    }, 2500);
+
+    return () => {
+      clearTimeout(delay);
+      clearTimeout(watchdog);
+      window.clearInterval(revealTimer);
+      revealed.current = false;
+      readyPlayer.current = null;
+      if (active) player?.destroy();
+      active = false;
+      container.replaceChildren();
+    };
+  }, [videoId, onComplete]);
+
+  return <div className={`hero-trailer${visible ? " is-playing" : ""}`} ref={host} aria-hidden="true" />;
+}
