@@ -196,4 +196,41 @@ app.get("/api/play/:type/:id/:season?/:episode?", (q, res) => {
     .replaceAll("{season}", season || "").replaceAll("{episode}", episode || "") });
 });
 
+// Title pages: serve the app shell with this title's own link-preview tags (title, blurb, backdrop).
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+app.get(["/api/share/:kind/:id", "/title/:kind/:id"], async (req, res) => {
+  const origin = process.env.INDEX_ORIGIN || `${req.get("x-forwarded-proto") || req.protocol}://${req.get("host")}`;
+  let html;
+  try {
+    const shell = await fetch(`${origin}/index.html`);
+    if (!shell.ok) throw new Error(`shell ${shell.status}`);
+    html = await shell.text();
+  } catch (error) {
+    return res.status(502).type("text/plain").send(`Keyframe is temporarily unavailable (${error.message}).`);
+  }
+  try {
+    const kind = type(req.params.kind);
+    if (!/^[1-9]\d*$/.test(req.params.id)) throw new Error("bad id");
+    const d = await tmdb(`/${kind}/${req.params.id}`);
+    const name = d.title || d.name;
+    const year = (d.release_date || d.first_air_date || "").slice(0, 4);
+    const heading = `${name}${year ? ` (${year})` : ""} - Keyframe`;
+    const blurb = (d.overview || "Watch on Keyframe.").slice(0, 200);
+    const art = d.backdrop_path || d.poster_path;
+    const tags = [
+      `<title>${esc(heading)}</title>`,
+      `<meta name="description" content="${esc(blurb)}" />`,
+      `<meta property="og:site_name" content="Keyframe" />`,
+      `<meta property="og:type" content="${kind === "tv" ? "video.tv_show" : "video.movie"}" />`,
+      `<meta property="og:title" content="${esc(heading)}" />`,
+      `<meta property="og:description" content="${esc(blurb)}" />`,
+      `<meta property="og:url" content="${esc(`${origin}/title/${kind}/${req.params.id}`)}" />`,
+      art ? `<meta property="og:image" content="${esc(`${origin}/img/w780${art}`)}" />` : "",
+      `<meta name="twitter:card" content="${art ? "summary_large_image" : "summary"}" />`,
+    ].join("\n    ");
+    html = html.replace(/<title>[\s\S]*?<\/title>/, "").replace(/<meta name="description"[^>]*>/, "").replace("</head>", `    ${tags}\n  </head>`);
+  } catch { /* fall back to the plain shell: the page still works, it just shares generically */ }
+  res.set("Cache-Control", "public, s-maxage=600, stale-while-revalidate=86400").type("html").send(html);
+});
+
 export default app;
