@@ -1381,3 +1381,14 @@ h1, h2, h3, .logo, .meta b, .tagline, .footer-brand, .player-title { letter-spac
 .h-synopsis { flex: 1; min-width: 0; margin: 0 28px; color: var(--mut); font-size: 14px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (max-width: 700px) { .h-synopsis { display: none; } .h-item a > span:first-of-type { max-width: none; flex: 1; } }
 @media (min-width: 701px) { .h-item a > span:first-of-type { flex: 0 0 300px; max-width: none; } }
+
+/* "Play from beginning": a white outlined pill */
+.btn.ghost.begin { border: 1.5px solid #fff; border-radius: 99px; padding: 0 26px; height: 52px; display: inline-flex; align-items: center; color: #fff; }
+.btn.ghost.begin:hover { color: #fff; background: #ffffff14; }
+
+/* Title page action row: Share and the speaker are flat, no circle */
+.title-actions .sound-toggle, .title-actions .icon-round, .title-actions .share-title button:not(.begin) {
+  background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 0; width: auto; height: auto; padding: 8px 6px; color: #fff;
+}
+.title-actions .sound-toggle:hover, .title-actions .icon-round:hover, .title-actions .share-title button:hover { background: none; color: var(--acc); }
+.title-actions .sound-toggle, .hero.detail .sound-toggle, .sound-toggle { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; width: auto; height: auto; padding: 8px 6px; }

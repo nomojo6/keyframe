@@ -146,7 +146,7 @@ export default function Title() {
             {!awaitingRelease && resume && <Link className="btn play" to={resumePath(resume)}>
               <span className="play-symbol" aria-hidden="true" />Resume{resume.season && resume.episode ? ` S${resume.season} E${resume.episode}` : ""}{resume.seconds ? ` · ${formatPosition(resume.seconds)}` : ""}
             </Link>}
-            {!awaitingRelease && <Link className={`btn ${resume ? "ghost" : "play"}`} to={playPath}>
+            {!awaitingRelease && <Link className={`btn ${resume ? "ghost begin" : "play"}`} to={playPath}>
               {resume ? "Play from beginning" : <><span className="play-symbol" aria-hidden="true" />{kind === "movie" ? "Watch Movie" : "Watch Now"}</>}
             </Link>}
             {awaitingRelease && <span className="release-notice">{releaseNotice(releaseDate)}</span>}
