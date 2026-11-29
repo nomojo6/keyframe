@@ -495,3 +495,26 @@ body:has(.episode-picker[open]) { overflow: hidden; }
 .featured-actions .icon-round:hover { background: #ffffff24; }
 .featured-actions .icon-round:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 .featured-actions .share-title { display: contents; }
+
+/* Continue Watching: landscape resume cards (poster strip, blurred backdrop, play, progress) */
+.row.with-sub .rail-heading { align-items: flex-end; }
+.row.with-sub .rail-heading h2 { font-size: clamp(24px, 3vw, 30px); margin: 0; }
+.rail-sub { margin: 4px 0 0; color: var(--mut); font-size: 15px; }
+.row.with-sub .rail-heading a { color: var(--fg); opacity: .8; font-weight: 600; }
+.rail .card.resume-card { flex: 0 0 min(400px, 82vw); width: min(400px, 82vw); scroll-snap-align: start; }
+.resume-link { display: block; }
+.resume-art { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; background: var(--card); border: 1px solid var(--line); }
+.resume-backdrop { position: absolute; inset: -12%; width: 124%; height: 124%; max-width: none; object-fit: cover; filter: blur(24px) saturate(1.3); opacity: .7; }
+.resume-poster { position: absolute; left: 0; top: 0; width: 38%; height: 100%; object-fit: cover; box-shadow: 4px 0 18px #000a; }
+.resume-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: #ffffff2e; border: 1px solid #ffffff40; backdrop-filter: blur(6px); transition: background 200ms ease; }
+.resume-card:hover .resume-play, .resume-card:focus-within .resume-play { background: #ffffff55; }
+.resume-play .play-symbol { background: #fff; width: 16px; height: 18px; margin-left: 4px; }
+.resume-episode { position: absolute; left: calc(38% + 14px); bottom: 16px; padding: 4px 12px; border-radius: 99px; background: #000b; border: 1px solid #ffffff30; color: #fff; font-size: 13px; font-weight: 600; }
+.resume-bar { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 4px; border: 0; appearance: none; -webkit-appearance: none; }
+.resume-bar::-webkit-progress-bar { background: #ffffff33; }
+.resume-bar::-webkit-progress-value { background: #3b8cff; }
+.resume-bar::-moz-progress-bar { background: #3b8cff; }
+.resume-card .meta { padding: 12px 2px 0; }
+.resume-card .meta b { font-size: 16px; white-space: normal; }
+.resume-card .meta small { font-size: 14px; }
+.resume-card .continue-dismiss { margin-top: 2px; }

@@ -2,8 +2,8 @@ import RatingLink from "./RatingLink";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Item, img, kindOf, titleOf, yearOf } from "../lib/api";
-import WatchProgress from "./WatchProgress";
-import { Progress, toSaved, toggleWatchlist, watchlist } from "../lib/store";
+import { isComplete, Progress, toSaved, toggleWatchlist, watchlist } from "../lib/store";
+import { formatRemaining } from "../lib/playback";
 
 export default function Card({ item, kind, to, progress, onDismiss }: { item: Item; kind?: "movie" | "tv"; to?: string; progress?: Progress; onDismiss?: () => void }) {
   const list = watchlist.use();
@@ -28,14 +28,33 @@ export default function Card({ item, kind, to, progress, onDismiss }: { item: It
   }
   const k = kindOf(item, kind);
   const saved = list.some((x) => x.id === item.id && x.kind === k);
+  if (progress) {
+    const remaining = progress.duration && progress.seconds !== undefined && !isComplete(progress) ? formatRemaining(progress.duration - progress.seconds) : null;
+    const episode = progress.season && progress.episode ? `S${progress.season} · E${progress.episode}` : null;
+    return (
+      <div className="card resume-card">
+        <Link to={to ?? `/title/${k}/${item.id}`} className="resume-link">
+          <div className="resume-art">
+            {source && <img className="resume-backdrop" src={source} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
+            {source && <img className="resume-poster" src={source} alt="" loading="lazy" decoding="async" />}
+            <span className="resume-play" aria-hidden="true"><span className="play-symbol" /></span>
+            {episode && <span className="resume-episode">{episode}</span>}
+            <progress className="resume-bar" max={100} value={progress.pct} aria-label="Playback progress" aria-valuetext={`${progress.pct}% watched`} />
+          </div>
+          <div className="meta"><b>{titleOf(item)}</b>{remaining && <small>{remaining}</small>}</div>
+        </Link>
+        {onDismiss && <button className="continue-dismiss" type="button" onClick={onDismiss}
+          aria-label={`Hide ${titleOf(item)} from Continue Watching`}>Hide</button>}
+      </div>
+    );
+  }
   return (
     <div className="card">
       <Link to={to ?? `/title/${k}/${item.id}`}>
         <div className="poster">
           {poster}
-          {progress && <span className="resume-overlay" aria-hidden="true"><span className="play-symbol" /></span>}
         </div>
-        <div className="meta"><b>{titleOf(item)}</b><small>{[yearOf(item), progress?.season && progress.episode ? `S${progress.season}E${progress.episode}` : k === "tv" ? "TV" : "Movie"].filter(Boolean).join(" · ")}</small>{progress && <WatchProgress entry={progress} />}</div>
+        <div className="meta"><b>{titleOf(item)}</b><small>{[yearOf(item), k === "tv" ? "TV" : "Movie"].filter(Boolean).join(" · ")}</small></div>
       </Link>
       <RatingLink className="score" kind={k} id={item.id} title={titleOf(item)} rating={item.vote_average} />
       <button className={`save ${saved ? "on" : ""}`} onClick={() => toggleWatchlist(toSaved(item, k))} aria-label={`Save ${titleOf(item)} to watchlist`} aria-pressed={saved}>
