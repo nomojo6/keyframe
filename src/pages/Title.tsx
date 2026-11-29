@@ -34,6 +34,7 @@ export default function Title() {
   const valid = (k === "movie" || k === "tv") && !!id && /^[1-9]\d*$/.test(id);
   const { data: d, error, loading, retry, status } = useFetch<Detail>(valid ? `/title/${kind}/${id}` : null);
   const [chosenSeason, setChosenSeason] = useState<number | null>(null);
+  const [tab, setTab] = useState("");
   const [activeTrailer, setActiveTrailer] = useState<{ key: string; name: string } | null>(null);
   const [trailerPaused, setTrailerPaused] = useState(prefersQuietPreviews);
   const [trailerSound, setTrailerSound] = useState(false);
@@ -71,6 +72,13 @@ export default function Title() {
   }
 
   const saved = list.some((x) => x.id === d.id && x.kind === kind);
+  const tabs = [
+    kind === "tv" && !!seasons.length && { id: "episodes", label: "Episodes" },
+    (!!d.similar.results.length || !!d.recommendations.results.length) && { id: "more", label: "More like this" },
+    !!d.credits.cast.length && { id: "cast", label: "Cast" },
+    { id: "details", label: "Details" },
+  ].filter((item): item is { id: string; label: string } => !!item);
+  const activeTab = tabs.find((item) => item.id === tab)?.id ?? tabs[0]?.id;
   const videos = d.videos.results.filter((video) => video.site === "YouTube" && /^[\w-]{11}$/.test(video.key));
   const youtubeHero = findTrailer(d);
   const mainTrailer = videos.find((video) => video.key === youtubeHero)
@@ -130,14 +138,16 @@ export default function Title() {
       </section>
       {activeTrailer && <TrailerDialog video={activeTrailer} onClose={() => setActiveTrailer(null)} />}
       <div className="page">
-        <nav className="section-tabs" aria-label="Title sections">
-          {kind === "tv" && !!seasons.length && <a href="#episodes">Episodes</a>}
-          {!!d.similar.results.length && <a href="#more-like-this">More like this</a>}
-          {!!d.credits.cast.length && <a href="#cast">Cast</a>}
-          <a href="#details-info">Details</a>
-        </nav>
-        {kind === "tv" && !!seasons.length && (
-          <section id="episodes">
+        <div className="section-tabs" role="tablist" aria-label="Title sections">
+          {tabs.map((item) => (
+            <button key={item.id} type="button" role="tab" id={`tab-${item.id}`} aria-selected={activeTab === item.id}
+              aria-controls={`panel-${item.id}`} className={activeTab === item.id ? "on" : ""} onClick={() => setTab(item.id)}>
+              {item.label}
+            </button>
+          ))}
+        </div>
+        {activeTab === "episodes" && kind === "tv" && !!seasons.length && (
+          <section id="episodes" role="tabpanel" aria-labelledby="tab-episodes">
             <div className="season-pills" role="group" aria-label="Season">
               {seasons.map((item) => (
                 <button key={item.season_number} type="button" aria-pressed={item.season_number === season}
@@ -174,17 +184,18 @@ export default function Title() {
             })}</div>
           </section>
         )}
-        {!!d.similar.results.length && <div id="more-like-this">
+        {activeTab === "more" && (!!d.similar.results.length || !!d.recommendations.results.length) && <div id="more-like-this" role="tabpanel" aria-labelledby="tab-more">
+          <Rail title="Recommended" items={d.recommendations.results} kind={kind} />
           <Rail title="More like this" items={d.similar.results} kind={kind} />
         </div>}
-        <section id="cast">
+        {activeTab === "cast" && <section id="cast" role="tabpanel" aria-labelledby="tab-cast">
           <h2>Cast</h2>
           <div className="cast">{d.credits.cast.slice(0, 20).map((c) => <Link key={c.id} to={`/person/${c.id}`}>{c.profile_path ? <img loading="lazy" src={img(c.profile_path, "w185")} alt="" /> : <span className="ph">👤</span>}<b>{c.name}</b><small>{c.character}</small></Link>)}</div>
-        </section>
-        {videos.length > 1 && <section><h2>Videos</h2><div className="chips">{videos.slice(0, 6).map((video) => (
+        </section>}
+        {activeTab === "details" && videos.length > 1 && <section><h2>Videos</h2><div className="chips">{videos.slice(0, 6).map((video) => (
           <button key={video.key} onClick={() => openTrailer(video)}>{video.name}</button>
         ))}</div></section>}
-        <section id="details-info" className="details-info">
+        {activeTab === "details" && <section id="details-info" className="details-info" role="tabpanel" aria-labelledby="tab-details">
           <h2>Details</h2>
           <dl>
             {original && original !== titleOf(d) && <><dt>Original title</dt><dd>{original}</dd></>}
@@ -197,7 +208,7 @@ export default function Title() {
             <h3>Studios</h3>
             <ul className="chips">{d.production_companies.map((company) => <li key={company.id}>{company.name}</li>)}</ul>
           </>}
-        </section>
+        </section>}
       </div>
     </>
   );

@@ -552,9 +552,9 @@ body:has(.episode-picker[open]) { overflow: hidden; }
 /* Details page: section tabs, season pills, episode rows (matches framextv episode list) */
 section[id], div[id] { scroll-margin-top: 90px; }
 .section-tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); margin: 8px 0 24px; overflow-x: auto; scrollbar-width: none; }
-.section-tabs a { padding: 14px 0 12px; color: var(--mut); font-weight: 600; font-size: 17px; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
-.section-tabs a:hover, .section-tabs a:focus-visible { color: var(--fg); }
-.section-tabs a:first-child { color: var(--fg); border-bottom-color: var(--fg); }
+.section-tabs button { padding: 14px 0 12px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--mut); font: inherit; font-weight: 600; font-size: 17px; margin-bottom: -1px; white-space: nowrap; cursor: pointer; }
+.section-tabs button:hover, .section-tabs button:focus-visible { color: var(--fg); }
+.section-tabs button.on { color: var(--fg); border-bottom-color: var(--fg); }
 .season-pills { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 22px; }
 .season-pills button { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; }
 .season-pills button span { color: var(--mut); font-size: 14px; font-weight: 500; }
