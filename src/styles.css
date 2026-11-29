@@ -1321,3 +1321,16 @@ h1, h2, h3, .logo, .meta b, .tagline, .footer-brand, .player-title { letter-spac
 .player-title.is-text > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .watch-logo { flex-basis: 100%; }
 @media (max-width: 700px) { .player-bar .player-heading { max-width: 200px; } .player-title.is-text { font-size: 16px; } }
+
+/* Genre tiles: dark red-black tiles with a red line icon; same ring and living aura as the poster cards on hover */
+.genre-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.genre-tile {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; min-height: 104px; padding: 16px 18px; border-radius: 16px;
+  color: var(--fg); border: 1px solid var(--line);
+  background: radial-gradient(120% 140% at 0% 0%, #fc1c0430 0%, #fc1c0412 38%, transparent 70%), linear-gradient(160deg, #15090a, #0b0b0e);
+}
+.genre-tile svg { color: var(--acc); }
+.genre-tile span { font-family: var(--font-display); font-size: 17px; font-weight: 700; letter-spacing: -0.008em; }
+.genre-tile:hover, .genre-tile:focus-visible { border-color: #fc1c0488; animation: aura-in .35s var(--ease-glass) both, aura-breathe 3.4s ease-in-out .35s infinite; outline: none; }
+@media (prefers-reduced-motion: reduce) { .genre-tile:hover, .genre-tile:focus-visible { animation: none; box-shadow: 0 0 0 1px #fc1c0480, 0 4px 14px -4px #fc1c0480, 0 0 10px 0 #fc1c0440; } }
+@media (max-width: 700px) { .genre-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .genre-tile { min-height: 92px; } }
