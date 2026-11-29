@@ -18,6 +18,7 @@ export default function Navbar() {
         <NavLink to="/" end>Home</NavLink>
         <NavLink to="/movies">Movies</NavLink>
         <NavLink to="/tv">TV Shows</NavLink>
+        <NavLink to="/anime">Anime</NavLink>
         <NavLink to="/trailers">Trailers</NavLink>
         <NavLink to="/library">My Library</NavLink>
       </nav>

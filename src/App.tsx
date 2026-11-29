@@ -7,6 +7,7 @@ import Home from "./pages/Home";
 import Browse from "./pages/Browse";
 import Search from "./pages/Search";
 import Reviews from "./pages/Reviews";
+import Anime from "./pages/Anime";
 import Trailers from "./pages/Trailers";
 import Title from "./pages/Title";
 import Person from "./pages/Person";
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/movies" element={<Browse kind="movie" />} />
           <Route path="/tv" element={<Browse kind="tv" />} />
+          <Route path="/anime" element={<Anime />} />
           <Route path="/trailers" element={<Trailers />} />
           <Route path="/search" element={<Search />} />
           <Route path="/title/:kind/:id/reviews" element={<Reviews />} />

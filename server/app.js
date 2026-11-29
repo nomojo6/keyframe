@@ -78,6 +78,28 @@ app.get("/api/list/:type/:list", wrap((q) => {
   return tmdb(`/${t}/${q.params.list}`, { page: q.query.page });
 }));
 app.get("/api/genres/:type", wrap((q) => tmdb(`/genre/${type(q.params.type)}/list`)));
+const animeSeasons = { winter: ["01-01", "03-31"], spring: ["04-01", "06-30"], summer: ["07-01", "09-30"], fall: ["10-01", "12-31"] };
+app.get("/api/anime/:type", wrap(async (req) => {
+  const kind = type(req.params.type);
+  const requestedYear = Number(req.query.year);
+  const validYear = Number.isInteger(requestedYear) && requestedYear >= 1900 && requestedYear <= 2100;
+  const requestedSeason = typeof req.query.season === "string" && Object.hasOwn(animeSeasons, req.query.season) ? animeSeasons[req.query.season] : null;
+  const date = kind === "movie" ? "primary_release_date" : "first_air_date";
+  const requestedPage = Number(req.query.page);
+  const page = Number.isInteger(requestedPage) && requestedPage >= 1 && requestedPage <= 500 ? requestedPage : 1;
+  const filters = {
+    page, include_adult: false, with_genres: 16, with_original_language: "ja",
+    sort_by: req.query.sort === "rated" ? "vote_average.desc" : req.query.sort === "recent" ? `${date}.desc` : "popularity.desc",
+  };
+  if (req.query.sort === "rated") filters["vote_count.gte"] = 50;
+  if (validYear) {
+    const [first, last] = requestedSeason ?? ["01-01", "12-31"];
+    filters[`${date}.gte`] = `${requestedYear}-${first}`;
+    filters[`${date}.lte`] = `${requestedYear}-${last}`;
+  }
+  const data = await tmdb(`/discover/${kind}`, filters);
+  return { ...data, results: data.results.map((item) => ({ ...item, media_type: kind })) };
+}));
 app.get("/api/discover/:type", wrap((q) => {
   const { genre, sort, year, page, minRating } = q.query;
   const t = type(q.params.type);

@@ -117,6 +117,7 @@ export default function Home() {
       <section className="row"><h2>Explore TV by genre</h2><GenreLinks kind="tv" /></section>
       <Row title="Popular TV" path="/list/tv/popular" kind="tv" more="/tv?collection=popular" />
       <Row title="Top Rated TV" path="/list/tv/top_rated" kind="tv" more="/tv?collection=top_rated" />
+      <Row title="Popular Anime" path="/anime/tv" kind="tv" more="/anime" />
       <Row title="On The Air" path="/list/tv/on_the_air" kind="tv" more="/tv?collection=on_the_air" />
     </>
   );
