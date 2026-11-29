@@ -1044,3 +1044,10 @@ html { scrollbar-width: thin; scrollbar-color: #4a1a14 #08080b; }
 @media (max-width: 700px) { .featured-copy { width: auto; } .featured-copy .featured-details { width: auto; } }
 @media (min-width: 701px) { .featured-copy .featured-actions { width: max-content; max-width: 100%; } }
 @media (min-width: 701px) { .featured-copy .hero-heading { width: 0; min-width: 100%; } }
+
+/* Phone: Watch Now, Details and Share always share one line */
+@media (max-width: 700px) {
+  .featured-actions { flex-wrap: nowrap; gap: 10px; }
+  .featured-actions .hero-watch, .featured-actions .hero-details { flex: 1 1 0; min-width: 0; justify-content: center; gap: 10px; padding: 0 14px; font-size: 16px; white-space: nowrap; }
+  .featured-actions .icon-round { flex: none; }
+}
