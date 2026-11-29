@@ -1109,3 +1109,10 @@ html[data-nav-hidden="true"] .nav { opacity: 0; pointer-events: none; }
   .player-bar .player-title { justify-content: center; }
   .player-bar .player-title img { max-width: 100%; object-position: center; }
 }
+
+/* Watch page info: plain title (movies) or "Season N · Episode N — Name" (shows) */
+.watch-heading { margin: 0; font-family: var(--font-display); font-size: clamp(26px, 3vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+.watch-info .watch-heading::before { display: none; }
+.watch-heading-name { color: var(--mut); }
+.watch-info .detail-meta { color: var(--mut); font-weight: 600; }
+.watch-info .detail-meta > span:last-child { color: var(--fg); }
