@@ -481,3 +481,17 @@ body:has(.episode-picker[open]) { overflow: hidden; }
 .sound-toggle:hover { background: #ffffff24; }
 .sound-toggle[aria-label="Unmute trailer"] { color: var(--mut); }
 .sound-toggle:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+
+/* Hero action row: white Watch Now pill, dark Details pill, round icon buttons, one height */
+.featured-actions { align-items: center; }
+.featured-actions > .btn, .featured-actions > .sound-toggle, .featured-actions .icon-round { height: 52px; }
+.featured-actions .hero-watch { background: #fff; color: #000; display: inline-flex; align-items: center; gap: 12px; padding: 0 30px 0 24px; font-size: 17px; border: 0; }
+.featured-actions .hero-watch:hover, .featured-actions .hero-watch:focus-visible { background: #ffffffd8; }
+.featured-actions .hero-watch { box-shadow: none; }
+.featured-actions .hero-watch .play-symbol { background: #000; width: 14px; height: 16px; }
+.featured-actions .hero-details { display: inline-flex; align-items: center; gap: 12px; padding: 0 30px 0 24px; font-size: 17px; background: #ffffff10; border: 1px solid #ffffff1f; color: #fff; }
+.featured-actions .sound-toggle { width: 52px; height: 52px; }
+.featured-actions .icon-round { display: inline-grid; place-items: center; width: 52px; height: 52px; padding: 0; border-radius: 50%; background: #ffffff10; border: 1px solid #ffffff1f; color: #fff; cursor: pointer; }
+.featured-actions .icon-round:hover { background: #ffffff24; }
+.featured-actions .icon-round:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+.featured-actions .share-title { display: contents; }

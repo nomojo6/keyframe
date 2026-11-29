@@ -1,5 +1,6 @@
 import { HeroSkeleton } from "../components/Skeleton";
 import RatingLink from "../components/RatingLink";
+import ShareTitle from "../components/ShareTitle";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Item, Page, img, kindOf, titleOf, yearOf } from "../lib/api";
@@ -81,8 +82,12 @@ function Hero({ items }: { items: Item[] }) {
         {it.overview && <FeaturedSynopsis text={it.overview} />}
         <p className="featured-meta"><RatingLink kind={kindOf(it)} id={it.id} title={titleOf(it)} rating={it.vote_average} /> {yearOf(it)}</p>
         <div className="featured-actions">
-          <Link className="btn play" to={`${titlePath}?play=1`}><span className="play-symbol" aria-hidden="true" />Watch</Link>
-          <Link className="btn ghost" to={titlePath}>Details</Link>
+          <Link className="btn play hero-watch" to={`${titlePath}?play=1`}><span className="play-symbol" aria-hidden="true" />Watch Now</Link>
+          <Link className="btn ghost hero-details" to={titlePath}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" /><path d="M12 11v6M12 7.5v.5" strokeLinecap="round" /></svg>
+            Details
+          </Link>
+          <ShareTitle path={titlePath} title={titleOf(it)} iconOnly />
           {!paused && <button type="button" className="sound-toggle" onClick={() => setSound((current) => !current)}
             aria-label={sound ? "Mute trailer" : "Unmute trailer"} title={sound ? "Mute trailer" : "Unmute trailer"}>
             <SoundIcon on={sound} />
