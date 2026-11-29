@@ -15,8 +15,8 @@ const sorts = [
   ["vote_count.desc", "Most voted"],
 ];
 const descriptions: Record<CatalogueKind, string> = {
-  movie: "Browse popular, top-rated and upcoming movies from TMDB.",
-  tv: "Browse popular, top-rated and currently airing TV shows from TMDB.",
+  movie: "Browse popular, top-rated and upcoming movies.",
+  tv: "Browse popular, top-rated and currently airing TV shows.",
 };
 const years = Array.from({ length: 27 }, (_, index) => new Date().getFullYear() + 1 - index);
 

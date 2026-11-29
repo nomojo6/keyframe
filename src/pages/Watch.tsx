@@ -14,18 +14,16 @@ import ShareTitle from "../components/ShareTitle";
 import Rating from "../components/Rating";
 import { formatMinutes } from "../lib/details";
 import type { Detail } from "./Title";
+import { useTitleLogo } from "../lib/logos";
 import { prefs, setAutoplayNext, toSaved, toggleWatchlist, watchlist, watchPath } from "../lib/store";
 
 interface EpisodeChoice { season: number; episode: Episode }
 
 function PlayerTitle({ kind, id, title, large = false }: { kind: "movie" | "tv"; id: number; title: string; large?: boolean }) {
-  const { data } = useFetch<{ path: string | null }>(`/title-logo/${kind}/${id}`);
-  const [loaded, setLoaded] = useState("");
-  const source = img(data?.path, "w500");
-  const showLogo = !!source && loaded === source;
-  return <span className={`player-title${showLogo ? " has-logo" : ""}${large ? " is-large" : ""}`}>
+  const logo = useTitleLogo(kind, id);
+  return <span className={`player-title${logo.showLogo ? " has-logo" : ""}${logo.pending ? " is-pending" : ""}${large ? " is-large" : ""}`}>
     <span>{title}</span>
-    {source && <img src={source} alt="" aria-hidden="true" onLoad={() => setLoaded(source)} />}
+    {logo.source && <img ref={logo.imageRef} src={logo.source} alt="" aria-hidden="true" onLoad={logo.onLoad} onError={logo.onError} />}
   </span>;
 }
 

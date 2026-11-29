@@ -52,7 +52,7 @@ export default function Anime() {
     <Hero items={featured} />
     <div className="page catalogue-page anime-catalogue">
       <h1>Anime</h1>
-      <p className="sub">Browse Japanese animated films and series from TMDB.</p>
+      <p className="sub">Browse Japanese animated films and series.</p>
       <div className="filters" role="group" aria-label="Anime format">
         <button className={kind === "tv" ? "on" : ""} aria-pressed={kind === "tv"} onClick={() => set("type", "")}>Series</button>
         <button className={kind === "movie" ? "on" : ""} aria-pressed={kind === "movie"} onClick={() => set("type", "movie")}>Movies</button>

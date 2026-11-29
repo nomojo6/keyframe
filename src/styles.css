@@ -778,7 +778,6 @@ main#main-content > :first-child:not(.hero) { padding-top: calc(var(--nav-h) + 3
 /* Poster cards: rating and New tag share the top-left row; the save button sits at the poster's bottom-right corner */
 .card-badges { position: absolute; top: 6px; left: 6px; z-index: 3; display: flex; align-items: center; gap: 6px; }
 .card-badges .score { position: static; }
-.card-badges .new-tag { margin: 0; padding: 4px 9px; box-shadow: 0 6px 16px -6px #000a; }
 
 /* Living red aura behind a hovered card: fades in, then breathes and drifts for as long as the card is hovered */
 @keyframes aura-in {
@@ -967,3 +966,12 @@ html { scrollbar-width: thin; scrollbar-color: #4a1a14 #08080b; }
 .dot-fill.trailer { transition: transform .3s linear; }
 @keyframes dot-dwell { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .dot-fill.dwell { animation: none; transform: scaleX(1); } .featured .dots button { transition: none; } }
+
+/* "New" sits in the top-right corner of the poster; the rating stays top-left */
+.card-art > .poster-new { position: absolute; top: 6px; right: 6px; z-index: 3; margin: 0; padding: 4px 9px; box-shadow: 0 6px 16px -6px #000a; }
+
+/* Title logos: no plain-text flash while the logo loads; it fades in once drawn */
+.hero-heading.is-pending > span, .player-title.is-pending > span { visibility: hidden; }
+.hero-heading.is-pending { min-height: clamp(64px, 14vh, 108px); }
+.hero-heading.has-logo img, .player-title.has-logo img { animation: fx-fade .3s ease both; }
+@media (prefers-reduced-motion: reduce) { .hero-heading.has-logo img, .player-title.has-logo img { animation: none; } }

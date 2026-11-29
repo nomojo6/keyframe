@@ -42,21 +42,49 @@ app.get("/api/hero-trailer/:kind/:id", (req, res) => {
   const { kind, id } = req.params;
   res.json({ url: heroTrailers.get(`${kind}/${id}`) ?? null });
 });
+// undefined means "could not find out"; null means "this title has no logo".
+async function logoPath(kind, id) {
+  try {
+    const images = await tmdb(`/${kind}/${id}/images`, { include_image_language: "en,null" });
+    const logos = images.logos ?? [];
+    const logo = logos.find((image) => image.iso_639_1 === "en") ?? logos.find((image) => !image.iso_639_1);
+    return logo?.file_path ?? null;
+  } catch {
+    return undefined;
+  }
+}
+// Attach each featured title's logo to the list so the hero can draw it without a second round trip.
+async function withLogos(data, kindOf, limit = 6) {
+  const featured = (data.results ?? []).filter((item) => item.backdrop_path && kindOf(item)).slice(0, limit);
+  await Promise.all(featured.map(async (item) => {
+    const logo = await logoPath(kindOf(item), item.id);
+    if (logo !== undefined) item.logo_path = logo;
+  }));
+  return data;
+}
 app.get("/api/title-logo/:kind/:id", wrap(async (req) => {
   const { kind, id } = req.params;
   if (!/^(movie|tv)$/.test(kind) || !/^[1-9]\d*$/.test(id)) {
     throw Object.assign(new Error("Invalid title"), { status: 400 });
   }
-  const images = await tmdb(`/${kind}/${id}/images`, { include_image_language: "en,null" });
-  const logos = images.logos ?? [];
-  const logo = logos.find((image) => image.iso_639_1 === "en") ?? logos.find((image) => !image.iso_639_1);
-  return { path: logo?.file_path ?? null };
+  const path = await logoPath(kind, id);
+  if (path === undefined) throw Object.assign(new Error("Logo lookup unavailable"), { status: 502 });
+  return { path };
 }));
-app.get("/api/trending/:type?", wrap((q) => tmdb(`/trending/${q.params.type || "all"}/${q.query.window === "day" ? "day" : "week"}`, { page: q.query.page })));
+app.get("/api/trending/:type?", wrap(async (q) => {
+  const fixed = q.params.type === "tv" ? "tv" : q.params.type === "movie" ? "movie" : null;
+  const data = await tmdb(`/trending/${q.params.type || "all"}/${q.query.window === "day" ? "day" : "week"}`, { page: q.query.page });
+  return withLogos(data, (item) => fixed ?? (item.media_type === "tv" || item.media_type === "movie" ? item.media_type : null));
+}));
 app.get("/api/list/:type/:list", wrap((q) => {
   const t = type(q.params.type);
   const allowed = t === "tv" ? ["popular", "top_rated", "on_the_air", "airing_today"] : ["popular", "top_rated", "now_playing", "upcoming"];
   if (!allowed.includes(q.params.list)) throw Object.assign(new Error("bad list"), { status: 400 });
+  if (t === "movie" && q.params.list === "upcoming") {
+    // TMDB's own "upcoming" list includes titles that are already out, so list only films releasing after today.
+    const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+    return tmdb("/discover/movie", { page: q.query.page, sort_by: "popularity.desc", include_adult: false, "primary_release_date.gte": tomorrow, with_release_type: "2|3" });
+  }
   return tmdb(`/${t}/${q.params.list}`, { page: q.query.page });
 }));
 app.get("/api/genres/:type", wrap((q) => tmdb(`/genre/${type(q.params.type)}/list`)));
@@ -80,7 +108,7 @@ app.get("/api/anime/:type", wrap(async (req) => {
     filters[`${date}.lte`] = `${requestedYear}-${last}`;
   }
   const data = await tmdb(`/discover/${kind}`, filters);
-  return { ...data, results: data.results.map((item) => ({ ...item, media_type: kind })) };
+  return withLogos({ ...data, results: data.results.map((item) => ({ ...item, media_type: kind })) }, () => kind);
 }));
 app.get("/api/discover/:type", wrap((q) => {
   const { genre, sort, year, page, minRating } = q.query;

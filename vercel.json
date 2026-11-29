@@ -4,7 +4,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/img/:path*", "destination": "https://image.tmdb.org/t/p/:path*" },
     { "source": "/api/(.*)", "destination": "/api" },
-    { "source": "/((?!api/|assets/|sw.js|manifest.webmanifest|favicon.svg).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|img/|assets/|sw.js|manifest.webmanifest|favicon.svg).*)", "destination": "/index.html" }
   ]
 }

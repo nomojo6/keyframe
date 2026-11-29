@@ -19,6 +19,7 @@ import TitleDetails, { TitleCast } from "../components/TitleDetails";
 import TitleReviews from "../components/TitleReviews";
 import { usePhone } from "../lib/useMediaQuery";
 import { useInView } from "../lib/useInView";
+import { loadLogo } from "../lib/logos";
 import { SeasonData, SeasonSummary } from "../components/EpisodePicker";
 import HeroTrailer from "../components/HeroTrailer";
 import YouTubeHeroTrailer, { findTrailer } from "../components/YouTubeHeroTrailer";
@@ -54,6 +55,7 @@ export default function Title() {
   const [trailerPaused] = useState(prefersQuietPreviews);
   const [trailerSound, setTrailerSound] = useState(false);
   const phone = usePhone();
+  useEffect(() => { if (valid && id) void loadLogo(kind, Number(id)); }, [valid, kind, id]);
   const [heroRef, heroInView] = useInView<HTMLElement>();
   useEffect(() => { if (!heroInView) setTrailerSound(false); }, [heroInView]);
   const [trailerPlaying, setTrailerPlaying] = useState(false);

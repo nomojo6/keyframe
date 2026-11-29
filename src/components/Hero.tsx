@@ -1,7 +1,7 @@
 import Rating from "./Rating";
 import ShareTitle from "./ShareTitle";
 import NewTag from "./NewTag";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Item, img, kindOf, titleOf, yearOf } from "../lib/api";
 import { prefersQuietPreviews, usePageVisible } from "../lib/usePageVisible";
@@ -13,6 +13,7 @@ import YouTubeHeroTrailer, { findTrailer, TitleVideos } from "./YouTubeHeroTrail
 import { watchPath } from "../lib/store";
 import { usePhone } from "../lib/useMediaQuery";
 import { useInView } from "../lib/useInView";
+import { loadLogo, seedLogo } from "../lib/logos";
 
 /** How long a title stays up when no trailer is playing (none exists, it failed to start, or trailers are off). */
 const titleDwell = 14000;
@@ -46,6 +47,18 @@ export default function Hero({ items }: { items: Item[] }) {
   const [focused, setFocused] = useState(false);
   const [advancePending, setAdvancePending] = useState(false);
   const phone = usePhone();
+  const logoKeys = items.map((item) => `${kindOf(item)}/${item.id}/${item.logo_path ?? ""}`).join(",");
+  // Seed before the first title renders, so it never asks for a logo the server already sent.
+  useMemo(() => {
+    for (const item of items) {
+      if (item.logo_path !== undefined) seedLogo(kindOf(item) === "tv" ? "tv" : "movie", item.id, item.logo_path);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [logoKeys]);
+  useEffect(() => {
+    for (const item of items) if (item.logo_path === undefined) void loadLogo(kindOf(item) === "tv" ? "tv" : "movie", item.id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [logoKeys]);
   const [heroRef, inView] = useInView<HTMLElement>();
   useEffect(() => { if (!inView) setSound(false); }, [inView]);
   const [trailerPlaying, setTrailerPlaying] = useState(false);
