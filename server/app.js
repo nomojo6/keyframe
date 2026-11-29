@@ -216,13 +216,13 @@ app.get("/api/share-image/:kind/:id", async (req, res) => {
     const logo = await logoPath(kind, req.params.id);
     const layers = [{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#08080b" stop-opacity="0"/><stop offset="1" stop-color="#08080b" stop-opacity=".92"/></linearGradient></defs><rect width="1200" height="630" fill="url(#g)"/></svg>`) }];
     // Brand lockup (mark + wordmark) small, top right, over a soft top shade for legibility.
-    const mark = await sharp(MARK_SVG).resize(44, 44).png().toBuffer();
+    const mark = await sharp(MARK_SVG).resize(30, 30).png().toBuffer();
     const word = await sharp(WORDMARK_PNG).resize({ height: 26 }).png().toBuffer();
     const wordWidth = (await sharp(word).metadata()).width || 120;
     layers.unshift({ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08080b" stop-opacity=".62"/><stop offset=".3" stop-color="#08080b" stop-opacity="0"/></linearGradient></defs><rect width="1200" height="630" fill="url(#t)"/></svg>`) });
     const rightEdge = 1200 - 40;
     layers.push({ input: word, left: rightEdge - wordWidth, top: 40 + 9 });
-    layers.push({ input: mark, left: rightEdge - wordWidth - 12 - 44, top: 40 });
+    layers.push({ input: mark, left: rightEdge - wordWidth - 14 - 30, top: 47 });
     if (logo) {
       const mark = await sharp(await fetchImage(logo, "w500")).resize({ width: 520, height: 190, fit: "inside" }).png().toBuffer();
       const { height } = await sharp(mark).metadata();
