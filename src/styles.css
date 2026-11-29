@@ -1031,3 +1031,9 @@ html { scrollbar-width: thin; scrollbar-color: #4a1a14 #08080b; }
 .live-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--acc); animation: live-pulse 1.6s ease-out infinite; }
 @keyframes live-pulse { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(3.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .live-dot::after { animation: none; opacity: .35; transform: scale(2); } }
+
+/* Header links: slightly larger, more breathing room */
+@media (min-width: 701px) {
+  .nav .main-nav { gap: 8px; margin-left: 12px; }
+  .nav .main-nav a, .nav .browse-trigger, .nav .nav-library { padding: 10px 18px; font-size: 15px; }
+}
