@@ -518,3 +518,15 @@ body:has(.episode-picker[open]) { overflow: hidden; }
 .resume-card .meta b { font-size: 16px; white-space: normal; }
 .resume-card .meta small { font-size: 14px; }
 .resume-card .continue-dismiss { margin-top: 2px; }
+
+/* Shared catalogue look (matches Anime): pill filters, selects, grid, numbered pages */
+.catalogue-page select:disabled { opacity: .6; }
+.filters a { background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
+.filters a[aria-current="page"] { background: var(--acc); color: #fff; }
+.filters a span { opacity: .75; font-size: 12px; }
+.trailer-tile { display: block; width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.trailer-tile:hover .resume-overlay, .trailer-tile:focus-visible .resume-overlay { opacity: 1; }
+.trailer-tile:focus-visible { outline: 2px solid var(--acc); outline-offset: 4px; border-radius: var(--r); }
+.trailer-tile .meta { display: block; padding: 8px 2px 0; }
+.trailer-tile .meta b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trailer-tile .meta small { display: block; color: var(--mut); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

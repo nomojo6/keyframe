@@ -34,11 +34,11 @@ export default function Library() {
 
   return <div className="page">
     <h1>My Library</h1>
-    <nav className="library-nav" aria-label="Library">
+    <p className="sub">Your watchlist and history are saved in this browser.</p>
+    <nav className="filters library-tabs" aria-label="Library">
       <Link to="/library" aria-current={!showHistory ? "page" : undefined}>Watchlist<span>{list.length}</span></Link>
       <Link to="/library?view=history" aria-current={showHistory ? "page" : undefined}>History<span>{hist.length}</span></Link>
     </nav>
-    <p className="sub">Your watchlist and history are saved in this browser.</p>
     {(showHistory ? hist.length : list.length) > 0 && <button className="btn ghost" onClick={() => dialog.current?.showModal()}>Clear {listName}</button>}
     {!showHistory && <>
       {list.length > 0 && <div className="filters" role="group" aria-label="Watchlist categories">
