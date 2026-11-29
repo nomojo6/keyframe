@@ -206,8 +206,8 @@ export default function Title() {
                   <span className="episode-chip">E{e.episode_number}</span>
                 </span>
                 <span className="episode-info">
-                  <b>{e.episode_number}. {e.name}</b>
-                  <small><NewTag date={e.air_date} />{future ? "Not released yet · " : ""}{e.air_date}{e.vote_average ? ` · ★ ${e.vote_average.toFixed(1)}` : ""}{e.runtime ? ` · ${e.runtime}m` : ""}</small>
+                  <span className="episode-heading"><b>{e.episode_number}. {e.name}</b><NewTag date={e.air_date} className="ep-new-title" /></span>
+                  <small><NewTag date={e.air_date} className="ep-new-meta" />{future ? "Not released yet · " : ""}{e.air_date}{e.vote_average ? ` · ★ ${e.vote_average.toFixed(1)}` : ""}{e.runtime ? ` · ${e.runtime}m` : ""}</small>
                   {e.overview && <span className="episode-overview">{e.overview}</span>}
                 </span>
                 {!future && <span className="episode-cta"><span className="play-symbol" aria-hidden="true" />Play</span>}
