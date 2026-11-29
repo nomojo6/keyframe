@@ -1120,3 +1120,28 @@ html[data-nav-hidden="true"] .nav { opacity: 0; pointer-events: none; }
 /* Header without the surrounding bubble: links sit directly on the page over a soft top fade */
 .nav { background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .nav::before { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -12px calc(50% - 50vw) -34px; background: linear-gradient(to bottom, #08080bf5 0%, #08080bf2 62%, transparent 100%); }
+
+/* No bubbles: navigation, chips, filters and season pickers are flat text; the selected one is marked by an underline */
+.nav .main-nav a.active, .nav .nav-library.active, .browse.is-open .browse-trigger { background: none; border-color: transparent; box-shadow: none; }
+.nav .quick-trigger, .nav .quick-trigger:hover { background: none; border-color: transparent; box-shadow: none; }
+.nav .quick-trigger kbd { background: none; border-color: transparent; opacity: .7; }
+.filters button, .filters a, .chips a, .chips button, .season-pills button { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border: 0; box-shadow: none; padding: 8px 2px; border-radius: 0; color: var(--mut); }
+.filters button:hover, .filters a:hover, .chips a:hover, .chips button:hover, .season-pills button:hover { background: none; color: var(--fg); }
+:root:root .filters .on, :root:root .filters a[aria-current="page"], :root:root .season-pills button[aria-pressed="true"], :root:root .chips a[aria-current="page"] { background: none; color: var(--fg); border: 0; box-shadow: inset 0 -2px 0 var(--acc); }
+.season-pills button span { color: var(--mut); }
+.filters, .season-pills { gap: 8px 22px; }
+.chips { gap: 8px 18px; }
+.filters select, .catalogue-page select, .anime-catalogue select { background-color: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding-left: 2px; }
+.filters select:hover, .catalogue-page select:hover, .anime-catalogue select:hover { background-color: transparent; border-color: transparent; color: #fff; }
+@media (max-width: 700px) {
+  .dock { background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .dock::before { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -46px calc(50% - 50vw) calc(-10px - env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, #08080bf5 0%, #08080bf2 55%, transparent 100%); }
+  .dock a.active { background: none; box-shadow: none; }
+  .nav .quick-trigger { background: none; border-color: transparent; }
+}
+@media (max-width: 700px) {
+  .filters > button, .filters > a, .season-pills > button { flex: none; justify-content: flex-start; text-align: left; }
+  .dock::before { inset: -64px calc(50% - 50vw) calc(-10px - env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, #08080bf7 0%, #08080bf5 68%, transparent 100%); }
+}
+.catalogue-page .filters > button:not(.on), .anime-catalogue .filters > button:not(.on) { height: auto; padding: 8px 2px; }
+.catalogue-page .filters > button, .anime-catalogue .filters > button { height: auto; padding: 8px 2px; font-size: 14px; font-weight: 600; }
