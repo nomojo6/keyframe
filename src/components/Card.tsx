@@ -51,21 +51,25 @@ export default function Card({ item, kind, to, progress, onDismiss }: { item: It
   }
   return (
     <div className="card">
-      <Link to={to ?? `/title/${k}/${item.id}`}>
-        <div className="poster">
-          {poster}
+      <div className="card-art">
+        <Link to={to ?? `/title/${k}/${item.id}`} className="card-poster-link" tabIndex={-1} aria-hidden="true">
+          <div className="poster">
+            {poster}
+          </div>
+        </Link>
+        <div className="card-badges">
+          <Rating className="score" title={titleOf(item)} rating={item.vote_average} />
+          <NewTag date={item.release_date || item.first_air_date} />
         </div>
+        <button className={`save ${saved ? "on" : ""}`} onClick={() => toggleWatchlist(toSaved(item, k))} aria-label={`Save ${titleOf(item)} to watchlist`} aria-pressed={saved}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+            <path d="M6 4h12v16l-6-4-6 4z" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
+      <Link to={to ?? `/title/${k}/${item.id}`} className="card-meta-link">
         <div className="meta"><b>{titleOf(item)}</b><small>{[yearOf(item), k === "tv" ? "TV" : "Movie"].filter(Boolean).join(" · ")}</small></div>
       </Link>
-      <div className="card-badges">
-        <Rating className="score" title={titleOf(item)} rating={item.vote_average} />
-        <NewTag date={item.release_date || item.first_air_date} />
-      </div>
-      <button className={`save ${saved ? "on" : ""}`} onClick={() => toggleWatchlist(toSaved(item, k))} aria-label={`Save ${titleOf(item)} to watchlist`} aria-pressed={saved}>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-          <path d="M6 4h12v16l-6-4-6 4z" strokeLinejoin="round" />
-        </svg>
-      </button>
       {onDismiss && <button className="continue-dismiss" type="button" onClick={onDismiss}
         aria-label={`Hide ${titleOf(item)} from Continue Watching`}>Hide</button>}
     </div>

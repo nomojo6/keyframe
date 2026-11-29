@@ -351,12 +351,6 @@ body:has(.trailer-dialog[open]) { overflow: hidden; }
 .recent-searches li button:hover, .recent-searches li a:hover { color: var(--acc); }
 .quick-panel .recent-searches { margin: 8px; }
 .quick-panel .recent-searches h2 { font-size: 15px; }
-.catalogue-list { display: grid; gap: 8px; }
-.catalogue-list .card { border-radius: var(--r); background: var(--card); }
-.catalogue-list .card > a:first-child { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px 48px 8px 8px; }
-.catalogue-list .card .score { left: 11px; top: 11px; }
-.catalogue-list .card .save { opacity: 1; top: 50%; transform: translateY(-50%); }
-.catalogue-list .card .poster { border-radius: 6px; }
 
 .continue-dismiss { background: transparent; color: var(--mut); border: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 12px; padding: 2px 4px; }
 .continue-dismiss:hover { color: var(--acc); }
@@ -742,7 +736,7 @@ main#main-content > :first-child:not(.hero) { padding-top: calc(var(--nav-h) + 3
 .title-body .row { padding-inline: 0; padding-block: 0; }
 .title-body .row + .row { margin-top: 56px; }
 .title-body .row h2, .title-body section > h2, .title-body .details-info h2 { font-size: 22px; margin: 0 0 20px; }
-.title-body .rail { gap: 20px; padding-bottom: 12px; }
+.title-body .rail { gap: 20px; }
 .title-body .cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 28px 20px; overflow: visible; }
 .title-body .cast a { flex: none; display: grid; justify-items: center; gap: 6px; }
 .title-body .cast img, .title-body .cast .ph { width: 100px; height: 100px; }
@@ -791,21 +785,19 @@ main#main-content > :first-child:not(.hero) { padding-top: calc(var(--nav-h) + 3
 }
 
 /* Poster cards: rating and New tag share the top-left row; the save button sits at the poster's bottom-right corner */
-.card:not(.resume-card) { container-type: inline-size; }
 .card-badges { position: absolute; top: 6px; left: 6px; z-index: 3; display: flex; align-items: center; gap: 6px; }
 .card-badges .score { position: static; }
 .card-badges .new-tag { margin: 0; padding: 4px 9px; box-shadow: 0 6px 16px -6px #000a; }
-.card:not(.resume-card) .save { top: calc(150cqw - 40px); right: 8px; }
 
 /* Living red aura behind a hovered card: fades in, then breathes and drifts for as long as the card is hovered */
 @keyframes aura-in {
   from { box-shadow: 0 0 0 0 #fc1c0400, 0 0 0 0 #fc1c0400, 0 0 0 0 #fc1c0400; }
-  to { box-shadow: 0 0 0 1px #fc1c0488, 0 8px 24px -6px #fc1c04a0, 0 0 16px 0 #fc1c0455; }
+  to { box-shadow: 0 0 0 1px #fc1c0480, 0 4px 14px -4px #fc1c0480, 0 0 10px 0 #fc1c0440; }
 }
 @keyframes aura-breathe {
-  0%, 100% { box-shadow: 0 0 0 1px #fc1c0488, 0 8px 24px -6px #fc1c04a0, 0 0 16px 0 #fc1c0455; }
-  30% { box-shadow: 0 0 0 1px #fc1c04b8, 6px 12px 42px -4px #fc1c04c8, -4px 0 34px 4px #fc1c0477; }
-  60% { box-shadow: 0 0 0 1px #fc1c04a0, -6px 10px 36px -5px #fc1c04b4, 5px 0 28px 3px #fc1c0466; }
+  0%, 100% { box-shadow: 0 0 0 1px #fc1c0480, 0 4px 14px -4px #fc1c0480, 0 0 10px 0 #fc1c0440; }
+  30% { box-shadow: 0 0 0 1px #fc1c04a8, 3px 6px 20px -3px #fc1c04a0, -2px 0 16px 2px #fc1c0455; }
+  60% { box-shadow: 0 0 0 1px #fc1c0498, -3px 5px 18px -3px #fc1c0490, 2px 0 14px 1px #fc1c0450; }
 }
 .card:not(.resume-card):hover .poster, .card:not(.resume-card):focus-within .poster,
 .resume-card:hover .resume-art, .resume-card:focus-within .resume-art {
@@ -815,7 +807,7 @@ main#main-content > :first-child:not(.hero) { padding-top: calc(var(--nav-h) + 3
 @media (prefers-reduced-motion: reduce) {
   .card:not(.resume-card):hover .poster, .card:not(.resume-card):focus-within .poster,
   .resume-card:hover .resume-art, .resume-card:focus-within .resume-art {
-    animation: none; box-shadow: 0 0 0 1px #fc1c0488, 0 8px 24px -6px #fc1c04a0, 0 0 16px 0 #fc1c0455;
+    animation: none; box-shadow: 0 0 0 1px #fc1c0480, 0 4px 14px -4px #fc1c0480, 0 0 10px 0 #fc1c0440;
   }
 }
 
@@ -846,3 +838,11 @@ main#main-content > :first-child:not(.hero) { padding-top: calc(var(--nav-h) + 3
 .reviews-score { margin: 0 0 20px; font-size: 16px; }
 .review-pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 24px 0; color: var(--mut); }
 .review-pager .btn:disabled { opacity: .45; cursor: default; }
+
+/* Aura room: rows keep space around the cards so the glow is never clipped; title text sits above the glow */
+.card-art { position: relative; }
+.card-poster-link, .card-meta-link { display: block; }
+.card .meta { position: relative; z-index: 2; }
+.card .save { top: auto; bottom: 8px; right: 8px; }
+.rail { --aura-room: min(26px, var(--gutter)); padding: 26px var(--aura-room); margin: -26px calc(-1 * var(--aura-room)); scroll-padding-inline: var(--aura-room); }
+.rail-heading { position: relative; z-index: 3; }
