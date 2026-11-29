@@ -88,9 +88,9 @@ export default function Hero({ items }: { items: Item[] }) {
           <div>
             {it.overview && <FeaturedSynopsis text={it.overview} />}
             <p className="featured-meta">
+              <span className="featured-kind">Featured</span>
               <RatingLink kind={kindOf(it)} id={it.id} title={titleOf(it)} rating={it.vote_average} /> {yearOf(it)}
               <NewTag date={it.release_date || it.first_air_date} />
-              <span className="featured-kind">Featured {kindOf(it) === "tv" ? "series" : "movie"}</span>
             </p>
           </div>
         </div>

@@ -667,7 +667,7 @@ main#main-content > * { animation: fx-page .4s var(--ease-glass) both; }
 .featured-details > div { min-height: 0; overflow: hidden; }
 .featured-details.is-collapsed { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
 .featured-meta { align-items: center; flex-wrap: wrap; }
-.featured-meta .featured-kind { margin: 0; color: #fff; background: var(--glass-1); border: 1px solid var(--line-2); font-weight: 700; }
+.featured-meta .featured-kind { display: inline; margin: 0; padding: 0; color: #fff; background: none; border: 0; border-radius: 0; font-size: inherit; font-weight: 700; letter-spacing: 0; text-transform: none; }
 .trailer-tap { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer; }
 .trailer-tap[hidden] { display: none; }
 .trailer-tap:focus-visible { box-shadow: inset 0 0 0 3px var(--acc); }
