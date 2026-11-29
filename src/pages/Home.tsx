@@ -1,24 +1,69 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Item, Page, img, kindOf, titleOf, yearOf } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import Row, { Rail } from "../components/Row";
-import { history } from "../lib/store";
+import HeroHeading from "../components/HeroHeading";
+import ShareTitle from "../components/ShareTitle";
+import HeroTrailer from "../components/HeroTrailer";
+import YouTubeHeroTrailer, { findTrailer, TitleVideos } from "../components/YouTubeHeroTrailer";
+import { history, resumePath } from "../lib/store";
+
+function FeaturedTrailer({ item, enabled, onComplete }: { item: Item; enabled: boolean; onComplete?: () => void }) {
+  const { data } = useFetch<{ url: string | null }>(enabled ? `/hero-trailer/${kindOf(item)}/${item.id}` : null);
+  const { data: title } = useFetch<TitleVideos>(enabled ? `/title/${kindOf(item)}/${item.id}` : null);
+  const youtube = findTrailer(title);
+  if (enabled && youtube && !data?.url) return <YouTubeHeroTrailer videoId={youtube} onComplete={onComplete} />;
+  return <HeroTrailer src={data?.url ?? null} enabled={enabled} onComplete={onComplete} />;
+}
 
 function Hero({ items }: { items: Item[] }) {
   const [i, setI] = useState(0);
-  useEffect(() => { const t = setInterval(() => setI((x) => (x + 1) % items.length), 8000); return () => clearInterval(t); }, [items.length]);
-  const it = items[i];
+  const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [hovering, setHovering] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [advancePending, setAdvancePending] = useState(false);
+  const active = items.length ? i % items.length : 0;
+  const it = items[active];
+  const requestAdvance = useCallback(() => setAdvancePending(true), []);
+  useEffect(() => {
+    if (!advancePending || hovering || focused || paused || items.length < 2) return;
+    setAdvancePending(false);
+    setI((current) => (current + 1) % items.length);
+  }, [advancePending, hovering, focused, paused, items.length]);
+  function select(index: number) {
+    setAdvancePending(false);
+    setI(index);
+  }
   if (!it) return null;
+  const titlePath = `/title/${kindOf(it)}/${it.id}`;
   return (
-    <section className="hero" style={{ backgroundImage: `linear-gradient(to top,var(--bg),transparent 60%),linear-gradient(to right,var(--bg),transparent 70%),url(${img(it.backdrop_path, "w1280")})` }}>
-      <div>
-        <h1>{titleOf(it)}</h1>
-        <p className="sub">★ {it.vote_average?.toFixed(1)} · {yearOf(it)} · {kindOf(it) === "tv" ? "TV Show" : "Movie"}</p>
-        <p className="ov">{it.overview}</p>
-        <Link className="btn" to={`/title/${kindOf(it)}/${it.id}`}>▶ Watch / Details</Link>
+    <section className="hero featured" aria-label="Featured titles"
+      onMouseEnter={() => setHovering(true)} onMouseLeave={() => setHovering(false)}
+      onFocus={() => setFocused(true)} onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}>
+      <div className="featured-art" key={titlePath} aria-hidden="true">
+        <img src={img(it.backdrop_path, "w1280")} alt="" fetchPriority={active === 0 ? "high" : "auto"} />
+        <FeaturedTrailer item={it} enabled={!paused} onComplete={items.length > 1 ? requestAdvance : undefined} />
       </div>
-      <div className="dots">{items.map((_, n) => <button key={n} className={n === i ? "on" : ""} onClick={() => setI(n)} aria-label={`Slide ${n + 1}`} />)}</div>
+      <div className="featured-copy" key={titlePath}>
+        <span className="featured-kind">Featured {kindOf(it) === "tv" ? "series" : "movie"}</span>
+        <HeroHeading kind={kindOf(it)} id={it.id} title={titleOf(it)} />
+        <p className="ov">{it.overview}</p>
+        <p className="featured-meta">{(it.vote_average ?? 0) > 0 && <span>★ {it.vote_average?.toFixed(1)}</span>} {yearOf(it)}</p>
+        <div className="featured-actions">
+          <Link className="btn play" to={`${titlePath}?play=1`}><span className="play-symbol" aria-hidden="true" />Watch</Link>
+          <Link className="btn ghost" to={titlePath}>Details</Link>
+          <ShareTitle path={titlePath} title={titleOf(it)} />
+        </div>
+      </div>
+      <div className="dots">
+        {items.length > 1 && <button className="carousel-toggle" onClick={() => select((active + items.length - 1) % items.length)} aria-label="Previous featured title">‹</button>}
+        {items.map((item, n) => <button key={`${kindOf(item)}/${item.id}`} className={n === active ? "on" : ""} onClick={() => select(n)} aria-current={n === active ? "true" : undefined} aria-label={`Show ${titleOf(item)}`} />)}
+        {items.length > 1 && <button className="carousel-toggle" onClick={() => select((active + 1) % items.length)} aria-label="Next featured title">›</button>}
+        <button className="carousel-toggle" onClick={() => setPaused(!paused)} aria-label={paused ? "Resume carousel" : "Pause carousel"}>{paused ? "▶" : "Ⅱ"}</button>
+      </div>
     </section>
   );
 }
@@ -26,11 +71,12 @@ function Hero({ items }: { items: Item[] }) {
 export default function Home() {
   const trending = useFetch<Page>("/trending/all?window=week");
   const hist = history.use();
-  if (trending.error) return <p className="empty">{trending.error}. Set <code>TMDB_API_KEY</code> on the server.</p>;
+  
   return (
     <>
+      {trending.error && <p className="empty" role="status">Trending titles are temporarily unavailable.</p>}
       <Hero items={(trending.data?.results ?? []).filter((x) => x.backdrop_path).slice(0, 6)} />
-      {hist.length > 0 && <Rail title="Continue Watching" items={hist.map((h) => ({ id: h.id, media_type: h.kind, title: h.title, name: h.title, poster_path: h.poster }))} />}
+      {hist.length > 0 && <Rail title="Continue Watching" items={hist.map((h) => ({ id: h.id, media_type: h.kind, title: h.title, name: h.title, poster_path: h.poster }))} linkTo={(_, index) => resumePath(hist[index])} />}
       <Rail title="Trending This Week" items={trending.data?.results ?? []} />
       <Row title="Popular Movies" path="/list/movie/popular" kind="movie" />
       <Row title="Top Rated Movies" path="/list/movie/top_rated" kind="movie" />

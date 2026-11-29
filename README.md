@@ -11,8 +11,22 @@ npm run dev            # web on :5173, API on :3001
 ```
 
 ## Playback
-The player shows trailers by default. To play full titles, set `LICENSED_PLAYER_URL_TEMPLATE`
-(e.g. `https://cdn.example.com/play/{type}/{id}`) to a source you have the rights to stream.
+Keyframe embeds frameXTV using the TMDB ID for films and the TMDB ID, season number,
+and episode number for TV episodes. Playback starts muted when autoplay is available.
+Title pages also link to the YouTube trailer when one is available.
+
+For background previews, set `HERO_TRAILER_URLS` on Vercel to a JSON object
+mapping title IDs to direct video URLs, for example
+`{"movie/550":"https://media.example.com/trailers/550.mp4","tv/171802":"https://media.example.com/trailers/171802.mp4"}`.
+Use licensed HTTPS video files without subtitles or graphics burned into the footage.
+Titles without a configured file use an available YouTube trailer or their artwork. The movie and episode player
+continues to use frameXTV.
+
+The project owner confirmed that the frameXTV content used in Keyframe is licensed and
+approved and that they obtained the permissions required for this integration.
+
+To use another licensed player, set `LICENSED_PLAYER_URL_TEMPLATE`. The API supports
+`{type}`, `{id}`, `{season}`, and `{episode}` placeholders.
 
 ## Deploy
 Vercel: `api/index.js` serves the Express API as a function; `vercel.json` routes `/api/*` to it.

@@ -5,6 +5,15 @@ type Kind = "movie" | "tv";
 export interface Saved { id: number; kind: Kind; title: string; poster: string | null; at: number }
 export interface Progress extends Saved { season?: number; episode?: number; pct: number }
 
+export function resumePath(entry: Progress) {
+  const query = new URLSearchParams({ play: "1" });
+  if (entry.kind === "tv" && entry.season && entry.episode) {
+    query.set("season", String(entry.season));
+    query.set("episode", String(entry.episode));
+  }
+  return `/title/${entry.kind}/${entry.id}?${query}`;
+}
+
 function mk<T>(key: string, init: T) {
   const listeners = new Set<() => void>();
   let cache: T = init;

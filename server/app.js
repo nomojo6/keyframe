@@ -3,6 +3,16 @@ import express from "express";
 const app = express();
 const KEY = process.env.TMDB_API_KEY || "";
 const PLAYER = process.env.LICENSED_PLAYER_URL_TEMPLATE || "";
+const heroTrailers = new Map();
+try {
+  const configured = JSON.parse(process.env.HERO_TRAILER_URLS || "{}");
+  for (const [title, source] of Object.entries(configured)) {
+    if (!/^(movie|tv)\/[1-9]\d*$/.test(title) || typeof source !== "string") continue;
+    if (URL.canParse(source) && new URL(source).protocol === "https:") heroTrailers.set(title, source);
+  }
+} catch {
+  console.error("HERO_TRAILER_URLS must be a JSON object");
+}
 const TMDB = "https://api.themoviedb.org/3";
 const cache = new Map();
 const TTL = 10 * 60 * 1000;
@@ -27,7 +37,21 @@ async function tmdb(p, params = {}) {
 const wrap = (fn) => (req, res) => fn(req, res).then((d) => res.json(d)).catch((e) => res.status(e.status || 500).json({ error: e.message }));
 const type = (t) => (t === "tv" ? "tv" : "movie");
 
-app.get("/api/config", (_q, res) => res.json({ hasKey: !!KEY, hasPlayer: !!PLAYER }));
+app.get("/api/config", (_q, res) => res.json({ hasKey: !!KEY, hasPlayer: true }));
+app.get("/api/hero-trailer/:kind/:id", (req, res) => {
+  const { kind, id } = req.params;
+  res.json({ url: heroTrailers.get(`${kind}/${id}`) ?? null });
+});
+app.get("/api/title-logo/:kind/:id", wrap(async (req) => {
+  const { kind, id } = req.params;
+  if (!/^(movie|tv)$/.test(kind) || !/^[1-9]\d*$/.test(id)) {
+    throw Object.assign(new Error("Invalid title"), { status: 400 });
+  }
+  const images = await tmdb(`/${kind}/${id}/images`, { include_image_language: "en,null" });
+  const logos = images.logos ?? [];
+  const logo = logos.find((image) => image.iso_639_1 === "en") ?? logos.find((image) => !image.iso_639_1);
+  return { path: logo?.file_path ?? null };
+}));
 app.get("/api/trending/:type?", wrap((q) => tmdb(`/trending/${q.params.type || "all"}/${q.query.window === "day" ? "day" : "week"}`, { page: q.query.page })));
 app.get("/api/list/:type/:list", wrap((q) => {
   const t = type(q.params.type);
@@ -52,10 +76,21 @@ app.get("/api/title/:type/:id", wrap((q) => {
 }));
 app.get("/api/title/tv/:id/season/:n", wrap((q) => tmdb(`/tv/${encodeURIComponent(q.params.id)}/season/${encodeURIComponent(q.params.n)}`)));
 app.get("/api/person/:id", wrap((q) => tmdb(`/person/${encodeURIComponent(q.params.id)}`, { append_to_response: "combined_credits" })));
-// Only returns a URL when the operator configured a source they are licensed to use.
-app.get("/api/play/:type/:id", (q, res) => {
-  if (!PLAYER) return res.json({ url: null });
-  res.json({ url: PLAYER.replace("{type}", type(q.params.type)).replace("{id}", encodeURIComponent(q.params.id)) });
+app.get("/api/play/:type/:id/:season?/:episode?", (q, res) => {
+  const { id, season, episode } = q.params;
+  const kind = type(q.params.type);
+  const isEpisode = kind === "tv";
+  const positiveInteger = /^[1-9]\d*$/;
+  if (!positiveInteger.test(id) ||
+      (isEpisode && (!season || !episode || !positiveInteger.test(season) || !positiveInteger.test(episode))) ||
+      (!isEpisode && (season || episode))) {
+    return res.status(400).json({ error: "Invalid title or episode" });
+  }
+  const template = PLAYER || (isEpisode
+    ? "https://framextv.cc/embed/{id}/{season}/{episode}?autoplay=1&muted=1"
+    : "https://framextv.cc/embed/{id}?autoplay=1&muted=1");
+  res.json({ url: template.replaceAll("{type}", kind).replaceAll("{id}", id)
+    .replaceAll("{season}", season || "").replaceAll("{episode}", episode || "") });
 });
 
 export default app;

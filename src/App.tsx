@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import Browse from "./pages/Browse";
@@ -23,10 +23,10 @@ export default function App() {
           <Route path="/movies" element={<Browse kind="movie" />} />
           <Route path="/tv" element={<Browse kind="tv" />} />
           <Route path="/search" element={<Search />} />
-          <Route path="/title/:kind/:id" element={<Title />} />
+          <Route path="/title/:kind/:id" element={<Title key={loc.pathname + loc.search} />} />
           <Route path="/person/:id" element={<Person />} />
           <Route path="/library" element={<Library />} />
-          <Route path="*" element={<p className="empty">Page not found.</p>} />
+          <Route path="*" element={<section className="empty"><h1>Page not found</h1><p>Find a title through search or return to the catalogue.</p><Link className="btn" to="/">Back to Home</Link></section>} />
         </Routes>
       </main>
     </>

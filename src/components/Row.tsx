@@ -3,7 +3,7 @@ import { Item, Page } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import Card from "./Card";
 
-export function Rail({ title, items, kind }: { title: string; items: Item[]; kind?: "movie" | "tv" }) {
+export function Rail({ title, items, kind, linkTo }: { title: string; items: Item[]; kind?: "movie" | "tv"; linkTo?: (item: Item, index: number) => string }) {
   const ref = useRef<HTMLDivElement>(null);
   if (!items.length) return null;
   const by = (d: number) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.85, behavior: "smooth" });
@@ -11,7 +11,7 @@ export function Rail({ title, items, kind }: { title: string; items: Item[]; kin
     <section className="row">
       <h2>{title}</h2>
       <button className="arrow l" onClick={() => by(-1)} aria-label="Scroll left">‹</button>
-      <div className="rail" ref={ref}>{items.map((i) => <Card key={`${i.media_type}${i.id}`} item={i} kind={kind} />)}</div>
+      <div className="rail" ref={ref}>{items.map((i, index) => <Card key={`${i.media_type}${i.id}`} item={i} kind={kind} to={linkTo?.(i, index)} />)}</div>
       <button className="arrow r" onClick={() => by(1)} aria-label="Scroll right">›</button>
     </section>
   );

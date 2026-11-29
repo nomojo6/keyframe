@@ -26,8 +26,11 @@ export default function Browse({ kind }: { kind: "movie" | "tv" }) {
         <select value={sort} onChange={(e) => set("sort", e.target.value)} aria-label="Sort">{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         <input type="number" placeholder="Year" value={year} onChange={(e) => set("year", e.target.value)} aria-label="Year" />
         <select value={min} onChange={(e) => set("min", e.target.value)} aria-label="Minimum rating"><option value="">Any rating</option>{[5, 6, 7, 8].map((n) => <option key={n} value={n}>{n}+ ★</option>)}</select>
+        {!!sp.size && <button onClick={() => setSp({})}>Reset filters</button>}
       </div>
       {error && <p className="empty">{error}</p>}
+      {loading && !pages.length && <div className="grid" role="status" aria-label="Loading titles">{Array.from({ length: 8 }, (_, index) => <div key={index} className="sk" />)}</div>}
+      {!loading && !error && !pages.length && <p className="empty">No titles match these filters.</p>}
       <div className="grid">{pages.map((i) => <Card key={i.id} item={i} kind={kind} />)}</div>
       {data && page < Math.min(data.total_pages, 500) && <button className="btn center" disabled={loading} onClick={() => setPage((p) => p + 1)}>{loading ? "Loading…" : "Load more"}</button>}
     </div>

@@ -1,16 +1,20 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Item, img, titleOf, yearOf } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import { Rail } from "../components/Row";
+import HeroHeading from "../components/HeroHeading";
+import ShareTitle from "../components/ShareTitle";
 import Player from "../components/Player";
+import HeroTrailer from "../components/HeroTrailer";
+import YouTubeHeroTrailer, { findTrailer } from "../components/YouTubeHeroTrailer";
 import { toSaved, toggleWatchlist, watchlist } from "../lib/store";
 
 interface Detail extends Item {
   tagline?: string; runtime?: number; episode_run_time?: number[]; number_of_seasons?: number; status?: string;
   genres: { id: number; name: string }[]; seasons?: { season_number: number; name: string; episode_count: number }[];
   credits: { cast: { id: number; name: string; character: string; profile_path: string | null }[]; crew: { name: string; job: string }[] };
-  videos: { results: { key: string; site: string; type: string; name: string }[] };
+  videos: { results: { key: string; site: string; type: string; name: string; official?: boolean }[] };
   recommendations: { results: Item[] }; similar: { results: Item[] };
 }
 interface Season { episodes: { episode_number: number; name: string; overview: string; still_path: string | null; runtime: number | null; air_date: string }[] }
@@ -19,39 +23,60 @@ export default function Title() {
   const { kind: k, id } = useParams();
   const kind = k === "tv" ? "tv" : "movie";
   const { data: d, error, loading } = useFetch<Detail>(`/title/${kind}/${id}`);
-  const [season, setSeason] = useState(1);
-  const [ep, setEp] = useState(1);
-  const [playing, setPlaying] = useState(false);
+  const [params] = useSearchParams();
+  const [season, setSeason] = useState(() => Math.max(1, Number.parseInt(params.get("season") ?? "", 10) || 1));
+  const [ep, setEp] = useState(() => Math.max(1, Number.parseInt(params.get("episode") ?? "", 10) || 1));
+  const [playing, setPlaying] = useState(() => params.get("play") === "1");
+  const [trailerPaused, setTrailerPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const player = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (playing && d) player.current?.scrollIntoView({ block: "start" });
+  }, [playing, d, season, ep]);
   const eps = useFetch<Season>(kind === "tv" ? `/title/tv/${id}/season/${season}` : null);
+  const { data: heroTrailer } = useFetch<{ url: string | null }>(`/hero-trailer/${kind}/${id}`);
   const list = watchlist.use();
   if (loading) return <p className="empty">Loading…</p>;
   if (error || !d) return <p className="empty">{error}</p>;
   const saved = list.some((x) => x.id === d.id && x.kind === kind);
   const trailer = (d.videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer") || d.videos.results.find((v) => v.site === "YouTube"))?.key;
+  const youtubeHero = findTrailer(d);
+  const heroEnabled = !playing && !trailerPaused;
   const director = d.credits.crew.find((c) => c.job === "Director")?.name;
   const rt = d.runtime || d.episode_run_time?.[0];
   return (
     <>
-      <section className="hero detail" style={{ backgroundImage: `linear-gradient(to top,var(--bg),transparent 70%),linear-gradient(to right,var(--bg),transparent 80%),url(${img(d.backdrop_path, "w1280")})` }}>
+      <section className="hero detail" style={{ backgroundImage: `url(${img(d.backdrop_path, "w1280")})` }}>
         <div>
-          <h1>{titleOf(d)}</h1>
+          <HeroHeading kind={kind} id={d.id} title={titleOf(d)} />
           {d.tagline && <p className="sub"><i>{d.tagline}</i></p>}
           <p className="sub">★ {d.vote_average?.toFixed(1)} · {yearOf(d)}{rt ? ` · ${rt} min` : ""}{d.number_of_seasons ? ` · ${d.number_of_seasons} seasons` : ""}{d.status ? ` · ${d.status}` : ""}</p>
           <p className="chips">{d.genres.map((g) => <Link key={g.id} to={`/${kind === "tv" ? "tv" : "movies"}?genre=${g.id}`}>{g.name}</Link>)}</p>
           <p className="ov">{d.overview}</p>
           {director && <p className="sub">Director: {director}</p>}
-          <button className="btn" onClick={() => setPlaying((p) => !p)}>{playing ? "■ Close player" : "▶ Play"}</button>{" "}
+          <div className="title-actions">
+          <button className={`btn ${playing ? "ghost" : "play"}`} onClick={() => setPlaying((p) => !p)}>
+            {playing ? "Close player" : <><span className="play-symbol" aria-hidden="true" />Play</>}
+          </button>{" "}
           <button className="btn ghost" onClick={() => toggleWatchlist(toSaved(d, kind))}>{saved ? "✓ In watchlist" : "+ Watchlist"}</button>
+          <ShareTitle path={`/title/${kind}/${d.id}`} title={titleOf(d)} />
+          </div>
         </div>
+        {heroEnabled && (heroTrailer?.url
+          ? <HeroTrailer src={heroTrailer.url} enabled />
+          : youtubeHero && <YouTubeHeroTrailer videoId={youtubeHero} />)}
+        {(heroTrailer?.url || youtubeHero) && !playing && <button className="btn ghost detail-trailer-toggle" onClick={() => setTrailerPaused((paused) => !paused)}>{trailerPaused ? "Enable trailer preview" : "Turn off trailer preview"}</button>}
       </section>
       <div className="page">
-        {playing && <Player kind={kind} id={d.id} trailer={trailer} entry={{ ...toSaved(d, kind), pct: 0, ...(kind === "tv" ? { season, episode: ep } : {}) }} />}
+        {playing && <div className="player-anchor" ref={player}><Player key={`${kind}/${d.id}/${season}/${ep}`} kind={kind} id={d.id} trailer={trailer} entry={{ ...toSaved(d, kind), pct: 0, ...(kind === "tv" ? { season, episode: ep } : {}) }} /></div>}
         {kind === "tv" && d.seasons && (
           <section>
             <h2>Episodes</h2>
             <select value={season} onChange={(e) => { setSeason(+e.target.value); setEp(1); }} aria-label="Season">{d.seasons.filter((s) => s.season_number > 0).map((s) => <option key={s.season_number} value={s.season_number}>{s.name} ({s.episode_count})</option>)}</select>
+            {eps.loading && <p role="status" className="sub">Loading episodes…</p>}
+            {eps.error && <p role="status" className="sub">Episodes are temporarily unavailable.</p>}
+            {!eps.loading && !eps.error && !eps.data?.episodes.length && <p className="sub">No episodes listed for this season.</p>}
             <div className="eps">{eps.data?.episodes.map((e) => (
-              <button key={e.episode_number} className={e.episode_number === ep ? "on" : ""} onClick={() => { setEp(e.episode_number); setPlaying(true); }}>
+              <button key={e.episode_number} className={e.episode_number === ep ? "on" : ""} aria-pressed={e.episode_number === ep} onClick={() => { setEp(e.episode_number); setPlaying(true); }}>
                 {e.still_path && <img loading="lazy" src={img(e.still_path, "w300")} alt="" />}
                 <span><b>{e.episode_number}. {e.name}</b><small>{e.air_date}{e.runtime ? ` · ${e.runtime}m` : ""}</small><small>{e.overview}</small></span>
               </button>))}</div>
