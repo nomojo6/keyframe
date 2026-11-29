@@ -451,3 +451,15 @@ body:has(.trailer-dialog[open]) { overflow: hidden; }
 
 .anime-catalogue select:disabled { opacity: .6; }
 .player-anchor.theatre .player:fullscreen { position: static; width: 100%; height: 100%; transform: none; }
+
+#title-details { scroll-margin-top: 100px; }
+body:has(.episode-picker[open]) { overflow: hidden; }
+.episode-picker { width: min(680px, calc(100% - 24px)); max-height: 84svh; padding: 0; border: 1px solid var(--line); border-radius: var(--r); color: var(--fg); background: var(--card); }
+.episode-picker::backdrop { background: #000c; }
+.episode-picker-content { padding: 16px; }
+.episode-picker-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.episode-picker-header h2 { margin: 0; }
+.episode-picker-seasons { margin-block: 12px; flex-wrap: nowrap; overflow-x: auto; padding: 4px; }
+.episode-picker-seasons button { flex: none; }
+.episode-picker-seasons button[aria-pressed="true"] { border-color: var(--acc); }
+.episode-picker .eps button { border: 1px solid var(--line); }

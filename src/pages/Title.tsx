@@ -14,6 +14,7 @@ import { futureRelease, movieAwaitingRelease, releaseNotice } from "../lib/relea
 import { formatPosition } from "../lib/playback";
 import ShareTitle from "../components/ShareTitle";
 import UpNext from "../components/UpNext";
+import EpisodePicker, { Episode, SeasonData, SeasonSummary } from "../components/EpisodePicker";
 import PlaybackShortcuts from "../components/PlaybackShortcuts";
 import Player from "../components/Player";
 import HeroTrailer from "../components/HeroTrailer";
@@ -23,13 +24,11 @@ import { history, isComplete, resumePath, prefs, setAutoplayNext, toSaved, toggl
 interface Detail extends Item {
   original_title?: string; original_name?: string; production_companies?: { id: number; name: string }[];
   tagline?: string; runtime?: number; episode_run_time?: number[]; number_of_seasons?: number; status?: string;
-  genres: { id: number; name: string }[]; seasons?: { season_number: number; name: string; episode_count: number }[];
+  genres: { id: number; name: string }[]; seasons?: SeasonSummary[];
   credits: { cast: { id: number; name: string; character: string; profile_path: string | null }[]; crew: { name: string; job: string }[] };
   videos: { results: { key: string; site: string; type: string; name: string; official?: boolean }[] };
   recommendations: { results: Item[] }; similar: { results: Item[] };
 }
-interface Episode { episode_number: number; name: string; overview: string; still_path: string | null; runtime: number | null; air_date: string }
-interface Season { episodes: Episode[] }
 interface EpisodeChoice { season: number; episode: Episode }
 
 export default function Title() {
@@ -46,6 +45,7 @@ export default function Title() {
   const [finishedEpisode, setFinishedEpisode] = useState("");
   const [resumeEnabled, setResumeEnabled] = useState(true);
   const { autoplayNext = false } = prefs.use();
+  const [pickingEpisode, setPickingEpisode] = useState(false);
   const [theatre, setTheatre] = useState(false);
   const [playing, setPlaying] = useState(() => params.get("play") === "1");
   const [activeTrailer, setActiveTrailer] = useState<{ key: string; name: string } | null>(null);
@@ -53,7 +53,7 @@ export default function Title() {
   const [trailerSound, setTrailerSound] = useState(false);
   const pageVisible = usePageVisible();
   const player = useRef<HTMLDivElement>(null);
-  const eps = useFetch<Season>(valid && kind === "tv" ? `/title/tv/${id}/season/${season}` : null);
+  const eps = useFetch<SeasonData>(valid && kind === "tv" ? `/title/tv/${id}/season/${season}` : null);
   const episodeItems = eps.data?.episodes ?? [];
   const selectedIndex = episodeItems.findIndex((episode) => episode.episode_number === ep);
   const releaseDate = kind === "movie" ? d?.release_date : (episodeItems[selectedIndex]?.air_date || d?.first_air_date);
@@ -68,8 +68,8 @@ export default function Title() {
   const previousSeason = showPlayer && selectedIndex === 0 && seasonIndex > 0 ? seasons[seasonIndex - 1].season_number : null;
   const nextSeason = showPlayer && selectedIndex >= 0 && selectedIndex === episodeItems.length - 1 && seasonIndex >= 0
     ? seasons[seasonIndex + 1]?.season_number : null;
-  const earlier = useFetch<Season>(previousSeason ? `/title/tv/${id}/season/${previousSeason}` : null);
-  const later = useFetch<Season>(nextSeason ? `/title/tv/${id}/season/${nextSeason}` : null);
+  const earlier = useFetch<SeasonData>(previousSeason ? `/title/tv/${id}/season/${previousSeason}` : null);
+  const later = useFetch<SeasonData>(nextSeason ? `/title/tv/${id}/season/${nextSeason}` : null);
   const { data: heroTrailer } = useFetch<{ url: string | null }>(valid ? `/hero-trailer/${kind}/${id}` : null);
   const list = watchlist.use();
   const historyEntries = history.use();
@@ -137,7 +137,7 @@ export default function Title() {
   }
   return (
     <>
-      <section className="hero detail">
+      <section className="hero detail" id="title-details">
         <div>
           <HeroHeading kind={kind} id={d.id} title={titleOf(d)} />
           {original && original !== titleOf(d) && <p className="sub">{original}</p>}
@@ -172,6 +172,8 @@ export default function Title() {
           {!trailerPaused && <button className="btn ghost" aria-pressed={trailerSound} onClick={() => setTrailerSound((current) => !current)}>Trailer sound</button>}
         </div>}
       </section>
+      {pickingEpisode && <EpisodePicker id={d.id} seasons={seasons} currentSeason={season} currentEpisode={ep}
+        onClose={() => setPickingEpisode(false)} onSelect={(targetSeason, episode) => playEpisode({ season: targetSeason, episode })} />}
       {activeTrailer && <TrailerDialog video={activeTrailer} onClose={() => setActiveTrailer(null)} />}
       <div className="page">
         {playing && !awaitingRelease && eps.loading && <VideoSkeleton label="Loading episode player" />}
@@ -186,7 +188,8 @@ export default function Title() {
             <button className="btn ghost" disabled={!canAdvance} onClick={() => canAdvance && playEpisode(canAdvance)}>{!next && !nextSeason ? "Final episode" : "Next episode"}</button>
           </nav>}
           {kind === "tv" && <div className="episode-options">
-            <a href="#episodes">Browse episodes</a>
+            <button className="btn ghost" aria-haspopup="dialog" onClick={() => setPickingEpisode(true)}>Browse episodes</button>
+            <button className="btn ghost" onClick={() => { setFinishedEpisode(""); setPlaying(false); document.getElementById("title-details")?.scrollIntoView({ block: "start" }); }}>Back to details</button>
             <label><input type="checkbox" checked={autoplayNext} onChange={(event) => setAutoplayNext(event.target.checked)} /> Autoplay next episode</label>
           </div>}
           {(earlier.error || later.error) && <p className="sub">An adjacent season is unavailable. <button className="btn ghost" onClick={() => { if (earlier.error) earlier.retry(); if (later.error) later.retry(); }}>Try again</button></p>}
