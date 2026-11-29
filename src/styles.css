@@ -1271,3 +1271,21 @@ h1, h2, h3, .logo, .meta b, .tagline, .footer-brand, .player-title { letter-spac
 }
 .nav .logo:hover::before, .nav .logo:focus-visible::before { opacity: 1; animation: under-glow 3.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .nav .logo:hover::before { animation: none; } }
+
+/* Living aura from underneath: swells, shrinks and drifts side to side the whole time it is shown. Nothing else changes on hover. */
+.card:hover .meta b, .card:focus-within .meta b { color: inherit; }
+@keyframes aura-alive {
+  0%   { opacity: .75; transform: translateX(-9%) scale(.92, .85); }
+  25%  { opacity: 1;   transform: translateX(2%)  scale(1.08, 1.15); }
+  50%  { opacity: .8;  transform: translateX(9%)  scale(.96, .9); }
+  75%  { opacity: 1;   transform: translateX(-3%) scale(1.1, 1.2); }
+  100% { opacity: .75; transform: translateX(-9%) scale(.92, .85); }
+}
+.card-art::before, .resume-card .resume-art::before { background: radial-gradient(ellipse at 50% 30%, #fc1c04e6 0%, #fc1c0494 40%, #fc1c0430 72%, transparent 100%); }
+.card:hover .card-art::before, .card:focus-within .card-art::before, .card:active .card-art::before,
+.resume-card:hover .resume-art::before, .resume-card:focus-within .resume-art::before { opacity: 1; animation: aura-alive 3.2s ease-in-out infinite; }
+.nav .logo::before { opacity: .8; animation: aura-alive 4.2s ease-in-out infinite; }
+.nav .logo:hover::before, .nav .logo:focus-visible::before { animation: aura-alive 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .card:hover .card-art::before, .card:focus-within .card-art::before, .nav .logo::before, .nav .logo:hover::before { animation: none; }
+}
