@@ -3,7 +3,11 @@ import type { Item } from "./api";
 
 type Kind = "movie" | "tv";
 export interface Saved { id: number; kind: Kind; title: string; poster: string | null; at: number }
-export interface Progress extends Saved { season?: number; episode?: number; pct: number }
+export interface Progress extends Saved { season?: number; episode?: number; pct: number; seconds?: number; duration?: number }
+
+export function progressKey(entry: Pick<Progress, "kind" | "id" | "season" | "episode">) {
+  return entry.kind === "tv" ? `tv/${entry.id}/${entry.season ?? 1}/${entry.episode ?? 1}` : `movie/${entry.id}`;
+}
 
 export function resumePath(entry: Progress) {
   const query = new URLSearchParams({ play: "1" });
@@ -11,6 +15,8 @@ export function resumePath(entry: Progress) {
     query.set("season", String(entry.season));
     query.set("episode", String(entry.episode));
   }
+  const seconds = entry.seconds ?? 0;
+  if (!isComplete(entry) && Number.isFinite(seconds) && seconds >= 1) query.set("start", String(Math.floor(seconds)));
   return `/title/${entry.kind}/${entry.id}?${query}`;
 }
 
@@ -33,10 +39,24 @@ export function toggleWatchlist(s: Saved) {
   const l = watchlist.get();
   watchlist.set(l.some((x) => x.id === s.id && x.kind === s.kind) ? l.filter((x) => !(x.id === s.id && x.kind === s.kind)) : [s, ...l]);
 }
-export function recordProgress(p: Progress) {
-  history.set([p, ...history.get().filter((x) => !(x.id === p.id && x.kind === p.kind))].slice(0, 60));
+export function isComplete(entry: Progress) {
+  return typeof entry.duration === "number" && entry.duration > 0 && entry.pct >= 98;
 }
-export function removeHistory(id: number, kind: Kind) { history.set(history.get().filter((x) => !(x.id === id && x.kind === kind))); }
+
+export function recordProgress(entry: Progress, preservePosition = false) {
+  const current = history.get();
+  const key = progressKey(entry);
+  const prior = current.find((item) => progressKey(item) === key);
+  const next = preservePosition && prior
+    ? { ...entry, pct: prior.pct, seconds: prior.seconds, duration: prior.duration }
+    : entry;
+  history.set([{ ...next, at: Date.now() }, ...current.filter((item) => progressKey(item) !== key)].slice(0, 60));
+}
+
+export function removeHistory(entry: Progress) {
+  const key = progressKey(entry);
+  history.set(history.get().filter((item) => progressKey(item) !== key));
+}
 export function addRecent(q: string) {
   const p = prefs.get(); prefs.set({ ...p, recent: [q, ...p.recent.filter((r) => r !== q)].slice(0, 8) });
 }

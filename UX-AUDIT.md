@@ -103,7 +103,7 @@ Sources: [Continue Watching card](https://framextv.cc/assets/ContinueWatchingCar
 | 72 | Player surfaces startup feedback | Already present |
 | 73 | Playback error offers retry | Added for playback URL request failures |
 | 74 | Playback error offers an exit to details | Already present on title page |
-| 75 | Resume distinguishes continuing from restarting | Pending, requires reliable playback telemetry |
+| 75 | Resume distinguishes continuing from restarting | Pending, requires reliable playback telemetry | | Added a restart control and saved timestamp resume for frameXTV. |
 | 76 | Watch screen offers previous episode | Pending | | Added previous-episode navigation within the selected season. |
 | 77 | Watch screen offers next episode | Pending | | Added next-episode navigation within the selected season. |
 | 78 | Watch screen labels the first-episode boundary | Pending |
@@ -150,7 +150,7 @@ Sources: [MediaCard](https://framextv.cc/assets/MediaCard-Bwn_Tnbk.js), [Discove
 114. Discovery rails can render either a row or grid. KeyFrame already uses both, pending a user switch.
 115. Recommendation rails have dedicated left and right actions. Already present.
 116. Resume cards show a remaining-time label. Requires source playback telemetry.
-117. Resume cards show a progress bar. Requires source playback telemetry.
+117. Resume cards show a progress bar. Added a progress bar and elapsed/total time on Continue Watching cards.
 118. Resume cards repeat the direct link on the title line. Keep a single clear card link.
 119. Resume cards have a text fallback when poster loading fails. Added through the shared card.
 120. Resume art uses an enlarged decorative background behind the poster. Keep KeyFrame's cleaner full-color artwork.
@@ -226,7 +226,7 @@ Sources: [DetailFacts](https://framextv.cc/assets/DetailFacts-uqLClETy.js), [Mov
 180. Detail limits the number of visible genre labels. Keep KeyFrame's clickable genres and check wrapping.
 181. Longer synopses offer expansion. Pending.
 182. Expansion is shown only when synopsis content overflows. Pending.
-183. Details display actual viewed progress when available. Requires telemetry.
+183. Details display actual viewed progress when available. Progress now appears in Continue Watching and History. The title hero tracker remains pending.
 184. Details present a resume cue near the primary action. Pending.
 185. Unreleased title actions explain why playback is unavailable. Pending.
 186. The release explanation accommodates keyboard interaction. Pending.
@@ -256,7 +256,7 @@ Sources: [Watch](https://framextv.cc/assets/WatchPage-C9WDcP4H.js), [Progress](h
 205. Watch can show a separate stream startup status. Already present.
 206. Playback failure explains that the provider may be temporarily unavailable. Pending where provider feedback is available.
 207. A resume prompt can be dismissed. Pending with telemetry.
-208. The restart action labels its destination time. Pending with telemetry.
+208. The restart action labels its destination time. Added Restart from beginning to the frameXTV player tools.
 209. The episode drawer has a distinct close action. Pending if a drawer is introduced.
 210. The episode chooser identifies what is currently playing. Added the current season and episode near the player.
 211. The next-episode prompt shows countdown progress. Pending with end events.
@@ -267,15 +267,15 @@ Sources: [Watch](https://framextv.cc/assets/WatchPage-C9WDcP4H.js), [Progress](h
 216. Unreleased watch state has a dedicated return button. Pending with release guards.
 217. Watch retains a route to cast and trailers without losing the title context. Already present on the same page.
 218. Movies use title-level progress keys. Already present.
-219. TV progress is keyed by season and episode. Pending independent resume points.
+219. TV progress is keyed by season and episode. Added independent TV season and episode keys. Home shows one recent entry per title.
 220. Progress updates emit a change notification. Already present in-process via store subscriptions.
 221. Progress storage handles read failures. Already present.
 222. Progress storage handles write failures. Already present.
 223. Progress display can format short remaining times in minutes. Pending.
 224. Progress display handles hour-long remaining durations. Pending.
-225. Progress display supports hour and minute playback positions. Pending.
+225. Progress display supports hour and minute playback positions. Added H:MM:SS and M:SS formatting in history and resume labels.
 226. History separates completed and in-progress entries. Pending with playback completion data.
-227. Completed entries use Watch Again rather than Resume. Pending.
+227. Completed entries use Watch Again rather than Resume. Added Watch again to completed entries.
 228. The history-clear prompt explicitly describes the data that will be removed. Added an explanation of what clearing history removes.
 229. History offers Cancel before removing all entries. Added a Cancel action in the confirmation dialog.
 230. My List shows the total saved count. Already present in tab count.

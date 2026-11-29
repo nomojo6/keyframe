@@ -1,32 +1,74 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFetch } from "../lib/useFetch";
+import { formatPosition, frameXtvSource, playbackSample } from "../lib/playback";
 import { Progress, recordProgress } from "../lib/store";
 
-export default function Player({ kind, id, trailer, entry }: { kind: "movie" | "tv"; id: number; trailer?: string; entry: Progress }) {
+export default function Player({ kind, id, trailer, entry, start = 0 }: {
+  kind: "movie" | "tv"; id: number; trailer?: string; entry: Progress; start?: number;
+}) {
+  const iframe = useRef<HTMLIFrameElement>(null);
+  const entryRef = useRef(entry);
+  entryRef.current = entry;
+  const [restart, setRestart] = useState(0);
   const episodePath = kind === "tv" ? `/${entry.season}/${entry.episode}` : "";
   const { data, loading, error, retry } = useFetch<{ url: string | null }>(`/play/${kind}/${id}${episodePath}`);
-  const src = loading ? null : data?.url || (trailer ? `https://www.youtube-nocookie.com/embed/${trailer}` : null);
-  useEffect(() => { if (data?.url && !loading) recordProgress(entry); }, [data?.url, loading]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (loading) return <p className="empty">Loading player…</p>;
+  const offset = restart ? 0 : start;
+  const source = data?.url ?? null;
+  const frameXtv = frameXtvSource(source, restart || offset > 0 ? offset : undefined);
+  const origin = frameXtv?.origin;
+  const src = frameXtv?.href || source || (trailer ? `https://www.youtube-nocookie.com/embed/${trailer}` : null);
+
+  useEffect(() => {
+    if (!source) return;
+    recordProgress(entryRef.current, !restart);
+    if (!origin) return;
+
+    const frameWindow = iframe.current?.contentWindow;
+    let pending: ReturnType<typeof playbackSample> = null;
+    let persistedAt = 0;
+    let persistedPercent = 0;
+
+    function persist() {
+      if (!pending) return;
+      recordProgress({ ...entryRef.current, ...pending });
+      persistedAt = Date.now();
+      persistedPercent = pending.pct;
+      pending = null;
+    }
+
+    function receive(event: MessageEvent) {
+      if (event.origin !== origin || !frameWindow || event.source !== frameWindow) return;
+      const sample = playbackSample(event.data);
+      if (!sample) return;
+      pending = sample;
+      if (Date.now() - persistedAt >= 5000 || (sample.pct >= 98 && persistedPercent < 98)) persist();
+    }
+
+    window.addEventListener("message", receive);
+    window.addEventListener("pagehide", persist);
+    return () => {
+      window.removeEventListener("message", receive);
+      window.removeEventListener("pagehide", persist);
+      persist();
+    };
+  }, [source, origin, restart]);
+
+  if (loading) return <p className="empty" role="status">Loading player…</p>;
   if (!src && !error) return <p className="empty">No playable source is configured for this title.</p>;
-  const isTrailer = !data?.url && !!trailer;
-  return (
-    <>
-      {error && <p role="status">The playback service is temporarily unavailable. <button className="btn ghost" onClick={retry}>Try again</button></p>}
-      {src && <div className="player">
-        <iframe
-          src={src}
-          title={isTrailer ? "YouTube trailer" : "Player"}
-          allow="autoplay; fullscreen; picture-in-picture"
-          allowFullScreen
-          referrerPolicy={isTrailer ? "strict-origin-when-cross-origin" : "no-referrer"}
-        />
-      </div>}
-      {trailer && (
-        <p>
-          <a href={`https://www.youtube.com/watch?v=${trailer}`} target="_blank" rel="noopener noreferrer">Watch trailer on YouTube</a>
-        </p>
-      )}
-    </>
-  );
+  const isTrailer = !source && !!trailer;
+  return <>
+    {error && <p role="status">The playback service is temporarily unavailable. <button className="btn ghost" onClick={retry}>Try again</button></p>}
+    {src && <div className="player">
+      <iframe key={restart} ref={iframe} src={src} title={isTrailer ? "YouTube trailer" : "Player"}
+        allow="autoplay; fullscreen; picture-in-picture" allowFullScreen
+        referrerPolicy={isTrailer ? "strict-origin-when-cross-origin" : "no-referrer"} />
+    </div>}
+    {(frameXtv || trailer) && <div className="player-tools">
+      {frameXtv && <>
+        {offset > 0 && <span className="sub">Resume point {formatPosition(offset)}</span>}
+        <button className="btn ghost" onClick={() => setRestart((current) => current + 1)}>Restart from beginning</button>
+      </>}
+      {trailer && <a href={`https://www.youtube.com/watch?v=${trailer}`} target="_blank" rel="noopener noreferrer">Watch trailer on YouTube</a>}
+    </div>}
+  </>;
 }

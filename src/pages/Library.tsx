@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { img } from "../lib/api";
-import { history, removeHistory, resumePath, watchlist } from "../lib/store";
+import WatchProgress from "../components/WatchProgress";
+import { history, isComplete, progressKey, removeHistory, resumePath, watchlist } from "../lib/store";
 import Card from "../components/Card";
 
 export default function Library() {
@@ -35,9 +36,9 @@ export default function Library() {
     {showHistory && <>
       {!hist.length && <div className="empty"><p>Titles you open the player for show up here.</p><Link className="btn ghost" to="/">Discover something to watch</Link></div>}
       <div className="hist">{hist.map((item) => (
-        <div key={`${item.kind}/${item.id}`} className="h-item">
-          <Link to={resumePath(item)}>{item.poster && <img src={img(item.poster, "w92")} alt="" />}<span>{item.title}{item.season ? ` · S${item.season}E${item.episode}` : ""}</span><span className="resume-label">Resume</span></Link>
-          <button onClick={() => removeHistory(item.id, item.kind)} aria-label={`Remove ${item.title} from history`}>✕</button>
+        <div key={progressKey(item)} className="h-item">
+          <Link to={resumePath(item)}>{item.poster && <img src={img(item.poster, "w92")} alt="" />}<span>{item.title}{item.season ? ` · S${item.season}E${item.episode}` : ""}<WatchProgress entry={item} /></span><span className="resume-label">{isComplete(item) ? "Watch again" : "Resume"}</span></Link>
+          <button onClick={() => removeHistory(item)} aria-label={`Remove ${item.title}${item.season ? ` season ${item.season} episode ${item.episode}` : ""} from history`}>✕</button>
         </div>
       ))}</div>
     </>}

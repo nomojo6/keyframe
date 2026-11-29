@@ -26,6 +26,9 @@ export default function Title() {
   const kind = k === "tv" ? "tv" : "movie";
   const { data: d, error, loading } = useFetch<Detail>(`/title/${kind}/${id}`);
   const [params] = useSearchParams();
+  const start = Number(params.get("start"));
+  const resumeSeason = Number(params.get("season") ?? 1);
+  const resumeEpisode = Number(params.get("episode") ?? 1);
   const [season, setSeason] = useState(() => Math.max(1, Number.parseInt(params.get("season") ?? "", 10) || 1));
   const [ep, setEp] = useState(() => Math.max(1, Number.parseInt(params.get("episode") ?? "", 10) || 1));
   const [playing, setPlaying] = useState(() => params.get("play") === "1");
@@ -89,7 +92,7 @@ export default function Title() {
       </section>
       <div className="page">
         {playing && <div className="player-anchor" ref={player}>
-          <Player key={`${kind}/${d.id}/${season}/${ep}`} kind={kind} id={d.id} trailer={trailer} entry={{ ...toSaved(d, kind), pct: 0, ...(kind === "tv" ? { season, episode: ep } : {}) }} />
+          <Player key={`${kind}/${d.id}/${season}/${ep}`} kind={kind} id={d.id} trailer={trailer} start={Number.isFinite(start) && start > 0 && (kind === "movie" || (season === resumeSeason && ep === resumeEpisode)) ? start : 0} entry={{ ...toSaved(d, kind), pct: 0, ...(kind === "tv" ? { season, episode: ep } : {}) }} />
           {kind === "tv" && selectedIndex >= 0 && <nav className="episode-nav" aria-label="Episode playback">
             <button className="btn ghost" disabled={!previous || unreleased(previous.air_date)} onClick={() => previous && setEp(previous.episode_number)}>Previous episode</button>
             <span>Now playing · S{season} E{ep}</span>

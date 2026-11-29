@@ -35,3 +35,7 @@ The code at `5d73b2a` built successfully on Vercel at https://keyframe-noactczs2
 ## Discovery batch
 
 Vercel preview: https://keyframe-o372p6yhr-nomojo6s-projects.vercel.app/. The build passed. Browser checks opened the Home Now Playing rail's matching collection, ran a scoped movie search for Blade Runner, confirmed TV-only results on the TV-scoped link, and opened the Crime genre filter from TV. Catalogue and Home rows have retry controls. Failure handling was reviewed in code and was not induced during the live smoke test.
+
+## Playback and progress batch
+
+Vercel preview: https://keyframe-fajmonifl-nomojo6s-projects.vercel.app/. The build passed. Live browser verification confirmed that Fight Club played near the requested 1:32 offset, restart requested 0:00, History recorded a live 1:35 position, and reopening History passed that saved timestamp to frameXTV. The Wire kept separate S1E1 and S1E2 entries, and Next episode did not inherit the prior episode's offset. Progress uses messages from the actual frameXTV iframe and is scoped to that origin and window. Other player providers keep episode-level History unless they supply a supported telemetry integration. Completion is inferred from reaching 98% and was not exercised end-to-end in the browser.
