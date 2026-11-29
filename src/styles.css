@@ -1392,3 +1392,5 @@ h1, h2, h3, .logo, .meta b, .tagline, .footer-brand, .player-title { letter-spac
 }
 .title-actions .sound-toggle:hover, .title-actions .icon-round:hover, .title-actions .share-title button:hover { background: none; color: var(--acc); }
 .title-actions .sound-toggle, .hero.detail .sound-toggle, .sound-toggle { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; width: auto; height: auto; padding: 8px 6px; }
+
+.reviews-score .red, .review-list .red { color: var(--acc); font-weight: 700; }
