@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { img, titleOf, yearOf } from "../lib/api";
+import { img, titleOf } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import { usePageVisible } from "../lib/usePageVisible";
 import { futureRelease, movieAwaitingRelease, releaseNotice } from "../lib/release";
@@ -124,7 +124,6 @@ export default function Watch() {
             <div className="player-heading">
               <PlayerTitle kind={kind} id={d.id} title={titleOf(d)} />
               <span className="player-badge">{kind === "tv" ? "Series" : "Film"}</span>
-              <p className="player-meta">{[yearOf(d), d.genres.map((g) => g.name).join(" / ")].filter(Boolean).join(" · ")}</p>
             </div>
           </div>
           <div className="player-actions">
