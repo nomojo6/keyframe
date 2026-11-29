@@ -8,10 +8,10 @@ export function Mark({ size = 24 }: { size?: number }) {
   );
 }
 
-export default function Logo() {
+export default function Logo({ tile = false }: { tile?: boolean }) {
   return (
     <span className="brand-lockup">
-      <Mark size={24} />
+      {tile ? <span className="logo-tile"><Mark size={22} /></span> : <Mark size={24} />}
       <span className="wordmark">Keyframe</span>
     </span>
   );

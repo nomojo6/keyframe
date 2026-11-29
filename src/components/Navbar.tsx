@@ -27,7 +27,7 @@ export default function Navbar() {
     <>
       <header className="nav">
         <Link to="/" className="logo" aria-label="Keyframe home">
-          <Logo />
+          <Logo tile />
         </Link>
         <nav className="main-nav" aria-label="Main navigation"><Links /></nav>
         <QuickSearch />

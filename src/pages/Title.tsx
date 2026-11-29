@@ -14,6 +14,7 @@ import { futureRelease, movieAwaitingRelease, releaseNotice } from "../lib/relea
 import { formatPosition } from "../lib/playback";
 import ShareTitle from "../components/ShareTitle";
 import NewTag from "../components/NewTag";
+import TitleDetails from "../components/TitleDetails";
 import { SeasonData, SeasonSummary } from "../components/EpisodePicker";
 import HeroTrailer from "../components/HeroTrailer";
 import YouTubeHeroTrailer, { findTrailer } from "../components/YouTubeHeroTrailer";
@@ -26,6 +27,15 @@ export interface Detail extends Item {
   credits: { cast: { id: number; name: string; character: string; profile_path: string | null }[]; crew: { name: string; job: string }[] };
   videos: { results: { key: string; site: string; type: string; name: string; official?: boolean }[] };
   recommendations: { results: Item[] }; similar: { results: Item[] };
+  vote_count?: number; homepage?: string; imdb_id?: string; external_ids?: { imdb_id?: string | null };
+  budget?: number; revenue?: number; original_language?: string; type?: string; in_production?: boolean;
+  spoken_languages?: { english_name: string }[]; production_countries?: { iso_3166_1: string; name: string }[];
+  belongs_to_collection?: { name: string } | null;
+  release_dates?: { results: { iso_3166_1: string; release_dates: { certification: string }[] }[] };
+  content_ratings?: { results: { iso_3166_1: string; rating: string }[] };
+  created_by?: { id: number; name: string }[]; networks?: { id: number; name: string }[];
+  number_of_episodes?: number; last_air_date?: string;
+  next_episode_to_air?: { air_date?: string; season_number?: number; episode_number?: number } | null;
 }
 
 export default function Title() {
@@ -76,7 +86,6 @@ export default function Title() {
   const tabs = [
     kind === "tv" && !!seasons.length && { id: "episodes", label: "Episodes" },
     (!!d.similar.results.length || !!d.recommendations.results.length) && { id: "more", label: "More like this" },
-    !!d.credits.cast.length && { id: "cast", label: "Cast" },
     { id: "details", label: "Details" },
   ].filter((item): item is { id: string; label: string } => !!item);
   const activeTab = tabs.find((item) => item.id === tab)?.id ?? tabs[0]?.id;
@@ -189,27 +198,7 @@ export default function Title() {
           <Rail title="Recommended" items={d.recommendations.results} kind={kind} />
           <Rail title="More like this" items={d.similar.results} kind={kind} />
         </div>}
-        {activeTab === "cast" && <section id="cast" role="tabpanel" aria-labelledby="tab-cast">
-          <h2>Cast</h2>
-          <div className="cast">{d.credits.cast.slice(0, 20).map((c) => <Link key={c.id} to={`/person/${c.id}`}>{c.profile_path ? <img loading="lazy" src={img(c.profile_path, "w185")} alt="" /> : <span className="ph">👤</span>}<b>{c.name}</b><small>{c.character}</small></Link>)}</div>
-        </section>}
-        {activeTab === "details" && videos.length > 1 && <section><h2>Videos</h2><div className="chips">{videos.slice(0, 6).map((video) => (
-          <button key={video.key} onClick={() => openTrailer(video)}>{video.name}</button>
-        ))}</div></section>}
-        {activeTab === "details" && <section id="details-info" className="details-info" role="tabpanel" aria-labelledby="tab-details">
-          <h2>Details</h2>
-          <dl>
-            {original && original !== titleOf(d) && <><dt>Original title</dt><dd>{original}</dd></>}
-            {titleStatus && <><dt>Status</dt><dd>{titleStatus}</dd></>}
-            {runtime && <><dt>Runtime</dt><dd>{runtime}</dd></>}
-            {director && <><dt>Director</dt><dd>{director}</dd></>}
-            {d.number_of_seasons && <><dt>Seasons</dt><dd>{d.number_of_seasons}</dd></>}
-          </dl>
-          {!!d.production_companies?.length && <>
-            <h3>Studios</h3>
-            <ul className="chips">{d.production_companies.map((company) => <li key={company.id}>{company.name}</li>)}</ul>
-          </>}
-        </section>}
+        {activeTab === "details" && <TitleDetails d={d} kind={kind} videos={videos} onTrailer={openTrailer} />}
       </div>
     </>
   );
