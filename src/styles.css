@@ -217,6 +217,7 @@ h1, h2, h3, .logo, .meta b {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(var(--hero-zoom));
 }
 .hero-trailer video::cue { visibility: hidden; }
 .hero.detail { isolation: isolate; }
@@ -234,11 +235,14 @@ h1, h2, h3, .logo, .meta b {
 @media (prefers-reduced-motion: reduce) { .hero-trailer.is-playing { transition: none; } }
 
 .hero-trailer:has(iframe) { container-type: size; }
+/* --hero-zoom crops the black bars baked into 4:3 and 2.39:1 trailers and the
+   pillarbox YouTube adds inside its 16:9 frame. 1.35 covers both common cases. */
+.hero-trailer { --hero-zoom: 1.35; }
 .hero-trailer iframe {
   position: absolute;
   inset: 50% auto auto 50%;
-  width: max(100cqw, calc(100cqh * 16 / 9));
-  height: max(100cqh, calc(100cqw * 9 / 16));
+  width: calc(max(100cqw, calc(100cqh * 16 / 9)) * var(--hero-zoom));
+  height: calc(max(100cqh, calc(100cqw * 9 / 16)) * var(--hero-zoom));
   transform: translate(-50%, -50%);
   border: 0;
   pointer-events: none;
@@ -271,13 +275,14 @@ h1, h2, h3, .logo, .meta b {
 
 .hero-heading { position: relative; }
 .hero-heading img { display: none; max-width: min(100%, 430px); max-height: 140px; width: auto; height: auto; object-fit: contain; object-position: left center; filter: drop-shadow(0 1px 2px #fff5) drop-shadow(0 2px 12px #000a); }
-.hero-heading.has-logo img { display: block; }
+.hero-heading.has-logo img { display: block; margin-bottom: 24px; }
 .hero-heading.has-logo span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .title-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .share-title { display: flex; gap: 6px; flex-wrap: wrap; }
 .featured .dots button { min-height: 30px; }
 @media (max-width: 650px) {
   .hero-heading img { max-width: min(92%, 370px); max-height: 106px; }
+  .hero-heading.has-logo img { margin-bottom: 18px; }
 }
 
 .search-page-form input { flex: 1; min-width: min(100%, 240px); max-width: 620px; }
@@ -470,3 +475,9 @@ body:has(.episode-picker[open]) { overflow: hidden; }
 .tagline { margin: 0; font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500; color: var(--mut); }
 .tagline-accent { color: var(--acc); font-weight: 600; }
 @media (prefers-reduced-motion: no-preference) { .brand-lockup > svg { transition: transform 220ms ease; } .logo:hover .brand-lockup > svg { transform: translateX(-2px); } }
+
+/* Trailer sound: round icon button beside Watch / Details */
+.sound-toggle { display: inline-grid; place-items: center; width: 46px; height: 46px; padding: 0; border-radius: 50%; border: 1px solid #ffffff48; background: #ffffff12; color: #fff; cursor: pointer; flex-shrink: 0; }
+.sound-toggle:hover { background: #ffffff24; }
+.sound-toggle[aria-label="Unmute trailer"] { color: var(--mut); }
+.sound-toggle:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }

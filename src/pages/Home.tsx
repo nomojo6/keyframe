@@ -9,10 +9,18 @@ import { GenreLinks } from "../components/CatalogueLinks";
 import Row, { Rail } from "../components/Row";
 import FeaturedSynopsis from "../components/FeaturedSynopsis";
 import HeroHeading from "../components/HeroHeading";
-import ShareTitle from "../components/ShareTitle";
 import HeroTrailer from "../components/HeroTrailer";
 import YouTubeHeroTrailer, { findTrailer, TitleVideos } from "../components/YouTubeHeroTrailer";
 import { history, isComplete, prefs, resumePath, setContinueWatching, titleKey, watchlist } from "../lib/store";
+
+function SoundIcon({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" />
+      {on ? <><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9 9 0 0 1 0 13" /></> : <path d="m22 9-6 6M16 9l6 6" />}
+    </svg>
+  );
+}
 
 function FeaturedTrailer({ item, enabled, muted, onComplete }: { item: Item; enabled: boolean; muted: boolean; onComplete?: () => void }) {
   const { data } = useFetch<{ url: string | null }>(enabled ? `/hero-trailer/${kindOf(item)}/${item.id}` : null);
@@ -75,8 +83,10 @@ function Hero({ items }: { items: Item[] }) {
         <div className="featured-actions">
           <Link className="btn play" to={`${titlePath}?play=1`}><span className="play-symbol" aria-hidden="true" />Watch</Link>
           <Link className="btn ghost" to={titlePath}>Details</Link>
-          <ShareTitle path={titlePath} title={titleOf(it)} />
-          {!paused && <button className="btn ghost" aria-pressed={sound} onClick={() => setSound((current) => !current)}>Trailer sound</button>}
+          {!paused && <button type="button" className="sound-toggle" onClick={() => setSound((current) => !current)}
+            aria-label={sound ? "Mute trailer" : "Unmute trailer"} title={sound ? "Mute trailer" : "Unmute trailer"}>
+            <SoundIcon on={sound} />
+          </button>}
         </div>
       </div>
       <div className="dots">
