@@ -19,7 +19,7 @@ export default function Anime() {
 
   useEffect(() => {
     const previous = document.title;
-    document.title = "Anime · KeyFrame";
+    document.title = "Anime · Keyframe";
     return () => { document.title = previous; };
   }, []);
 

@@ -20,7 +20,7 @@ export default function Reviews() {
   useEffect(() => {
     if (!titleName) return;
     const previous = document.title;
-    document.title = `${titleName} reviews · KeyFrame`;
+    document.title = `${titleName} reviews · Keyframe`;
     return () => { document.title = previous; };
   }, [titleName]);
 

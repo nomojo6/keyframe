@@ -19,7 +19,7 @@ export default function Trailers() {
 
   useEffect(() => {
     const previous = document.title;
-    document.title = "Trailers · KeyFrame";
+    document.title = "Trailers · Keyframe";
     return () => { document.title = previous; };
   }, []);
 

@@ -76,7 +76,7 @@ export default function QuickSearch() {
       <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /></svg>
       <span>Search</span><kbd>{navigator.platform.includes("Mac") ? "⌘" : "Ctrl"} K</kbd>
     </button>
-    <dialog ref={dialog} className="quick-dialog" aria-label="Search KeyFrame" onClose={() => setOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+    <dialog ref={dialog} className="quick-dialog" aria-label="Search Keyframe" onClose={() => setOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="quick-panel" onKeyDown={(event) => {
         if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
         const links = [...event.currentTarget.querySelectorAll<HTMLAnchorElement>(".quick-results a, .recent-searches a")];

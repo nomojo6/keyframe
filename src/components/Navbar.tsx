@@ -1,18 +1,14 @@
 import { Link, NavLink } from "react-router-dom";
 import QuickSearch from "./QuickSearch";
+import Logo from "./Logo";
 import { prefs, setTheme } from "../lib/store";
 
 export default function Navbar() {
   const { theme } = prefs.use();
   return (
     <header className="nav">
-      <Link to="/" className="logo">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
-          <path d="M12 2 21 7v10l-9 5-9-5V7z" stroke="currentColor" strokeWidth="1.4" />
-          <path d="M12 2v20" stroke="currentColor" opacity=".4" />
-          <circle cx="12" cy="12" r="2.6" fill="currentColor" />
-        </svg>
-        Keyframe
+      <Link to="/" className="logo" aria-label="Keyframe home">
+        <Logo />
       </Link>
       <nav aria-label="Main navigation">
         <NavLink to="/" end>Home</NavLink>

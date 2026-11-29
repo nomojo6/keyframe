@@ -86,7 +86,7 @@ export default function Search() {
   }
   useEffect(() => {
     const previous = document.title;
-    document.title = query ? `Search: ${query} · KeyFrame` : "Search · KeyFrame";
+    document.title = query ? `Search: ${query} · Keyframe` : "Search · Keyframe";
     return () => { document.title = previous; };
   }, [query]);
   return <div className="page">

@@ -36,7 +36,7 @@ export default function PlaybackShortcuts({ theatre, onTheatre, onFullscreen, on
     <button className="btn ghost" aria-haspopup="dialog" aria-keyshortcuts="Shift+/" onClick={() => dialog.current?.showModal()}>Keyboard shortcuts</button>
     <dialog ref={dialog} className="confirm-dialog" aria-labelledby="playback-shortcut-title">
       <h2 id="playback-shortcut-title">Keyboard shortcuts</h2>
-      <p>Shortcuts work when focus is on the KeyFrame page.</p>
+      <p>Shortcuts work when focus is on the Keyframe page.</p>
       <dl className="shortcut-list">{shortcuts.map(([key, label]) => <div key={key}><dt><kbd>{key}</kbd></dt><dd>{label}</dd></div>)}</dl>
       <button className="btn ghost" autoFocus onClick={() => dialog.current?.close()}>Close shortcuts</button>
     </dialog>

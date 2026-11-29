@@ -50,7 +50,7 @@ export default function Browse({ kind }: { kind: CatalogueKind }) {
 
   useEffect(() => {
     const previous = document.title;
-    document.title = `${title} · KeyFrame`;
+    document.title = `${title} · Keyframe`;
     return () => { document.title = previous; };
   }, [title]);
 

@@ -76,7 +76,7 @@ export default function Title() {
   useEffect(() => {
     if (!d) return;
     const previous = document.title;
-    document.title = `${titleOf(d)} · KeyFrame`;
+    document.title = `${titleOf(d)} · Keyframe`;
     return () => { document.title = previous; };
   }, [d]);
   if (loading) return <HeroSkeleton />;

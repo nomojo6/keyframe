@@ -1,9 +1,9 @@
-:root{--bg:#080809;--fg:#f7f7fb;--mut:#a8b0c3;--card:#171719;--acc:#ff3b4e;--line:#ffffff20;--r:12px;--gutter:clamp(16px,4vw,56px);color-scheme:dark}
-:root[data-theme=light]{--bg:#f6f5fa;--fg:#14141c;--mut:#5f5d70;--card:#fff;--acc:#c5102e;--line:#28173430;color-scheme:light}
+:root{--bg:#080809;--fg:#f7f7fb;--mut:#a8b0c3;--card:#171719;--acc:#fc1c04;--line:#ffffff20;--r:12px;--gutter:clamp(16px,4vw,56px);color-scheme:dark}
+:root[data-theme=light]{--bg:#f6f5fa;--fg:#14141c;--mut:#5f5d70;--card:#fff;--acc:#c81404;--line:#28173430;color-scheme:light}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif}
 a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
 .nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:12px 24px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
-.logo{font-weight:800;color:var(--acc);font-size:20px}.nav nav{display:flex;gap:16px;flex:1}.nav nav a{color:var(--mut)}.nav nav a.active{color:var(--fg);font-weight:600}
+.logo{color:var(--fg)}.nav nav{display:flex;gap:16px;flex:1}.nav nav a{color:var(--mut)}.nav nav a.active{color:var(--fg);font-weight:600}
 input,select{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit}
 .icon{background:none;border:0;color:var(--fg);font-size:18px;cursor:pointer}
 .btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:99px;padding:10px 20px;font:inherit;font-weight:650;cursor:pointer}.btn.ghost{background:#fff2;color:var(--fg)}.btn.center{display:block;margin:28px auto}
@@ -462,3 +462,11 @@ body:has(.episode-picker[open]) { overflow: hidden; }
 
 .title-studios ul { list-style: none; padding: 0; }
 .title-studios li { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; }
+
+/* Brand lockup: mark + wordmark, tagline (Rewind. Pause. Play. Repeat.) */
+.brand-lockup { display: inline-flex; align-items: center; gap: 12px; color: var(--fg); }
+.brand-lockup > svg { color: var(--fg); flex-shrink: 0; }
+.wordmark { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em; }
+.tagline { margin: 0; font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500; color: var(--mut); }
+.tagline-accent { color: var(--acc); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { .brand-lockup > svg { transition: transform 220ms ease; } .logo:hover .brand-lockup > svg { transform: translateX(-2px); } }
