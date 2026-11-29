@@ -11,6 +11,12 @@ import Title from "./pages/Title";
 import Watch from "./pages/Watch";
 import Person from "./pages/Person";
 import Library from "./pages/Library";
+import NotFound from "./pages/NotFound";
+
+function RouteProgress() {
+  const { pathname } = useLocation();
+  return <div key={pathname} className="route-progress" aria-hidden="true" />;
+}
 
 function ReviewsRedirect() {
   const { kind, id } = useParams();
@@ -24,6 +30,7 @@ export default function App() {
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
+      <RouteProgress />
       <Navbar />
       <main id="main-content" tabIndex={-1}>
         <RouteRecovery key={loc.pathname}>
@@ -39,7 +46,7 @@ export default function App() {
           <Route path="/watch/:kind/:id/:season/:episode" element={<Watch key={loc.pathname + loc.search} />} />
           <Route path="/person/:id" element={<Person />} />
           <Route path="/library" element={<Library />} />
-          <Route path="*" element={<section className="empty"><h1>Page not found</h1><p>Find a title through search or return to the catalogue.</p><Link className="btn" to="/">Back to Home</Link> <Link className="btn ghost" to="/movies">Browse movies</Link> <Link className="btn ghost" to="/search">Search</Link></section>} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
         </RouteRecovery>
       </main>
