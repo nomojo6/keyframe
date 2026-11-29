@@ -367,3 +367,11 @@ body:has(.trailer-dialog[open]) { overflow: hidden; }
 .continue-dismiss:hover { color: var(--acc); }
 .history-section { margin-top: 20px; }
 .history-section .hist { margin-top: 8px; }
+
+.skip-link { position: fixed; top: 8px; left: var(--gutter); z-index: 100; transform: translateY(-150%); background: var(--bg); color: var(--fg); padding: 8px 12px; border-radius: 7px; }
+.skip-link:focus { transform: none; }
+#main-content { scroll-margin-top: 100px; }
+.site-footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 24px; margin-top: 28px; padding: 24px var(--gutter); border-top: 1px solid var(--line); color: var(--mut); }
+.footer-brand { font: 700 18px "Space Grotesk", sans-serif; color: var(--fg); }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.site-footer a:hover { color: var(--acc); }
