@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 
-export default function HeroTrailer({ src, enabled, onComplete }: {
+export default function HeroTrailer({ src, enabled, onComplete, muted = true }: {
   src?: string | null;
   enabled: boolean;
+  muted?: boolean;
   onComplete?: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
+  const muteSetting = useRef(muted);
+  useEffect(() => {
+    muteSetting.current = muted;
+    if (video.current) video.current.muted = muted;
+  }, [muted]);
   const [started, setStarted] = useState(false);
   const [visible, setVisible] = useState(false);
 
@@ -58,7 +64,7 @@ export default function HeroTrailer({ src, enabled, onComplete }: {
     element.addEventListener("ended", finish);
     element.addEventListener("error", finish);
     disableTracks();
-    element.muted = true;
+    element.muted = muteSetting.current;
     element.play().catch(finish);
 
     return () => {
@@ -76,7 +82,7 @@ export default function HeroTrailer({ src, enabled, onComplete }: {
 
   return (
     <div className={`hero-trailer${visible ? " is-playing" : ""}`} aria-hidden="true">
-      {enabled && started && src && <video ref={video} src={src} muted playsInline disablePictureInPicture disableRemotePlayback tabIndex={-1} />}
+      {enabled && started && src && <video ref={video} src={src} muted={muted} playsInline disablePictureInPicture disableRemotePlayback tabIndex={-1} />}
     </div>
   );
 }

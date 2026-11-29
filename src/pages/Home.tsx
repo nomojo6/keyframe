@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Item, Page, img, kindOf, titleOf, yearOf } from "../lib/api";
+import { prefersQuietPreviews, usePageVisible } from "../lib/usePageVisible";
 import { useFetch } from "../lib/useFetch";
 import Row, { Rail } from "../components/Row";
 import HeroHeading from "../components/HeroHeading";
@@ -9,17 +10,19 @@ import HeroTrailer from "../components/HeroTrailer";
 import YouTubeHeroTrailer, { findTrailer, TitleVideos } from "../components/YouTubeHeroTrailer";
 import { history, resumePath, watchlist } from "../lib/store";
 
-function FeaturedTrailer({ item, enabled, onComplete }: { item: Item; enabled: boolean; onComplete?: () => void }) {
+function FeaturedTrailer({ item, enabled, muted, onComplete }: { item: Item; enabled: boolean; muted: boolean; onComplete?: () => void }) {
   const { data } = useFetch<{ url: string | null }>(enabled ? `/hero-trailer/${kindOf(item)}/${item.id}` : null);
   const { data: title } = useFetch<TitleVideos>(enabled ? `/title/${kindOf(item)}/${item.id}` : null);
   const youtube = findTrailer(title);
-  if (enabled && youtube && !data?.url) return <YouTubeHeroTrailer videoId={youtube} onComplete={onComplete} />;
-  return <HeroTrailer src={data?.url ?? null} enabled={enabled} onComplete={onComplete} />;
+  if (enabled && youtube && !data?.url) return <YouTubeHeroTrailer videoId={youtube} muted={muted} onComplete={onComplete} />;
+  return <HeroTrailer src={data?.url ?? null} enabled={enabled} muted={muted} onComplete={onComplete} />;
 }
 
 function Hero({ items }: { items: Item[] }) {
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [paused, setPaused] = useState(prefersQuietPreviews);
+  const [sound, setSound] = useState(false);
+  const pageVisible = usePageVisible();
   const [hovering, setHovering] = useState(false);
   const [focused, setFocused] = useState(false);
   const [advancePending, setAdvancePending] = useState(false);
@@ -27,12 +30,14 @@ function Hero({ items }: { items: Item[] }) {
   const it = items[active];
   const requestAdvance = useCallback(() => setAdvancePending(true), []);
   useEffect(() => {
-    if (!advancePending || hovering || focused || paused || items.length < 2) return;
+    if (!advancePending || hovering || focused || paused || !pageVisible || items.length < 2) return;
     setAdvancePending(false);
+    setSound(false);
     setI((current) => (current + 1) % items.length);
-  }, [advancePending, hovering, focused, paused, items.length]);
+  }, [advancePending, hovering, focused, paused, pageVisible, items.length]);
   function select(index: number) {
     setAdvancePending(false);
+    setSound(false);
     setI(index);
   }
   if (!it) return null;
@@ -45,7 +50,7 @@ function Hero({ items }: { items: Item[] }) {
       }}>
       <div className="featured-art" key={titlePath} aria-hidden="true">
         <img src={img(it.backdrop_path, "w1280")} alt="" fetchPriority={active === 0 ? "high" : "auto"} />
-        <FeaturedTrailer item={it} enabled={!paused} onComplete={items.length > 1 ? requestAdvance : undefined} />
+        <FeaturedTrailer item={it} enabled={!paused && pageVisible} muted={!sound} onComplete={items.length > 1 ? requestAdvance : undefined} />
       </div>
       <div className="featured-copy" key={titlePath}>
         <span className="featured-kind">Featured {kindOf(it) === "tv" ? "series" : "movie"}</span>
@@ -56,6 +61,7 @@ function Hero({ items }: { items: Item[] }) {
           <Link className="btn play" to={`${titlePath}?play=1`}><span className="play-symbol" aria-hidden="true" />Watch</Link>
           <Link className="btn ghost" to={titlePath}>Details</Link>
           <ShareTitle path={titlePath} title={titleOf(it)} />
+          {!paused && <button className="btn ghost" aria-pressed={sound} onClick={() => setSound((current) => !current)}>Trailer sound</button>}
         </div>
       </div>
       <div className="dots">

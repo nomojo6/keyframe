@@ -18,13 +18,13 @@ Source: [Hero](https://framextv.cc/assets/Hero-DsHWcJ5M.js), [HeroTrailer](https
 | 8 | Hides standard YouTube controls | Already present |
 | 9 | Ignores pointer input on the embedded video | Already present |
 | 10 | Excludes the iframe from tab order | Already present |
-| 11 | Offers a site-owned mute or unmute button | Pending |
+| 11 | Offers a site-owned mute or unmute button | Added an explicit Trailer sound button |
 | 12 | Loops the trailer through the embed | Keep KeyFrame's requested advance-on-end behavior |
 | 13 | Pauses carousel rotation on hover | Added in checkpoint |
 | 14 | Pauses carousel rotation on keyboard focus | Added in checkpoint |
-| 15 | Observes page visibility | Pending |
+| 15 | Observes page visibility | Added background-tab preview suspension |
 | 16 | Checks reduced-motion settings before starting trailer | Already present |
-| 17 | Checks browser data-saving settings | Pending |
+| 17 | Checks browser data-saving settings | Added to the autoplay preference |
 | 18 | Uses per-title slide selectors | Already present |
 | 19 | Gives slide selectors title-specific accessible names | Already present |
 | 20 | Identifies a featured movie versus a series | Already present |
@@ -101,7 +101,7 @@ Sources: [Continue Watching card](https://framextv.cc/assets/ContinueWatchingCar
 | 70 | My List offers category filtering | Pending | | Added All, Movies and TV filters. |
 | 71 | My List supports confirmed clear-all | Pending | | Added confirmation before clearing the watchlist. |
 | 72 | Player surfaces startup feedback | Already present |
-| 73 | Playback error offers retry | Pending |
+| 73 | Playback error offers retry | Added for playback URL request failures |
 | 74 | Playback error offers an exit to details | Already present on title page |
 | 75 | Resume distinguishes continuing from restarting | Pending, requires reliable playback telemetry |
 | 76 | Watch screen offers previous episode | Pending | | Added previous-episode navigation within the selected season. |
@@ -177,7 +177,7 @@ Sources: [App shell](https://framextv.cc/assets/index-DvMX4GhI.js), [Search](htt
 136. Previous page is disabled at the start. Pending.
 137. Next page is disabled at the end. Pending.
 138. Pagination smooth-scrolls to the results. Pending, respect reduced motion.
-139. Search has a title-specific browser tab label. Pending.
+139. Search has a title-specific browser tab label. Added.
 140. Missing results echo the user's query. Added the query to the empty-results message.
 141. Missing results offer to clear the query. Added a clear-search link.
 142. Search errors have a distinct heading. Pending.

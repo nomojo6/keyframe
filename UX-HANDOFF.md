@@ -20,7 +20,9 @@ The requested deliverable is at least 250 distinct, evidenced observations about
 - Full search has its own query field, media filters, sorting of loaded results, loading skeletons, examples, retry and empty states.
 - Library has watchlist categories, independent clear confirmations and browse exits. Movie and TV browsing show loaded counts and support oldest-first.
 - The player shows the current episode and previous/next controls within the selected season. Episode listings label future air dates.
-- The final checkpoint build and smoke-test status is recorded in the task handoff.
+- Trailer sound can be enabled explicitly. Background previews are paused when the tab is hidden. Preview autoplay is initially disabled for reduced-motion and data-saving users.
+- Added a retry action for playback URL request failures. Provider-internal errors still depend on the embedded player.
+- Vercel preview for commit `44df5dc`: https://keyframe-mzkf8vnku-nomojo6s-projects.vercel.app/. Browser checks covered a visible TMDB logo for The Wire, switching to the S1E2 frameXTV embed, 18 Blade Runner search results and preservation of history after cancelling Clear history.
 
 ## Evidence and outstanding work
 

@@ -13,6 +13,7 @@ export function findTrailer(title?: TitleVideos) {
 
 interface Player {
   mute(): void;
+  unMute(): void;
   playVideo(): void;
   destroy(): void;
 }
@@ -62,7 +63,14 @@ function loadPlayer() {
   return loading;
 }
 
-export default function YouTubeHeroTrailer({ videoId, onComplete }: { videoId: string; onComplete?: () => void }) {
+export default function YouTubeHeroTrailer({ videoId, onComplete, muted = true }: { videoId: string; onComplete?: () => void; muted?: boolean }) {
+  const readyPlayer = useRef<Player | null>(null);
+  const muteSetting = useRef(muted);
+  useEffect(() => {
+    muteSetting.current = muted;
+    if (muted) readyPlayer.current?.mute();
+    else readyPlayer.current?.unMute();
+  }, [muted]);
   const host = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -79,6 +87,7 @@ export default function YouTubeHeroTrailer({ videoId, onComplete }: { videoId: s
       active = false;
       clearTimeout(watchdog);
       setVisible(false);
+      readyPlayer.current = null;
       player?.destroy();
       container?.replaceChildren();
       onComplete?.();
@@ -103,7 +112,9 @@ export default function YouTubeHeroTrailer({ videoId, onComplete }: { videoId: s
         player = new api.Player(iframe, { events: {
           onReady: ({ target }) => {
             if (!active) return;
-            target.mute();
+            readyPlayer.current = target;
+            if (muteSetting.current) target.mute();
+            else target.unMute();
             target.playVideo();
           },
           onStateChange: ({ data }) => {
@@ -123,6 +134,7 @@ export default function YouTubeHeroTrailer({ videoId, onComplete }: { videoId: s
     return () => {
       clearTimeout(delay);
       clearTimeout(watchdog);
+      readyPlayer.current = null;
       if (active) player?.destroy();
       active = false;
       container.replaceChildren();

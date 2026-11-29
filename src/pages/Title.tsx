@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Item, img, titleOf, yearOf } from "../lib/api";
+import { prefersQuietPreviews, usePageVisible } from "../lib/usePageVisible";
 import { useFetch } from "../lib/useFetch";
 import { Rail } from "../components/Row";
 import HeroHeading from "../components/HeroHeading";
@@ -28,7 +29,9 @@ export default function Title() {
   const [season, setSeason] = useState(() => Math.max(1, Number.parseInt(params.get("season") ?? "", 10) || 1));
   const [ep, setEp] = useState(() => Math.max(1, Number.parseInt(params.get("episode") ?? "", 10) || 1));
   const [playing, setPlaying] = useState(() => params.get("play") === "1");
-  const [trailerPaused, setTrailerPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [trailerPaused, setTrailerPaused] = useState(prefersQuietPreviews);
+  const [trailerSound, setTrailerSound] = useState(false);
+  const pageVisible = usePageVisible();
   const player = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (playing && d) player.current?.scrollIntoView({ block: "start" });
@@ -36,12 +39,18 @@ export default function Title() {
   const eps = useFetch<Season>(kind === "tv" ? `/title/tv/${id}/season/${season}` : null);
   const { data: heroTrailer } = useFetch<{ url: string | null }>(`/hero-trailer/${kind}/${id}`);
   const list = watchlist.use();
+  useEffect(() => {
+    if (!d) return;
+    const previous = document.title;
+    document.title = `${titleOf(d)} · KeyFrame`;
+    return () => { document.title = previous; };
+  }, [d]);
   if (loading) return <p className="empty">Loading…</p>;
   if (error || !d) return <p className="empty">{error}</p>;
   const saved = list.some((x) => x.id === d.id && x.kind === kind);
   const trailer = (d.videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer") || d.videos.results.find((v) => v.site === "YouTube"))?.key;
   const youtubeHero = findTrailer(d);
-  const heroEnabled = !playing && !trailerPaused;
+  const heroEnabled = !playing && !trailerPaused && pageVisible;
   const director = d.credits.crew.find((c) => c.job === "Director")?.name;
   const rt = d.runtime || d.episode_run_time?.[0];
   const runtime = rt && (rt >= 60 ? `${Math.floor(rt / 60)}h${rt % 60 ? ` ${rt % 60}m` : ""}` : `${rt}m`);
@@ -71,9 +80,12 @@ export default function Title() {
           </div>
         </div>
         {heroEnabled && (heroTrailer?.url
-          ? <HeroTrailer src={heroTrailer.url} enabled />
-          : youtubeHero && <YouTubeHeroTrailer videoId={youtubeHero} />)}
-        {(heroTrailer?.url || youtubeHero) && !playing && <button className="btn ghost detail-trailer-toggle" onClick={() => setTrailerPaused((paused) => !paused)}>{trailerPaused ? "Enable trailer preview" : "Turn off trailer preview"}</button>}
+          ? <HeroTrailer src={heroTrailer.url} muted={!trailerSound} enabled />
+          : youtubeHero && <YouTubeHeroTrailer videoId={youtubeHero} muted={!trailerSound} />)}
+        {(heroTrailer?.url || youtubeHero) && !playing && <div className="title-actions detail-trailer-toggle">
+          <button className="btn ghost" onClick={() => setTrailerPaused((paused) => !paused)}>{trailerPaused ? "Enable trailer preview" : "Turn off trailer preview"}</button>
+          {!trailerPaused && <button className="btn ghost" aria-pressed={trailerSound} onClick={() => setTrailerSound((current) => !current)}>Trailer sound</button>}
+        </div>}
       </section>
       <div className="page">
         {playing && <div className="player-anchor" ref={player}>

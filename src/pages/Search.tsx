@@ -75,6 +75,11 @@ export default function Search() {
   const [params, setParams] = useSearchParams();
   const query = params.get("q")?.trim() ?? "";
   const { recent } = prefs.use();
+  useEffect(() => {
+    const previous = document.title;
+    document.title = query ? `Search: ${query} · KeyFrame` : "Search · KeyFrame";
+    return () => { document.title = previous; };
+  }, [query]);
   return <div className="page">
     <h1>{query ? `Results for “${query}”` : "Search"}</h1>
     <SearchForm key={query} query={query} submit={(value) => setParams({ q: value })} />

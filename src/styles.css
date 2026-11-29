@@ -294,3 +294,5 @@ h1, h2, h3, .logo, .meta b {
 .confirm-dialog { width: min(460px, calc(100% - 32px)); color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; }
 .confirm-dialog::backdrop { background: #000b; }
 .hist { margin-top: 16px; }
+
+.title-actions button[aria-pressed="true"], .featured-actions button[aria-pressed="true"] { border: 1px solid var(--acc); }
