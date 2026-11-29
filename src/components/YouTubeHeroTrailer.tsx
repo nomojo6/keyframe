@@ -1,4 +1,4 @@
-import { keepCaptionsOff, youtubeEmbed } from "../lib/youtube";
+import { keepCaptionsOff, silenceCaptions, youtubeEmbed } from "../lib/youtube";
 import { useEffect, useRef, useState } from "react";
 
 export interface TitleVideos {
@@ -18,6 +18,7 @@ export interface Player {
   isMuted(): boolean;
   playVideo(): void;
   pauseVideo(): void;
+  unloadModule?(module: string): void;
   getCurrentTime(): number;
   destroy(): void;
 }
@@ -28,6 +29,7 @@ interface YouTubeAPI {
     onStateChange: (event: { data: number; target: Player }) => void;
     onError: () => void;
     onAutoplayBlocked: () => void;
+    onApiChange?: (event: { target: Player }) => void;
   } }) => Player;
 }
 
@@ -132,17 +134,18 @@ export default function YouTubeHeroTrailer({ videoId, onComplete, onPlaying, mut
         iframe.allow = "autoplay; encrypted-media";
         iframe.referrerPolicy = "strict-origin-when-cross-origin";
         container.append(iframe);
-        stopCaptions = keepCaptionsOff(iframe);
         player = new api.Player(iframe, { events: {
           onReady: ({ target }) => {
             if (!active) return;
             readyPlayer.current = target;
             target.mute();
             target.playVideo();
+            stopCaptions?.();
+            stopCaptions = keepCaptionsOff(target);
           },
+          onApiChange: ({ target }) => silenceCaptions(target),
           onStateChange: ({ data, target }) => {
             if (!active) return;
-            if (data === 1) { stopCaptions?.(); stopCaptions = keepCaptionsOff(iframe); }
             if (data === 1 && !revealed.current) {
               clearTimeout(watchdog);
               window.clearInterval(revealTimer);

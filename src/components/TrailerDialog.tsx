@@ -1,4 +1,4 @@
-import { keepCaptionsOff, youtubeEmbed } from "../lib/youtube";
+import { keepCaptionsOff, silenceCaptions, youtubeEmbed } from "../lib/youtube";
 import { useEffect, useId, useRef, useState } from "react";
 import { loadPlayer, Player } from "./YouTubeHeroTrailer";
 
@@ -30,13 +30,12 @@ export default function TrailerDialog({ video, onClose }: {
     if (!element) return;
     let alive = true;
     let created: Player | undefined;
-    let stop = keepCaptionsOff(element);
-    const again = () => { stop(); stop = keepCaptionsOff(element); };
-    element.addEventListener("load", again);
+    let stop: (() => void) | undefined;
     loadPlayer().then((api) => {
       if (!alive) return;
       created = new api.Player(element, { events: {
-        onReady: ({ target }) => { player.current = target; target.playVideo(); },
+        onReady: ({ target }) => { player.current = target; target.playVideo(); stop = keepCaptionsOff(target); },
+        onApiChange: ({ target }) => silenceCaptions(target),
         onStateChange: ({ data }) => setState(data),
         onError: () => setApiFailed(true),
         onAutoplayBlocked: () => setState(-1),
@@ -44,8 +43,7 @@ export default function TrailerDialog({ video, onClose }: {
     }).catch(() => setApiFailed(true));
     return () => {
       alive = false;
-      element.removeEventListener("load", again);
-      stop();
+      stop?.();
       player.current = null;
       created?.destroy();
     };
