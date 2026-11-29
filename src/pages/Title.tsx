@@ -29,6 +29,17 @@ interface Detail extends Item {
   videos: { results: { key: string; site: string; type: string; name: string; official?: boolean }[] };
   recommendations: { results: Item[] }; similar: { results: Item[] };
 }
+function PlayerTitle({ kind, id, title }: { kind: "movie" | "tv"; id: number; title: string }) {
+  const { data } = useFetch<{ path: string | null }>(`/title-logo/${kind}/${id}`);
+  const [loaded, setLoaded] = useState("");
+  const source = img(data?.path, "w500");
+  const showLogo = !!source && loaded === source;
+  return <span className={`player-title${showLogo ? " has-logo" : ""}`}>
+    <span>{title}</span>
+    {source && <img src={source} alt="" aria-hidden="true" onLoad={() => setLoaded(source)} />}
+  </span>;
+}
+
 interface EpisodeChoice { season: number; episode: Episode }
 
 export default function Title() {
@@ -179,7 +190,32 @@ export default function Title() {
       <div className="page">
         {playing && !awaitingRelease && eps.loading && <VideoSkeleton label="Loading episode player" />}
         {showPlayer && <div className={`player-anchor${theatre ? " theatre" : ""}`} ref={player}>
+          <header className="player-bar">
+            <div className="player-bar-left">
+              <button className="btn ghost player-back" onClick={() => { setFinishedEpisode(""); setPlaying(false); document.getElementById("title-details")?.scrollIntoView({ block: "start" }); }}>← Back to details</button>
+              <div className="player-heading">
+                <PlayerTitle kind={kind} id={d.id} title={titleOf(d)} />
+                <span className="player-badge">{kind === "tv" ? "Series" : "Film"}</span>
+                <p className="player-meta">{[yearOf(d), d.genres.map((g) => g.name).join(" / ")].filter(Boolean).join(" · ")}</p>
+              </div>
+            </div>
+            <div className="player-actions">
+              <button className="btn ghost" onClick={() => toggleWatchlist(toSaved(d, kind))}>{saved ? "✓ In List" : "Add to List"}</button>
+              <ShareTitle path={`/title/${kind}/${d.id}`} title={titleOf(d)} />
+              <button className="btn ghost" aria-pressed={theatre} onClick={() => setTheatre((current) => !current)}>Theater</button>
+            </div>
+          </header>
+          <div className="watching-strip">
+            <span className="watching-label"><span className="watching-dot" aria-hidden="true" />You’re watching</span>
+            <span className="watching-title">{titleOf(d)}{kind === "tv" ? ` · S${season} E${ep}` : ""}</span>
+          </div>
           <Player key={`${kind}/${d.id}/${season}/${ep}`} kind={kind} id={d.id} trailer={trailer} onPlaybackEnd={kind === "tv" ? () => setFinishedEpisode(episodeKey) : undefined} onRestart={() => setFinishedEpisode("")} start={resumeEnabled && Number.isFinite(start) && start > 0 && (kind === "movie" || (season === resumeSeason && ep === resumeEpisode)) ? start : 0} entry={{ ...toSaved(d, kind), pct: 0, ...(kind === "tv" ? { season, episode: ep } : {}) }} />
+          <div className="player-footer">
+            <span className="sub">{kind === "tv" ? `Season ${season} · Episode ${ep}` : "Feature film"}</span>
+            <div className="player-actions">
+              <button className="btn ghost" onClick={fullscreen}>Fullscreen</button>
+            </div>
+          </div>
           <PlaybackShortcuts theatre={theatre} onTheatre={() => setTheatre((current) => !current)} onFullscreen={fullscreen}
             onPrevious={canGoBack ? () => playEpisode(canGoBack) : undefined}
             onNext={canAdvance ? () => playEpisode(canAdvance) : undefined} />

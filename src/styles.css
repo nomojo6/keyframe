@@ -530,3 +530,21 @@ body:has(.episode-picker[open]) { overflow: hidden; }
 .trailer-tile .meta { display: block; padding: 8px 2px 0; }
 .trailer-tile .meta b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trailer-tile .meta small { display: block; color: var(--mut); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Player chrome: top bar (back, logo title, badge, meta, actions), "You're watching" strip, bottom bar */
+.player-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0 14px; }
+.player-bar-left { display: flex; align-items: center; gap: 16px; min-width: 0; flex-wrap: wrap; }
+.player-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
+.player-title { display: inline-flex; align-items: center; font-weight: 700; font-size: 20px; }
+.player-title img { display: block; max-height: 44px; max-width: min(280px, 60vw); width: auto; height: auto; object-fit: contain; object-position: left center; }
+.player-title.has-logo > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.player-badge { border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
+.player-meta { margin: 0; width: 100%; color: var(--mut); font-size: 13px; }
+.player-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.player-actions .btn { border-radius: 99px; }
+.player-back { white-space: nowrap; }
+.watching-strip { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; background: #000; border: 1px solid var(--line); border-bottom: 0; border-radius: 14px 14px 0 0; }
+.watching-label { display: inline-flex; align-items: center; gap: 8px; color: var(--mut); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.watching-dot { width: 7px; height: 7px; border-radius: 50%; background: #3b8cff; }
+.watching-title { font-weight: 700; font-size: 16px; }
+.player-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 2px 0; flex-wrap: wrap; }
