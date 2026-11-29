@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Item, Page } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import Card from "./Card";
 
-export function Rail({ title, items, kind, linkTo }: { title: string; items: Item[]; kind?: "movie" | "tv"; linkTo?: (item: Item, index: number) => string }) {
+export function Rail({ title, items, kind, linkTo, more }: { more?: string; title: string; items: Item[]; kind?: "movie" | "tv"; linkTo?: (item: Item, index: number) => string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
   useEffect(() => {
@@ -23,7 +24,7 @@ export function Rail({ title, items, kind, linkTo }: { title: string; items: Ite
   const by = (d: number) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.85, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   return (
     <section className="row">
-      <h2>{title}</h2>
+      <div className="rail-heading"><h2>{title}</h2>{more && <Link to={more} aria-label={`See all: ${title}`}>See all <span aria-hidden="true">›</span></Link>}</div>
       {edges.left && <button className="arrow l" onClick={() => by(-1)} aria-label={`Scroll ${title} left`}>‹</button>}
       <div className="rail" ref={ref}>{items.map((i, index) => <Card key={`${i.media_type}${i.id}`} item={i} kind={kind} to={linkTo?.(i, index)} />)}</div>
       {edges.right && <button className="arrow r" onClick={() => by(1)} aria-label={`Scroll ${title} right`}>›</button>}
@@ -31,9 +32,9 @@ export function Rail({ title, items, kind, linkTo }: { title: string; items: Ite
   );
 }
 
-export default function Row({ title, path, kind }: { title: string; path: string; kind?: "movie" | "tv" }) {
-  const { data, error, loading } = useFetch<Page>(path);
+export default function Row({ title, path, kind, more }: { more?: string; title: string; path: string; kind?: "movie" | "tv" }) {
+  const { data, error, loading, retry } = useFetch<Page>(path);
   if (loading) return <section className="row"><h2>{title}</h2><div className="rail">{Array.from({ length: 8 }, (_, i) => <div key={i} className="card sk" />)}</div></section>;
-  if (error) return <section className="row"><h2>{title}</h2><p className="empty">{error}</p></section>;
-  return <Rail title={title} items={data?.results ?? []} kind={kind} />;
+  if (error) return <section className="row"><h2>{title}</h2><p className="empty">This collection is temporarily unavailable. <button className="btn ghost" onClick={retry}>Try again</button></p></section>;
+  return <Rail title={title} items={data?.results ?? []} kind={kind} more={more} />;
 }

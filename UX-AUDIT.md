@@ -49,17 +49,17 @@ Sources: [Home](https://framextv.cc/assets/HomePage-HZsh4-BA.js), [Movies](https
 | 32 | Home also surfaces saved titles | Pending | | Added a watchlist rail on Home. |
 | 33 | Trending separates from popularity | Already present |
 | 34 | Home offers a new releases row | Evaluate against current Now Playing and Upcoming rows |
-| 35 | Home curates action titles | Pending |
-| 36 | Home curates science fiction titles | Pending |
-| 37 | Home curates thrillers | Pending |
-| 38 | Home curates comedies | Pending |
-| 39 | Movie browsing offers a movie-specific search entry | Pending |
-| 40 | TV browsing offers a TV-specific search entry | Pending |
+| 35 | Home curates action titles | Pending | | Added a movie Action shortcut. |
+| 36 | Home curates science fiction titles | Pending | | Added separate movie and TV sci-fi shortcuts. |
+| 37 | Home curates thrillers | Pending | | Added a movie Thriller shortcut. |
+| 38 | Home curates comedies | Pending | | Added distinct movie and TV Comedy shortcuts. |
+| 39 | Movie browsing offers a movie-specific search entry | Pending | | Added movie-only search backed by the TMDB movie search endpoint. |
+| 40 | TV browsing offers a TV-specific search entry | Pending | | Added TV-only search backed by the TMDB TV search endpoint. |
 | 41 | Movies expose a Now Playing path | Already present on Home |
 | 42 | Movies expose a Top Rated path | Already present |
 | 43 | TV surfaces currently airing series | Already present on Home |
-| 44 | TV surfaces a crime entry point | Pending |
-| 45 | TV surfaces a mystery entry point | Pending |
+| 44 | TV surfaces a crime entry point | Pending | | Added a TV Crime shortcut. |
+| 45 | TV surfaces a mystery entry point | Pending | | Added a TV Mystery shortcut. |
 | 46 | Empty discovery results make reset available | Already present |
 | 47 | Home includes a developer marketing block | Omit from the main viewing journey |
 | 48 | Home includes a separate sharing promotion | Keep sharing at point of intent |
@@ -141,7 +141,7 @@ Sources: [MediaCard](https://framextv.cc/assets/MediaCard-Bwn_Tnbk.js), [Discove
 105. The card has a visible play affordance on interaction. Pending where playback is the link action.
 106. Rail headers can show a supporting description. Reserve for rails whose meaning is unclear.
 107. Rail headers can show an item count. Evaluate when count helps.
-108. Rail headers support a See All destination. Pending.
+108. Rail headers support a See All destination. Added collection links on Home that open and paginate the source collection.
 109. Rail arrow names identify their associated rail. Added.
 110. Rails listen to scroll position. Added.
 111. Rails recalculate edge state when resized. Added.
@@ -188,7 +188,7 @@ Sources: [App shell](https://framextv.cc/assets/index-DvMX4GhI.js), [Search](htt
 147. Discovery exposes minimum rating as a named control. Already present.
 148. Discovery exposes sort order as a named control. Already present.
 149. Discovery can sort by oldest first. Added oldest-first sorting.
-150. Discovery filter changes reset pagination. Already present, verify concurrent requests.
+150. Discovery filter changes reset pagination. Results are now keyed by collection and criteria, and obsolete requests are ignored.
 151. Discovery filter state is represented in query parameters. Already present.
 152. Discovery layout selection uses a labelled segmented control. Pending.
 153. Discovery shows result count after load. Added loaded title counts.
@@ -196,7 +196,7 @@ Sources: [App shell](https://framextv.cc/assets/index-DvMX4GhI.js), [Search](htt
 155. Discovery surfaces raw errors in some rails. Prefer clear user-facing language with retry.
 156. Anime can filter by seasonal quarter. Pending if KeyFrame adds an AniList catalogue.
 157. Anime can filter for airing versus completed. Pending if KeyFrame adds AniList.
-158. Type-specific search disables its Find button until text is entered. Pending.
+158. Type-specific search disables its Find button until text is entered. Added.
 159. Search has a warning display separate from full request failure. Pending if APIs return partial results.
 160. Search results include type and ID in item identity. Already present.
 

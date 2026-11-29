@@ -69,7 +69,14 @@ app.get("/api/discover/:type", wrap((q) => {
     "vote_average.gte": minRating, "vote_count.gte": 50,
   });
 }));
-app.get("/api/search", wrap((q) => tmdb("/search/multi", { query: q.query.q, page: q.query.page, include_adult: false })));
+app.get("/api/search", wrap(async (q) => {
+  const kind = q.query.type;
+  const scoped = kind === "movie" || kind === "tv" || kind === "person";
+  const data = await tmdb(`/search/${scoped ? kind : "multi"}`, {
+    query: q.query.q, page: q.query.page, include_adult: false,
+  });
+  return scoped ? { ...data, results: data.results.map((item) => ({ ...item, media_type: kind })) } : data;
+}));
 app.get("/api/title/:type/:id", wrap((q) => {
   const t = type(q.params.type);
   return tmdb(`/${t}/${encodeURIComponent(q.params.id)}`, { append_to_response: "credits,videos,recommendations,similar,release_dates,content_ratings,external_ids" });

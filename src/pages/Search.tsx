@@ -9,10 +9,11 @@ const categories = [
 ] as const;
 const suggestions = ["Interstellar", "Breaking Bad", "The Dark Knight"];
 
-function SearchResults({ query }: { query: string }) {
+type SearchKind = (typeof categories)[number][0];
+
+function SearchResults({ query, filter, setFilter }: { query: string; filter: SearchKind; setFilter: (kind: SearchKind) => void }) {
   const [page, setPage] = useState(1);
   const [retry, setRetry] = useState(0);
-  const [filter, setFilter] = useState<(typeof categories)[number][0]>("all");
   const [sort, setSort] = useState("relevance");
   const [items, setItems] = useState<Item[]>([]);
   const [totalPages, setTotalPages] = useState(1);
@@ -23,7 +24,7 @@ function SearchResults({ query }: { query: string }) {
     let active = true;
     setLoading(true);
     setFailed(false);
-    get<Page>(`/search?q=${encodeURIComponent(query)}&page=${page}`).then((data) => {
+    get<Page>(`/search?${new URLSearchParams({ q: query, page: String(page), type: filter })}`).then((data) => {
       if (!active) return;
       setTotalPages(Math.min(data.total_pages, 500));
       setItems((previous) => {
@@ -32,9 +33,9 @@ function SearchResults({ query }: { query: string }) {
       });
     }).catch(() => { if (active) setFailed(true); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [page, query, retry]);
+  }, [page, query, retry, filter]);
 
-  const shown = items.filter((item) => filter === "all" || item.media_type === filter);
+  const shown = [...items];
   if (sort === "title") shown.sort((a, b) => titleOf(a).localeCompare(titleOf(b)));
   if (sort === "rating") shown.sort((a, b) => (b.vote_average ?? 0) - (a.vote_average ?? 0));
 
@@ -47,7 +48,7 @@ function SearchResults({ query }: { query: string }) {
     </div>
     <p role="status" className="sub">{loading ? "Loading search results…" : `${shown.length} results shown`}</p>
     {failed && <p className="empty">Search is temporarily unavailable. <button className="btn ghost" onClick={() => setRetry((current) => current + 1)}>Try again</button></p>}
-    {!failed && !loading && !shown.length && <p className="empty">No matches for “{query}” in the loaded results. <Link to="/search">Clear search</Link></p>}
+    {!failed && !loading && !shown.length && <p className="empty">No matches for “{query}”. <Link to="/search">Clear search</Link></p>}
     <div className="grid" aria-busy={loading}>
       {loading && !items.length && Array.from({ length: 8 }, (_, index) => <div key={index} className="sk" />)}
       {shown.map((item) => <Card key={`${item.media_type}/${item.id}`} item={item} />)}
@@ -74,6 +75,11 @@ function SearchForm({ query, submit }: { query: string; submit: (query: string) 
 export default function Search() {
   const [params, setParams] = useSearchParams();
   const query = params.get("q")?.trim() ?? "";
+  const rawType = params.get("type");
+  const filter = categories.find(([kind]) => kind === rawType)?.[0] ?? "all";
+  function changeSearch(nextQuery: string, nextFilter: SearchKind) {
+    setParams(nextFilter === "all" ? { q: nextQuery } : { q: nextQuery, type: nextFilter });
+  }
   const { recent } = prefs.use();
   useEffect(() => {
     const previous = document.title;
@@ -82,8 +88,8 @@ export default function Search() {
   }, [query]);
   return <div className="page">
     <h1>{query ? `Results for “${query}”` : "Search"}</h1>
-    <SearchForm key={query} query={query} submit={(value) => setParams({ q: value })} />
-    {query ? <SearchResults key={query} query={query} /> : <>
+    <SearchForm key={query} query={query} submit={(value) => changeSearch(value, filter)} />
+    {query ? <SearchResults key={`${query}/${filter}`} query={query} filter={filter} setFilter={(kind) => changeSearch(query, kind)} /> : <>
       {!!recent.length && <section>
         <h2>Recent searches</h2>
         <div className="chips">{recent.map((term) => <Link key={term} to={`/search?q=${encodeURIComponent(term)}`}>{term}</Link>)} <button onClick={clearRecent}>Clear recent searches</button></div>

@@ -1,39 +1,90 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { FormEvent, useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Item, Page } from "../lib/api";
+import { catalogue, CatalogueKind } from "../lib/catalogue";
 import { useFetch } from "../lib/useFetch";
 import Card from "../components/Card";
+import { GenreLinks } from "../components/CatalogueLinks";
 
-const SORTS: [string, string][] = [["popularity.desc", "Popular"], ["vote_average.desc", "Top rated"], ["primary_release_date.desc", "Newest"], ["primary_release_date.asc", "Oldest first"], ["vote_count.desc", "Most voted"]];
+const sorts = [
+  ["popularity.desc", "Popular"], ["vote_average.desc", "Top rated"],
+  ["primary_release_date.desc", "Newest"], ["primary_release_date.asc", "Oldest first"],
+  ["vote_count.desc", "Most voted"],
+];
 
-export default function Browse({ kind }: { kind: "movie" | "tv" }) {
-  const [sp, setSp] = useSearchParams();
-  const genre = sp.get("genre") || "", sort = sp.get("sort") || "popularity.desc", year = sp.get("year") || "", min = sp.get("min") || "";
-  const [pages, setPages] = useState<Item[]>([]);
+function CatalogueResults({ path, criteria, kind }: { path: string; criteria: string; kind: CatalogueKind }) {
   const [page, setPage] = useState(1);
-  const genres = useFetch<{ genres: { id: number; name: string }[] }>(`/genres/${kind}`);
-  const sortParam = kind === "tv" ? sort.replace("primary_release_date.", "first_air_date.") : sort;
-  const q = `/discover/${kind}?page=${page}&sort=${sortParam}&genre=${genre}&year=${year}&minRating=${min}`;
-  const { data, loading, error } = useFetch<Page>(q);
-  useEffect(() => { setPages([]); setPage(1); }, [kind, genre, sort, year, min]);
-  useEffect(() => { if (data) setPages((p) => (data.page === 1 ? data.results : [...p, ...data.results.filter((r) => !p.some((x) => x.id === r.id))])); }, [data]);
-  const set = (k: string, v: string) => { const n = new URLSearchParams(sp); v ? n.set(k, v) : n.delete(k); setSp(n); };
-  return (
-    <div className="page">
-      <h1>{kind === "tv" ? "TV Shows" : "Movies"}</h1>
+  const [earlier, setEarlier] = useState<Item[]>([]);
+  const { data, loading, error, retry } = useFetch<Page>(`${path}?page=${page}&${criteria}`);
+  const items = [...new Map([...earlier, ...(data?.results ?? [])].map((item) => [item.id, item])).values()];
+
+  return <>
+    {error && <p className="empty">This catalogue is temporarily unavailable. <button className="btn ghost" onClick={retry}>Try again</button></p>}
+    {loading && !items.length && <div className="grid" role="status" aria-label="Loading titles">{Array.from({ length: 8 }, (_, index) => <div key={index} className="sk" />)}</div>}
+    {!loading && !error && !items.length && <p className="empty">No titles match these filters.</p>}
+    {!!items.length && <p className="sub" role="status">{items.length} titles shown{loading ? " · Loading more…" : ""}</p>}
+    <div className="grid" aria-busy={loading}>{items.map((item) => <Card key={item.id} item={item} kind={kind} />)}</div>
+    {data && page < Math.min(data.total_pages, 500) && <button className="btn center" onClick={() => { setEarlier(items); setPage((current) => current + 1); }}>Load more</button>}
+  </>;
+}
+
+export default function Browse({ kind }: { kind: CatalogueKind }) {
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const { path, label, collections } = catalogue[kind];
+  const requestedCollection = params.get("collection") ?? "";
+  const collectionName = Object.entries(collections).find(([key]) => key === requestedCollection)?.[1];
+  const collection = collectionName ? requestedCollection : "";
+  const genre = params.get("genre") || "";
+  const sort = params.get("sort") || "popularity.desc";
+  const year = params.get("year") || "";
+  const minimum = params.get("min") || "";
+  const title = collectionName ?? label;
+  const genres = useFetch<{ genres: { id: number; name: string }[] }>(collection ? null : `/genres/${kind}`);
+  const sortKey = kind === "tv" ? sort.replace("primary_release_date.", "first_air_date.") : sort;
+  const criteria = new URLSearchParams({ sort: sortKey, genre, year, minRating: minimum }).toString();
+  const apiPath = collection ? `/list/${kind}/${collection}` : `/discover/${kind}`;
+
+  useEffect(() => {
+    const previous = document.title;
+    document.title = `${title} · KeyFrame`;
+    return () => { document.title = previous; };
+  }, [title]);
+
+  function search(event: FormEvent) {
+    event.preventDefault();
+    if (query.trim()) navigate(`/search?${new URLSearchParams({ q: query.trim(), type: kind })}`);
+  }
+
+  function setFilter(name: string, value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(name, value);
+    else next.delete(name);
+    setParams(next);
+  }
+
+  return <div className="page">
+    <h1>{title}</h1>
+    <form className="filters catalogue-search" role="search" aria-label={`Search ${label.toLowerCase()}`} onSubmit={search}>
+      <input type="search" aria-label={`Search ${label.toLowerCase()}`} placeholder={`Search ${label.toLowerCase()}`} value={query} onChange={(event) => setQuery(event.target.value)} />
+      <button type="submit" disabled={!query.trim()}>Search</button>
+    </form>
+    <nav className="chips" aria-label={`${label} collections`}>
+      <Link to={path} aria-current={!collection ? "page" : undefined}>Browse all</Link>
+      {Object.entries(collections).map(([key, name]) => <Link key={key} to={`${path}?collection=${key}`} aria-current={key === collection ? "page" : undefined}>{name}</Link>)}
+    </nav>
+    {!collection && <>
+      <GenreLinks kind={kind} />
       <div className="filters">
-        <select value={genre} onChange={(e) => set("genre", e.target.value)} aria-label="Genre"><option value="">All genres</option>{genres.data?.genres.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
-        <select value={sort} onChange={(e) => set("sort", e.target.value)} aria-label="Sort">{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-        <input type="number" placeholder="Year" value={year} onChange={(e) => set("year", e.target.value)} aria-label="Year" />
-        <select value={min} onChange={(e) => set("min", e.target.value)} aria-label="Minimum rating"><option value="">Any rating</option>{[5, 6, 7, 8].map((n) => <option key={n} value={n}>{n}+ ★</option>)}</select>
-        {!!sp.size && <button onClick={() => setSp({})}>Reset filters</button>}
+        <select value={genre} onChange={(event) => setFilter("genre", event.target.value)} aria-label="Genre"><option value="">All genres</option>{genres.data?.genres.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}</select>
+        <select value={sort} onChange={(event) => setFilter("sort", event.target.value)} aria-label="Sort">{sorts.map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select>
+        <input type="number" placeholder="Year" value={year} onChange={(event) => setFilter("year", event.target.value)} aria-label="Year" />
+        <select value={minimum} onChange={(event) => setFilter("min", event.target.value)} aria-label="Minimum rating"><option value="">Any rating</option>{[5, 6, 7, 8].map((n) => <option key={n} value={n}>{n}+ ★</option>)}</select>
+        {!!params.size && <button onClick={() => setParams({})}>Reset filters</button>}
       </div>
-      {error && <p className="empty">{error}</p>}
-      {loading && !pages.length && <div className="grid" role="status" aria-label="Loading titles">{Array.from({ length: 8 }, (_, index) => <div key={index} className="sk" />)}</div>}
-      {!loading && !error && !pages.length && <p className="empty">No titles match these filters.</p>}
-      {!!pages.length && <p className="sub" role="status">{pages.length} titles shown</p>}
-      <div className="grid">{pages.map((i) => <Card key={i.id} item={i} kind={kind} />)}</div>
-      {data && page < Math.min(data.total_pages, 500) && <button className="btn center" disabled={loading} onClick={() => setPage((p) => p + 1)}>{loading ? "Loading…" : "Load more"}</button>}
-    </div>
-  );
+      {genres.error && <p className="sub">The full genre list is unavailable. <button className="btn ghost" onClick={genres.retry}>Retry genres</button></p>}
+    </>}
+    <CatalogueResults key={`${apiPath}?${criteria}`} path={apiPath} criteria={criteria} kind={kind} />
+  </div>;
 }

@@ -31,3 +31,7 @@ See [UX audit](UX-AUDIT.md) for the tracked observations. The first pass is base
 ## Latest verified preview
 
 The code at `5d73b2a` built successfully on Vercel at https://keyframe-noactczs2-nomojo6s-projects.vercel.app/. On Fight Club, the live YouTube hero video started muted. Clicking Trailer sound changed both the button's pressed state and the video element's muted state. The preceding preview verified title logo rendering, next-episode embed selection, search results, and history-clear cancellation. Full-title video decoding and timestamp telemetry were outside these smoke tests.
+
+## Discovery batch
+
+Vercel preview: https://keyframe-o372p6yhr-nomojo6s-projects.vercel.app/. The build passed. Browser checks opened the Home Now Playing rail's matching collection, ran a scoped movie search for Blade Runner, confirmed TV-only results on the TV-scoped link, and opened the Crime genre filter from TV. Catalogue and Home rows have retry controls. Failure handling was reviewed in code and was not induced during the live smoke test.

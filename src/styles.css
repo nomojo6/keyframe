@@ -296,3 +296,12 @@ h1, h2, h3, .logo, .meta b {
 .hist { margin-top: 16px; }
 
 .title-actions button[aria-pressed="true"], .featured-actions button[aria-pressed="true"] { border: 1px solid var(--acc); }
+
+.rail-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.rail-heading a { flex-shrink: 0; color: var(--acc); font-weight: 650; }
+.genre-links { margin-block: 10px 18px; }
+.genre-links a:hover { border-color: var(--acc); }
+.catalogue-search { margin-block: 14px; }
+.catalogue-search input { min-width: min(100%, 240px); }
+.chips a[aria-current="page"] { border-color: var(--acc); }
+.catalogue-search button:disabled { opacity: .5; cursor: default; }

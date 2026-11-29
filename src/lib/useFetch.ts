@@ -1,14 +1,22 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { get } from "./api";
 
 export function useFetch<T>(path: string | null) {
-  const [state, set] = useState<{ data?: T; error?: string; loading: boolean }>({ loading: !!path });
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<{ path: string; attempt: number; data?: T; error?: string }>();
+  const retry = useCallback(() => setAttempt((current) => current + 1), []);
+
   useEffect(() => {
     if (!path) return;
     let live = true;
-    set((s) => ({ ...s, loading: true, error: undefined }));
-    get<T>(path).then((data) => live && set({ data, loading: false })).catch((e: Error) => live && set({ error: e.message, loading: false }));
+    get<T>(path).then(
+      (data) => { if (live) setResult({ path, attempt, data }); },
+      (error: Error) => { if (live) setResult({ path, attempt, error: error.message }); },
+    );
     return () => { live = false; };
-  }, [path]);
-  return state;
+  }, [path, attempt]);
+
+  if (!path) return { loading: false, retry };
+  if (result?.path !== path || result.attempt !== attempt) return { loading: true, retry };
+  return { data: result.data, error: result.error, loading: false, retry };
 }

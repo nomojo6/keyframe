@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Item, Page, img, kindOf, titleOf, yearOf } from "../lib/api";
 import { prefersQuietPreviews, usePageVisible } from "../lib/usePageVisible";
 import { useFetch } from "../lib/useFetch";
+import { GenreLinks } from "../components/CatalogueLinks";
 import Row, { Rail } from "../components/Row";
 import HeroHeading from "../components/HeroHeading";
 import ShareTitle from "../components/ShareTitle";
@@ -81,18 +82,20 @@ export default function Home() {
   
   return (
     <>
-      {trending.error && <p className="empty" role="status">Trending titles are temporarily unavailable.</p>}
+      {trending.error && <p className="empty" role="status">Trending titles are temporarily unavailable. <button className="btn ghost" onClick={trending.retry}>Try again</button></p>}
       <Hero items={(trending.data?.results ?? []).filter((x) => x.backdrop_path).slice(0, 6)} />
       {hist.length > 0 && <Rail title="Continue Watching" items={hist.map((h) => ({ id: h.id, media_type: h.kind, title: h.title, name: h.title, poster_path: h.poster }))} linkTo={(_, index) => resumePath(hist[index])} />}
       <Rail title="My Watchlist" items={saved.map((item) => ({ id: item.id, media_type: item.kind, title: item.title, poster_path: item.poster }))} />
       <Rail title="Trending This Week" items={trending.data?.results ?? []} />
-      <Row title="Popular Movies" path="/list/movie/popular" kind="movie" />
-      <Row title="Top Rated Movies" path="/list/movie/top_rated" kind="movie" />
-      <Row title="Now Playing" path="/list/movie/now_playing" kind="movie" />
-      <Row title="Upcoming" path="/list/movie/upcoming" kind="movie" />
-      <Row title="Popular TV" path="/list/tv/popular" kind="tv" />
-      <Row title="Top Rated TV" path="/list/tv/top_rated" kind="tv" />
-      <Row title="On The Air" path="/list/tv/on_the_air" kind="tv" />
+      <section className="row"><h2>Explore movies by genre</h2><GenreLinks kind="movie" /></section>
+      <Row title="Popular Movies" path="/list/movie/popular" kind="movie" more="/movies?collection=popular" />
+      <Row title="Top Rated Movies" path="/list/movie/top_rated" kind="movie" more="/movies?collection=top_rated" />
+      <Row title="Now Playing" path="/list/movie/now_playing" kind="movie" more="/movies?collection=now_playing" />
+      <Row title="Upcoming" path="/list/movie/upcoming" kind="movie" more="/movies?collection=upcoming" />
+      <section className="row"><h2>Explore TV by genre</h2><GenreLinks kind="tv" /></section>
+      <Row title="Popular TV" path="/list/tv/popular" kind="tv" more="/tv?collection=popular" />
+      <Row title="Top Rated TV" path="/list/tv/top_rated" kind="tv" more="/tv?collection=top_rated" />
+      <Row title="On The Air" path="/list/tv/on_the_air" kind="tv" more="/tv?collection=on_the_air" />
     </>
   );
 }
