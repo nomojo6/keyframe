@@ -1,5 +1,5 @@
 import { HeroSkeleton, LoadingState, Skeleton } from "../components/Skeleton";
-import RatingLink from "../components/RatingLink";
+import Rating from "../components/Rating";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Item, img, titleOf, yearOf } from "../lib/api";
@@ -16,6 +16,7 @@ import ShareTitle from "../components/ShareTitle";
 import { SoundIcon } from "../components/Hero";
 import NewTag from "../components/NewTag";
 import TitleDetails, { TitleCast } from "../components/TitleDetails";
+import TitleReviews from "../components/TitleReviews";
 import { SeasonData, SeasonSummary } from "../components/EpisodePicker";
 import HeroTrailer from "../components/HeroTrailer";
 import YouTubeHeroTrailer, { findTrailer } from "../components/YouTubeHeroTrailer";
@@ -88,6 +89,7 @@ export default function Title() {
     kind === "tv" && !!seasons.length && { id: "episodes", label: "Episodes" },
     (!!d.similar.results.length || !!d.recommendations.results.length) && { id: "more", label: "More like this" },
     !!d.credits.cast.length && { id: "cast", label: "Cast" },
+    { id: "reviews", label: "Reviews" },
     { id: "details", label: "Details" },
   ].filter((item): item is { id: string; label: string } => !!item);
   const activeTab = tabs.find((item) => item.id === tab)?.id ?? tabs[0]?.id;
@@ -104,7 +106,7 @@ export default function Title() {
   const poster = img(d.poster_path, "w500");
   const original = d.original_title || d.original_name;
   const metaItems = [
-    <RatingLink key="rating" kind={kind} id={d.id} title={titleOf(d)} rating={d.vote_average} />,
+    <Rating key="rating" title={titleOf(d)} rating={d.vote_average} />,
     yearOf(d) || null,
     kind === "tv" ? "Series" : "Movie",
     kind === "tv" ? (d.number_of_seasons ? `${d.number_of_seasons} ${d.number_of_seasons === 1 ? "season" : "seasons"}` : null) : runtime || null,
@@ -214,6 +216,7 @@ export default function Title() {
           <Rail title="More like this" items={d.similar.results} kind={kind} />
         </div>}
         {activeTab === "cast" && <TitleCast d={d} />}
+        {activeTab === "reviews" && <TitleReviews kind={kind} id={d.id} />}
         {activeTab === "details" && <TitleDetails d={d} kind={kind} videos={videos} onTrailer={openTrailer} />}
       </div>
     </>

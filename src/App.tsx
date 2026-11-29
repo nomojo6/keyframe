@@ -1,17 +1,21 @@
 import { useEffect } from "react";
-import { Link, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import Footer from "./components/Footer";
 import RouteRecovery from "./components/RouteRecovery";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import Browse from "./pages/Browse";
 import Search from "./pages/Search";
-import Reviews from "./pages/Reviews";
 import Anime from "./pages/Anime";
 import Title from "./pages/Title";
 import Watch from "./pages/Watch";
 import Person from "./pages/Person";
 import Library from "./pages/Library";
+
+function ReviewsRedirect() {
+  const { kind, id } = useParams();
+  return <Navigate to={`/title/${kind}/${id}`} replace />;
+}
 
 export default function App() {
   const loc = useLocation();
@@ -29,7 +33,7 @@ export default function App() {
           <Route path="/tv" element={<Browse kind="tv" />} />
           <Route path="/anime" element={<Anime />} />
           <Route path="/search" element={<Search />} />
-          <Route path="/title/:kind/:id/reviews" element={<Reviews />} />
+          <Route path="/title/:kind/:id/reviews" element={<ReviewsRedirect />} />
           <Route path="/title/:kind/:id" element={<Title key={loc.pathname} />} />
           <Route path="/watch/:kind/:id" element={<Watch key={loc.pathname + loc.search} />} />
           <Route path="/watch/:kind/:id/:season/:episode" element={<Watch key={loc.pathname + loc.search} />} />

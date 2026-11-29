@@ -1,4 +1,4 @@
-import RatingLink from "./RatingLink";
+import Rating from "./Rating";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Item, img, kindOf, titleOf, yearOf } from "../lib/api";
@@ -58,7 +58,7 @@ export default function Card({ item, kind, to, progress, onDismiss }: { item: It
         <div className="meta"><b>{titleOf(item)}</b><small>{[yearOf(item), k === "tv" ? "TV" : "Movie"].filter(Boolean).join(" · ")}</small></div>
       </Link>
       <div className="card-badges">
-        <RatingLink className="score" kind={k} id={item.id} title={titleOf(item)} rating={item.vote_average} />
+        <Rating className="score" title={titleOf(item)} rating={item.vote_average} />
         <NewTag date={item.release_date || item.first_air_date} />
       </div>
       <button className={`save ${saved ? "on" : ""}`} onClick={() => toggleWatchlist(toSaved(item, k))} aria-label={`Save ${titleOf(item)} to watchlist`} aria-pressed={saved}>

@@ -337,11 +337,7 @@ body:has(.trailer-dialog[open]) { overflow: hidden; }
 .rating-link:hover { text-decoration: underline; }
 .featured-meta .rating-link { color: #ff6472; }
 .title-meta { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 12px; }
-.reviews-page { max-width: 980px; }
-.reviews-back, .review-list article > a { color: var(--acc); }
-.reviews-header { display: flex; gap: 18px; align-items: center; margin: 16px 0 26px; }
-.reviews-header > img { width: clamp(58px, 13vw, 105px); border-radius: 8px; flex: none; }
-.reviews-header h1 { margin: 0; }
+.review-list article > a { color: var(--acc); }
 .review-list { display: grid; gap: 14px; }
 .review-list article { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
 .review-list article h3 { margin: 0; }
@@ -844,3 +840,9 @@ main#main-content > :first-child:not(.hero) { padding-top: calc(var(--nav-h) + 3
 .nav .nav-library:hover { color: var(--fg); }
 .nav .nav-library.active { color: var(--fg); background: var(--glass-1); border-color: var(--line); box-shadow: var(--glass-hi); }
 @media (max-width: 700px) { .nav .nav-library { display: none; } }
+
+.rating-link { cursor: default; }
+.rating-link:hover { text-decoration: none; }
+.reviews-score { margin: 0 0 20px; font-size: 16px; }
+.review-pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 24px 0; color: var(--mut); }
+.review-pager .btn:disabled { opacity: .45; cursor: default; }

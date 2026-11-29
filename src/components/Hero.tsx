@@ -1,4 +1,4 @@
-import RatingLink from "./RatingLink";
+import Rating from "./Rating";
 import ShareTitle from "./ShareTitle";
 import NewTag from "./NewTag";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -89,7 +89,7 @@ export default function Hero({ items }: { items: Item[] }) {
             {it.overview && <FeaturedSynopsis text={it.overview} />}
             <p className="featured-meta">
               <span className="featured-kind">Featured</span>
-              <RatingLink kind={kindOf(it)} id={it.id} title={titleOf(it)} rating={it.vote_average} /> {yearOf(it)}
+              <Rating title={titleOf(it)} rating={it.vote_average} /> {yearOf(it)}
               <NewTag date={it.release_date || it.first_air_date} />
             </p>
           </div>
