@@ -155,7 +155,6 @@ export default function Title() {
           </div>
           {!!resume?.duration && <div className="title-progress"><WatchProgress entry={resume} /></div>}
         </div>
-        {poster && <img className="detail-poster" src={poster} alt={`${titleOf(d)} poster`} />}
         {(backdrop || poster) && <picture className="detail-art" aria-hidden="true">
           {poster && backdrop && <source media="(max-width: 540px)" srcSet={poster} />}
           <img src={backdrop || poster} alt="" fetchPriority="high" />
