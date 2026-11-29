@@ -235,9 +235,9 @@ h1, h2, h3, .logo, .meta b {
 @media (prefers-reduced-motion: reduce) { .hero-trailer.is-playing { transition: none; } }
 
 .hero-trailer:has(iframe) { container-type: size; }
-/* --hero-zoom crops the black bars baked into 4:3 and 2.39:1 trailers and the
-   pillarbox YouTube adds inside its 16:9 frame. 1.35 covers both common cases. */
-.hero-trailer { --hero-zoom: 1.35; }
+/* --hero-zoom crops only part of the black bars baked into 4:3 and 2.39:1 trailers (and the
+   pillarbox YouTube adds in its 16:9 frame); the top, bottom and edge fades hide the rest. */
+.hero-trailer { --hero-zoom: 1.12; }
 .hero-trailer iframe {
   position: absolute;
   inset: 50% auto auto 50%;
@@ -782,4 +782,23 @@ main#main-content > :first-child:not(.hero) { padding-top: calc(var(--nav-h) + 3
   .hero.detail { padding-top: calc(var(--nav-h) + 20px); padding-bottom: 40px; }
   .hero.detail > div.detail-copy:first-child { gap: 10px; }
   .hero.detail .synopsis-clamped { -webkit-line-clamp: 3; }
+}
+
+/* Fades over artwork and trailers: darken the top so the floating nav always reads, and hide any
+   letterbox bars the zoom leaves behind. Layers: top fade, bottom fade, left fade, then fades on both edges. */
+.featured-art::after {
+  background:
+    linear-gradient(to bottom, #080809 0, #080809e0 calc(var(--nav-h) + 8px), #08080966 calc(var(--nav-h) + 96px), transparent calc(var(--nav-h) + 210px)),
+    linear-gradient(to top, #080809, #08080949 60%, transparent),
+    linear-gradient(to right, #080809f5, #08080955 55%, transparent),
+    linear-gradient(to left, #080809 0, #080809f0 5%, transparent 14%),
+    linear-gradient(to right, #080809 0, #080809f0 4%, transparent 11%);
+}
+.hero.detail::after {
+  background:
+    linear-gradient(to bottom, var(--bg) 0, color-mix(in srgb, var(--bg) 88%, transparent) calc(var(--nav-h) + 8px), color-mix(in srgb, var(--bg) 40%, transparent) calc(var(--nav-h) + 96px), transparent calc(var(--nav-h) + 210px)),
+    linear-gradient(to top, var(--bg), transparent 78%),
+    linear-gradient(to right, var(--bg), transparent 86%),
+    linear-gradient(to left, var(--bg) 0, color-mix(in srgb, var(--bg) 94%, transparent) 5%, transparent 14%),
+    linear-gradient(to right, var(--bg) 0, color-mix(in srgb, var(--bg) 94%, transparent) 4%, transparent 11%);
 }
