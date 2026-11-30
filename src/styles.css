@@ -1394,3 +1394,13 @@ h1, h2, h3, .logo, .meta b, .tagline, .footer-brand, .player-title { letter-spac
 .title-actions .sound-toggle, .hero.detail .sound-toggle, .sound-toggle { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; width: auto; height: auto; padding: 8px 6px; }
 
 .reviews-score .red, .review-list .red { color: var(--acc); font-weight: 700; }
+
+/* Franchises: title logos in colour over dimmed artwork */
+.brand-logo.is-color { filter: drop-shadow(0 2px 8px #000c); opacity: 1; position: relative; z-index: 1; max-height: 60px; }
+.franchise-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 22px; }
+.franchise-grid .brand-tile { width: auto; height: 110px; }
+.franchise-count { position: absolute; z-index: 2; left: 12px; bottom: 8px; font-size: 12px; color: var(--mut); }
+.franchise-filter { display: block; width: min(420px, 100%); margin-top: 18px; height: 44px; padding: 0 16px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--fg); font: inherit; }
+.franchise-filter:focus { outline: none; border-color: #fc1c0488; }
+.rail-heading .see-all { margin-left: auto; color: var(--acc); font-weight: 650; }
+@media (max-width: 700px) { .franchise-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .franchise-grid .brand-tile { height: 92px; padding: 10px 14px; } .brand-logo.is-color { max-height: 44px; } }

@@ -161,7 +161,52 @@ const BRANDS = {
     [2344, "The Matrix"], [86066, "Despicable Me"], [8650, "Transformers"], [8091, "Alien"], [84, "Indiana Jones"],
   ] },
 };
+const FRANCHISE_NAMES = ["Star Wars", "Harry Potter", "The Lord of the Rings", "The Hobbit", "Fast & Furious", "James Bond", "Toy Story", "Jurassic Park", "John Wick", "Mission: Impossible", "The Avengers", "Iron Man", "Thor", "Captain America", "Guardians of the Galaxy", "Spider-Man", "Batman", "The Dark Knight", "Superman", "X-Men", "Deadpool", "Pirates of the Caribbean", "The Matrix", "Despicable Me", "Minions", "Transformers", "Alien", "Predator", "Indiana Jones", "Rocky", "Creed", "Rambo", "Terminator", "Die Hard", "Lethal Weapon", "Back to the Future", "Ghostbusters", "Men in Black", "Planet of the Apes", "Star Trek", "The Hunger Games", "Twilight", "Divergent", "The Maze Runner", "Shrek", "Madagascar", "Ice Age", "Kung Fu Panda", "How to Train Your Dragon", "Cars", "Finding Nemo", "The Incredibles", "Monsters, Inc.", "Frozen", "Jason Bourne", "Taken", "The Expendables", "Saw", "Scream", "Halloween", "Friday the 13th", "A Nightmare on Elm Street", "The Conjuring", "Insidious", "Paranormal Activity", "Final Destination", "Resident Evil", "Underworld", "Mad Max", "Kill Bill", "The Godfather", "Ocean's", "The Hangover", "American Pie", "Austin Powers", "Scary Movie", "Meet the Parents", "Pitch Perfect", "Step Up", "Night at the Museum", "Jumanji", "Paddington", "Wonder Woman", "Aquaman", "Venom", "Ant-Man", "Doctor Strange", "Black Panther", "Hellboy", "Blade", "Kingsman", "Sherlock Holmes", "National Treasure", "The Mummy", "Jaws", "Evil Dead", "Dune", "Avatar", "Godzilla", "Kong", "Pacific Rim", "Ip Man", "Hotel Transylvania", "Sing", "Trolls", "Spy Kids", "Home Alone", "Rush Hour", "Bad Boys", "Beverly Hills Cop", "The Karate Kid", "Cloverfield", "A Quiet Place", "The Purge", "Bridget Jones", "Mamma Mia", "The Chronicles of Narnia", "Percy Jackson", "Fantastic Beasts", "Wreck-It Ralph", "Zootopia", "Tomb Raider", "The Pink Panther", "The Naked Gun", "Wallace & Gromit", "Top Gun", "Beetlejuice", "Gladiator", "Knives Out", "Mean Girls", "The Exorcist", "Poltergeist", "Child's Play", "The Texas Chainsaw Massacre", "Hostel", "Sicario", "The Equalizer", "Ready Player One", "Zombieland", "Legally Blonde", "Johnny English", "Mr. Bean", "The Smurfs", "Alvin and the Chipmunks", "Garfield", "Tarzan", "The Lion King", "Aladdin", "Cinderella", "Maleficent", "Beauty and the Beast", "The Jungle Book", "Pokémon", "Dragon Ball", "Naruto", "One Piece", "Studio Ghibli", "Barbie", "Ratatouille", "Inside Out", "Coco", "Encanto", "Moana", "The Croods", "Puss in Boots", "Ralph Breaks"];
+
+// Franchises: TMDB has no "list collections" call, so a curated set of names is resolved to TMDB collections.
+// Each gets the English title logo of its first film (TMDB collections themselves have no logo).
+let franchiseCache = { t: 0, data: null, pending: null };
+async function resolveFranchise(name) {
+  try {
+    const found = await tmdb("/search/collection", { query: name });
+    const lower = name.toLowerCase();
+    // Accept only a collection that is this franchise: "<name>", "<name> Collection" or "<name> (...)". Anything looser is dropped.
+    const clean = (r) => (r.name || "").toLowerCase().replace(/\s+collection$/, "").replace(/\s*\(.*\)$/, "").trim();
+    const hit = found.results?.find((r) => clean(r) === lower);
+    if (!hit) return null;
+    const detail = await tmdb(`/collection/${hit.id}`);
+    const parts = (detail.parts ?? []).filter((p) => p.poster_path).sort((x, y) => String(x.release_date || "9").localeCompare(String(y.release_date || "9")));
+    if (parts.length < 2) return null;
+    let logo = null;
+    for (const part of parts.slice(0, 2)) {
+      const l = await logoPath("movie", part.id);
+      if (l) { logo = l; break; }
+    }
+    return { id: hit.id, name: (detail.name || name).replace(/\s+Collection$/i, "").replace(/\s*\([^)]*\)\s*$/, "").trim(), logo, art: detail.backdrop_path ?? parts[0].backdrop_path ?? null, count: parts.length };
+  } catch { return null; }
+}
+async function franchises() {
+  if (franchiseCache.data && Date.now() - franchiseCache.t < 6 * 3600e3) return franchiseCache.data;
+  if (franchiseCache.pending) return franchiseCache.pending;
+  franchiseCache.pending = (async () => {
+    const out = [];
+    for (let i = 0; i < FRANCHISE_NAMES.length; i += 8) {
+      out.push(...(await Promise.all(FRANCHISE_NAMES.slice(i, i + 8).map(resolveFranchise))));
+    }
+    const seen = new Set();
+    const list = out.filter((f) => f && !seen.has(f.id) && seen.add(f.id)).sort((x, y) => x.name.localeCompare(y.name));
+    franchiseCache = { t: Date.now(), data: list, pending: null };
+    return list;
+  })().catch((e) => { franchiseCache.pending = null; throw e; });
+  return franchiseCache.pending;
+}
+app.get("/api/franchises", wrap(async () => ({ results: await franchises() })));
 app.get("/api/brands/:group", wrap(async (q) => {
+  if (q.params.group === "franchises") {
+    const all = await franchises();
+    const featured = FRANCHISE_NAMES.slice(0, 24).map((n) => all.find((f) => f.name.toLowerCase().startsWith(n.toLowerCase()))).filter(Boolean);
+    return { results: featured.slice(0, 16) };
+  }
   const group = BRANDS[q.params.group];
   if (!group) throw Object.assign(new Error("unknown group"), { status: 404 });
   const rows = await Promise.all(group.items.map(async ([id, name]) => {
@@ -174,8 +219,9 @@ app.get("/api/brands/:group", wrap(async (q) => {
 }));
 app.get("/api/brand/:group/:id", wrap(async (q) => {
   const group = BRANDS[q.params.group];
-  const entry = group?.items.find(([id]) => String(id) === q.params.id);
-  if (!group || !entry) throw Object.assign(new Error("unknown brand"), { status: 404 });
+  if (!group) throw Object.assign(new Error("unknown brand"), { status: 404 });
+  const entry = group.items.find(([id]) => String(id) === q.params.id) ?? (q.params.group === "franchises" && /^[1-9]\d*$/.test(q.params.id) ? [Number(q.params.id), ""] : null);
+  if (!entry) throw Object.assign(new Error("unknown brand"), { status: 404 });
   const [id, label] = entry;
   const page = q.query.page;
   if (group.source === "collection") {
