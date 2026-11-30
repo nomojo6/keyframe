@@ -1420,3 +1420,12 @@ h1, h2, h3, .logo, .meta b, .tagline, .footer-brand, .player-title { letter-spac
 .cast a b, .cast a small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .title-body .cast a { align-content: start; }
 @media (max-width: 700px) { .person > img { width: min(240px, 60vw); } }
+
+/* Brand page controls */
+.brand-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin: 22px 0 18px; }
+.brand-controls .filters { margin: 0; }
+.brand-sort select { height: 40px; }
+.brand-more { display: grid; place-items: center; margin: 30px 0 10px; }
+.brand-more .btn.ghost { border: 1.5px solid #fff; border-radius: 99px; height: 48px; padding: 0 28px; }
+.brand-more .btn.ghost:disabled { opacity: .55; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
