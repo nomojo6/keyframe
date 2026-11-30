@@ -1404,3 +1404,19 @@ h1, h2, h3, .logo, .meta b, .tagline, .footer-brand, .player-title { letter-spac
 .franchise-filter:focus { outline: none; border-color: #fc1c0488; }
 .rail-heading .see-all { margin-left: auto; color: var(--acc); font-weight: 650; }
 @media (max-width: 700px) { .franchise-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .franchise-grid .brand-tile { height: 92px; padding: 10px 14px; } .brand-logo.is-color { max-height: 44px; } }
+
+/* Person page: All appearances */
+.appearances { margin-top: 44px; }
+.appearances-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-bottom: 8px; }
+.appearances-head h2 { margin: 0; }
+.appearances-head .filters { margin: 0; }
+.page > .row { padding-inline: 0; margin-inline: 0; }
+.page > .row .rail { --aura-room: 0px; padding-inline: 0; margin-inline: 0; }
+
+/* Actor photo and cast cards keep their true shape */
+.person { align-items: flex-start; }
+.person > img { flex: none; align-self: flex-start; height: auto; aspect-ratio: 2 / 3; object-fit: cover; }
+.cast a { align-self: start; }
+.cast a b, .cast a small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.title-body .cast a { align-content: start; }
+@media (max-width: 700px) { .person > img { width: min(240px, 60vw); } }
