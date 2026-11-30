@@ -13,6 +13,7 @@ import Person from "./pages/Person";
 import Library from "./pages/Library";
 import NotFound from "./pages/NotFound";
 import Brand from "./pages/Brand";
+import Franchises from "./pages/Franchises";
 import { Privacy, Terms } from "./pages/Legal";
 
 function RouteProgress() {
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="/watch/:kind/:id" element={<Watch key={loc.pathname + loc.search} />} />
           <Route path="/watch/:kind/:id/:season/:episode" element={<Watch key={loc.pathname + loc.search} />} />
           <Route path="/person/:id" element={<Person />} />
+          <Route path="/franchises" element={<Franchises />} />
           <Route path="/brand/:group/:id" element={<Brand />} />
           <Route path="/library" element={<Library />} />
           <Route path="/terms" element={<Terms />} />

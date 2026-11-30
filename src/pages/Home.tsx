@@ -31,7 +31,7 @@ export default function Home() {
       <Rail title="Trending This Week" items={trending.data?.results ?? []} />
       <BrandTiles title="Studios" group="studios" />
       <BrandTiles title="Streaming services & networks" group="networks" />
-      <BrandTiles title="Franchises" group="franchises" />
+      <BrandTiles title="Franchises" group="franchises" more="/franchises" />
       <Row title="Popular Movies" path="/list/movie/popular" kind="movie" more="/movies?collection=popular" />
       <Row title="Top Rated Movies" path="/list/movie/top_rated" kind="movie" more="/movies?collection=top_rated" />
       <Row title="Now Playing" path="/list/movie/now_playing" kind="movie" more="/movies?collection=now_playing" />

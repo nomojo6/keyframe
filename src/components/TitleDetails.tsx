@@ -46,7 +46,7 @@ export function TitleCast({ d }: { d: Detail }) {
     <h2>Cast</h2>
     <div className="cast">{cast.map((person) => <Link key={person.id} to={`/person/${person.id}`}>
       {person.profile_path ? <img loading="lazy" src={img(person.profile_path, "w185")} alt="" /> : <span className="ph">👤</span>}
-      <b>{person.name}</b><small>{person.character}</small>
+      <b title={person.name}>{person.name}</b><small title={person.character}>{person.character}</small>
     </Link>)}</div>
   </section>;
 }
